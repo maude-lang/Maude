@@ -46,7 +46,8 @@ TESTS = \
 	attributeConsistency \
 	makeCommand \
 	printAttributeSelect \
-	extensionAttribute
+	extensionAttribute \
+	riverCrossing
 
 MAUDE_FILES = \
 	directoryTest.maude \
@@ -96,7 +97,8 @@ MAUDE_FILES = \
 	attributeConsistency.maude \
 	makeCommand.maude \
 	printAttributeSelect.maude \
-	extensionAttribute
+	extensionAttribute.maude \
+	riverCrossing.maude
 
 RESULT_FILES = \
 	directoryTest.expected \
@@ -146,6 +148,7 @@ RESULT_FILES = \
 	attributeConsistency.expected \
 	makeCommand.expected \
 	printAttributeSelect.expected \
-	extensionAttribute
+	extensionAttribute.expected \
+	riverCrossing.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)
