@@ -113,6 +113,11 @@ SocketManagerSymbol::createClientTcpSocket(FreeDagNode* message, ObjectSystemRew
       //
       const Rope& address = safeCast(StringDagNode*, addressArg)->getValue();
       char* addressStr = address.makeZeroTerminatedString();
+      if (addressStr == nullptr)
+	{
+	  errorReply("nul character in address", message, context);
+	  return true;
+	}
       hostent* record = gethostbyname(addressStr);  // HACK - might block
       delete [] addressStr;
       if (record == 0)
@@ -375,10 +380,14 @@ SocketManagerSymbol::send(FreeDagNode* message, ObjectSystemRewritingContext& co
 		}
 	      return true;
 	    }
-	  as.textArray = text.makeZeroTerminatedString();
-	  as.unsent = as.textArray;
+	  //
+	  //	text may contain nul characters so we can't use makeZeroTerminatedString()
+	  //
 	  as.nrUnsent = text.length();
 	  Assert(as.nrUnsent > 0, "no characters to send");
+	  as.textArray = new char[as.nrUnsent];
+	  text.copy(as.textArray);
+	  as.unsent = as.textArray;
 	  //
 	  //	Write some characters to the socket; we might get interrupted
 	  //	and have to restart.
@@ -402,8 +411,7 @@ SocketManagerSymbol::send(FreeDagNode* message, ObjectSystemRewritingContext& co
 		  //
 		  sentMsgReply(message, context);
 		  //
-		  //	We have responsibility for deleting the char array
-		  //	we got from Rope::makeZeroTerminatedString()
+		  //	Delete the character array we allocated at the outset.
 		  //
 		  delete [] as.textArray;
 		  as.textArray = 0;

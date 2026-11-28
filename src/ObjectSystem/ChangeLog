@@ -1,3 +1,38 @@
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::getMode): check for nullptr
+	returned from makeZeroTerminatedString(); use safeCastNonNull<>()
+	(FileManagerSymbol::removeFile): ditto
+	(FileManagerSymbol::makeLink): ditto; fix bug where linkNameStr
+	and targetStr were leaked
+	(FileManagerSymbol::openFile): check for nullptr returned from
+	makeZeroTerminatedString(); safeCastNonNull<>()
+	(FileManagerSymbol::write): don't use makeZeroTerminatedString()
+	(FileManagerSymbol::getNonemptyNulFreeString): added
+	(FileManagerSymbol::getMode): use getNonemptyNulFreeString()
+	(FileManagerSymbol::removeFile): use getNonemptyNulFreeString()
+	(FileManagerSymbol::makeLink): use getNonemptyNulFreeString() (2
+	places)
+	(FileManagerSymbol::openFile): use getNonemptyNulFreeString()
+
+	* streamManagerSymbol.cc
+	(StreamManagerSymbol::nonblockingGetLine): don't use
+	makeZeroTerminatedString()
+
+	* socketStuff.cc (SocketManagerSymbol::send): don't use
+	makeZeroTerminatedString() for text that may contain nul
+	characters
+	(SocketManagerSymbol::createClientTcpSocket): check for nullptr
+	returned from makeZeroTerminatedString()
+
+	* directoryActions.cc (DirectoryManagerSymbol::openDirectory):
+	check for nullptr returned from makeZeroTerminatedString()
+	(DirectoryManagerSymbol::makeDirectory): ditto
+	(DirectoryManagerSymbol::removeDirectory): ditto
+	(DirectoryManagerSymbol::getDirectoryEntry): Assert() that
+	makeZeroTerminatedString() doesn't return nullptr
+	(DirectoryManagerSymbol::handleSymbolicLink): ditto
+
 2026-11-27  Saruman the White  <eker@eker10>
 
 	* processActions.cc (ProcessManagerSymbol::createProcess): handle

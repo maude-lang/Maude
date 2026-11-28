@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -531,9 +531,11 @@ StreamManagerSymbol::nonblockingGetLine(FreeDagNode* message,
 	}
       //
       //	Then we need to write the line to the pipe.
+      //	We don't use makeZeroTerminatedString() in case there are null characters.
       //
-      char* charArray = line.makeZeroTerminatedString();
-      ssize_t nrUnsent = line.length();
+      Rope::size_type nrUnsent = line.length();
+      char* charArray = new char[nrUnsent];
+      line.copy(charArray);
       char* p = charArray;
       while (nrUnsent > 0)
 	{

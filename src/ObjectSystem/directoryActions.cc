@@ -50,29 +50,30 @@ DirectoryManagerSymbol::openDirectory(FreeDagNode* message, ObjectSystemRewritin
       if (pathArg->symbol() == stringSymbol)
 	{
 	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
-
-	  DIR* dp = opendir(pathStr);
-	  delete [] pathStr;
-	  if (dp)
+	  if (char* pathStr = path.makeZeroTerminatedString())
 	    {
-	      int fd = dirfd(dp);
-	      openedDirectoryReply(fd, message, context);
-	      OpenDirectory& od = openDirectories[fd];
-	      od.path = path;
-	      if (path[path.length() - 1] != '/')
-		od.path += '/';
-	      od.dir = dp;
-	    }
-	  else
-	    {
-	      const char* errText = strerror(errno);
-	      DebugAdvisory("unexpected opendir() error: " << errText);
-	      errorReply(errText, message, context);
+	      DIR* dp = opendir(pathStr);
+	      delete [] pathStr;
+	      if (dp)
+		{
+		  int fd = dirfd(dp);
+		  openedDirectoryReply(fd, message, context);
+		  OpenDirectory& od = openDirectories[fd];
+		  od.path = path;
+		  if (path[path.length() - 1] != '/')
+		    od.path += '/';
+		  od.dir = dp;
+		}
+	      else
+		{
+		  const char* errText = strerror(errno);
+		  DebugAdvisory("unexpected opendir() error: " << errText);
+		  errorReply(errText, message, context);
+		}
+	      return;
 	    }
 	}
-      else
-	errorReply("Bad directory name.", message, context);
+      errorReply("Bad directory name.", message, context);
     }
   else
     {
@@ -91,16 +92,18 @@ DirectoryManagerSymbol::makeDirectory(FreeDagNode* message, ObjectSystemRewritin
       if (pathArg->symbol() == stringSymbol)
 	{
 	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
-	  int result = mkdir(pathStr, 0777);
-	  delete [] pathStr;
-	  if (result == 0)
-	    trivialReply(madeDirectoryMsg, message, context);
-	  else
-	    errorReply(strerror(errno), message, context);
+	  if (char* pathStr = path.makeZeroTerminatedString())
+	    {
+	      int result = mkdir(pathStr, 0777);
+	      delete [] pathStr;
+	      if (result == 0)
+		trivialReply(madeDirectoryMsg, message, context);
+	      else
+		errorReply(strerror(errno), message, context);
+	      return;
+	    }
 	}
-      else
-	errorReply("Bad directory name.", message, context);
+      errorReply("Bad directory name.", message, context);
     }
   else
     {
@@ -119,16 +122,18 @@ DirectoryManagerSymbol::removeDirectory(FreeDagNode* message, ObjectSystemRewrit
       if (pathArg->symbol() == stringSymbol)
 	{
 	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
-	  int result = rmdir(pathStr);
-	  delete [] pathStr;
-	  if (result == 0)
-	    trivialReply(removedDirectoryMsg, message, context);
-	  else
-	    errorReply(strerror(errno), message, context);
+	  if (char* pathStr = path.makeZeroTerminatedString())
+	    {
+	      int result = rmdir(pathStr);
+	      delete [] pathStr;
+	      if (result == 0)
+		trivialReply(removedDirectoryMsg, message, context);
+	      else
+		errorReply(strerror(errno), message, context);
+	      return;
+	    }
 	}
-      else
-	errorReply("Bad directory name.", message, context);
+      errorReply("Bad directory name.", message, context);
     }
   else
     {
@@ -144,6 +149,7 @@ DirectoryManagerSymbol::handleSymbolicLink(Rope path,
 					   ObjectSystemRewritingContext& context)
 {
   char* pathStr = path.makeZeroTerminatedString();
+  Assert(pathStr != nullptr, "nul character in path");
   char buffer[PATH_MAX + 1];
   ssize_t nrBytes = readlink(pathStr, buffer, PATH_MAX);
   delete [] pathStr;
@@ -227,6 +233,7 @@ DirectoryManagerSymbol::getDirectoryEntry(FreeDagNode* message, ObjectSystemRewr
 	    //
 	    Rope path(odp->path + entry->d_name);
 	    char* pathStr = path.makeZeroTerminatedString();
+	    Assert(pathStr != nullptr, "nul character in path");
 	    struct stat statBuffer;
 	    int result = lstat(pathStr, &statBuffer);
 	    delete [] pathStr;

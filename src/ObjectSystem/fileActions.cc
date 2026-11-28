@@ -54,6 +54,18 @@ FileManagerSymbol::getText(DagNode* textArg, Rope& text)
   return false;
 }
 
+char*
+FileManagerSymbol::getNonemptyNulFreeString(DagNode* textArg)
+{
+  if (textArg->symbol() == stringSymbol)
+    {
+      const Rope& text = safeCastNonNull<StringDagNode*>(textArg)->getValue();
+      if (!text.empty())
+	return text.makeZeroTerminatedString();
+    }
+  return nullptr;
+}
+
 bool
 FileManagerSymbol::checkModeExt(const char* modeStr, bool& mainFlag, bool& otherFlag)
 {
@@ -94,10 +106,8 @@ FileManagerSymbol::getMode(DagNode* modeDag, char*& modeStr, bool& okToRead, boo
   //	  w wb w+ wb+ w+b
   //	  a ab a+ ab+ a+b
   //
-  if (modeDag->symbol() == stringSymbol)
+  if ((modeStr = getNonemptyNulFreeString(modeDag)))
     {
-      const Rope& mode = safeCast(StringDagNode*, modeDag)->getValue();
-      modeStr = mode.makeZeroTerminatedString();
       char c = modeStr[0];
       if (c == 'r')
 	{
@@ -121,18 +131,16 @@ FileManagerSymbol::removeFile(FreeDagNode* message, ObjectSystemRewritingContext
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
 	  if (unlink(pathStr) == 0)
 	    trivialReply(removedFileMsg, message, context);
 	  else
 	    errorReply(strerror(errno), message, context);
 	  delete [] pathStr;
+	  return;
 	}
-      else
-	errorReply("Bad file name.", message, context);
+      errorReply("Bad file name.", message, context);
     }
   else
     {
@@ -158,25 +166,22 @@ FileManagerSymbol::makeLink(FreeDagNode* message, ObjectSystemRewritingContext& 
 	}
 
       DagNode* targetArg = message->getArgument(2);
-      if (targetArg->symbol() == stringSymbol)
+      if (char* targetStr = getNonemptyNulFreeString(targetArg))
 	{
 	  DagNode* linkNameArg = message->getArgument(3);
-	  if (linkNameArg->symbol() == stringSymbol)
+	  if (char* linkNameStr = getNonemptyNulFreeString(linkNameArg))
 	    {
-	      const Rope& target = safeCast(StringDagNode*, targetArg)->getValue();
-	      char* targetStr = target.makeZeroTerminatedString();
-	      const Rope& linkName = safeCast(StringDagNode*, linkNameArg)->getValue();
-	      char* linkNameStr = linkName.makeZeroTerminatedString();
-
 	      int result = symbolic ? symlink(targetStr, linkNameStr) :
 		link(targetStr, linkNameStr);
 	      if (result == 0)
 		trivialReply(madeLinkMsg, message, context);
 	      else
 		errorReply(strerror(errno), message, context);
+	      delete [] linkNameStr;
 	    }
 	  else
 	    errorReply("Bad link name.", message, context);
+	  delete [] targetStr;
 	}
       else
 	errorReply("Bad target file name.", message, context);
@@ -195,7 +200,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = getNonemptyNulFreeString(pathArg))
 	{
 	  DagNode* modeArg = message->getArgument(3);
 	  char* modeStr;
@@ -203,12 +208,8 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 	  bool okToWrite;
 	  if (getMode(modeArg, modeStr, okToRead, okToWrite))
 	    {
-	      const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	      char* pathStr = path.makeZeroTerminatedString();
-
 	      FILE* fp = fopen(pathStr, modeStr);
 	      delete [] modeStr;
-	      delete [] pathStr;
 
 	      if (fp)
 		{
@@ -229,6 +230,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 	    }
 	  else
 	    errorReply("Bad mode.", message, context);
+	  delete [] pathStr;
 	}
       else
 	errorReply("Bad file name.", message, context);
@@ -256,8 +258,13 @@ FileManagerSymbol::write(FreeDagNode* message, ObjectSystemRewritingContext& con
     {
       if (getText(message->getArgument(2), text) && !(text.empty()))
 	{
-	  char* textArray = text.makeZeroTerminatedString();
-	  size_t charsToWrite = text.length();
+	  //
+	  //	text may contain nul characters so we can't use makeZeroTerminatedString()
+	  //
+	  Rope::size_type charsToWrite = text.length();
+	  char* textArray = new char[charsToWrite];
+	  text.copy(textArray);
+	  
 	  size_t charsWritten = fwrite(textArray, 1, text.length(), ofp->fp);
 	  ofp->lastOpWasWrite = true;
 	  delete [] textArray;

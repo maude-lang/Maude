@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2017-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2017-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -72,6 +72,7 @@ private:
   typedef map<int, OpenFile> FileMap;
 
   void getOpenFile(DagNode* fileArg, int& fd, OpenFile*& ofp);
+  char* getNonemptyNulFreeString(DagNode* textArg);
   bool getText(DagNode* textArg, Rope& text);
   bool getBase(DagNode* baseDag, int& base);
   static bool checkModeExt(const char* modeStr, bool& mainFlag, bool& otherFlag);
