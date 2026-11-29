@@ -111,7 +111,8 @@ TESTS = \
 	polymorphFrozenIgnoredNovember2026 \
 	viewModuleSortMappingNovember2026 \
 	resultSymbolFixedArityNovember2026 \
-	succWithoutIterNovember2026
+	succWithoutIterNovember2026 \
+	sortTestAnyKindAtMetalevelNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -226,7 +227,8 @@ MAUDE_FILES = \
 	polymorphFrozenIgnoredNovember2026.maude \
 	viewModuleSortMappingNovember2026.maude \
 	resultSymbolFixedArityNovember2026.maude \
-	succWithoutIterNovember2026.maude
+	succWithoutIterNovember2026.maude \
+	sortTestAnyKindAtMetalevelNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -341,6 +343,7 @@ RESULT_FILES = \
 	polymorphFrozenIgnoredNovember2026.expected \
 	viewModuleSortMappingNovember2026.expected \
 	resultSymbolFixedArityNovember2026.expected \
-	succWithoutIterNovember2026.expected
+	succWithoutIterNovember2026.expected \
+	sortTestAnyKindAtMetalevelNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

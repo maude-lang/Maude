@@ -1,3 +1,10 @@
+2026-11-29  Saruman the White  <eker@eker10>
+
+	* mixfixModule.cc (MixfixModule::findSymbol): removed support for
+	lazy sort tests; fix sort-test-any-kind-at-metalevel bug where we
+	were not checking the required domain component against the sort's
+	kind sort test
+
 2026-11-28  Saruman the White  <eker@eker10>
 
 	* latexToken.cc (Token::latexName): added Assert() that

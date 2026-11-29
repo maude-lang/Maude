@@ -1,3 +1,7 @@
+2026-11-29  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/sortTestAnyKindAtMetalevelNovember2026.maude: added
+
 2026-11-27  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/resultSymbolFixedArityNovember2026.maude: added

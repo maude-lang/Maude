@@ -570,36 +570,33 @@ MixfixModule::findSymbol(int name,
       nrArgs == 1)
     {
       const char* nameText = Token::name(name);
-      if (*nameText++ == '_' && *nameText++ == ':' && *nameText++ == ':')
+      if (*nameText++ == '_' && *nameText++ == ':' && *nameText++ == ':' && *nameText++ == '`')
 	{
-	  bool eager = true;
-	  switch (*nameText++)
+	  //
+	  //	We only support eager sort tests of the form _::`<sortname>
+	  //
+	  //	While we still have semantic support for lazy sort tests
+	  //	they were removed from the parser years ago due to soundness
+	  //	concerns.
+	  //
+	  if (Sort* sort = findSort(Token::encode(nameText)))
 	    {
-	    case ':':
-	      {
-		if (*nameText++ != '`')
-		  break;
-		eager = false;
-		//  fall thru
-	      }
-	    case '`':
-	      {
-		if (Sort* sort = findSort(Token::encode(nameText)))
-		  return instantiateSortTest(sort, eager);
-	      }
+	      if (domainComponents[0] == sort->component())
+		return instantiateSortTest(sort, true);
 	    }
 	}
     }
-
-  /*
-  cerr << "Couldn't find operator " << Token::name(name) << '\n';;
-  for (int i = 0; i < nrArgs; i++)
+  DebugAdvisory("Couldn't find operator " << Token::name(name) << " with arity " <<
+		domainComponents.size());
+  
+  /* Useful debugging code
+  for (int i = 0; i < nrArgs; ++i)
     cerr << domainComponents[i]->sort(0) << '\n';
   if (rangeComponent != 0)
     cerr << "\nrange = " << rangeComponent->sort(0) << '\n';
   abort();
-  AdvisoryCheck(false, cerr << "Couldn't find operator " << Token::name(name));
   */
+
   return 0;
 }
 

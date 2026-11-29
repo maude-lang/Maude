@@ -1,0 +1,31 @@
+*** Claude discovered bug: sort-test-any-kind-at-metalevel
+
+set show timing off .
+set show advisories off .
+
+*** A sort test applied at the metalevel to a term of another kind is accepted, and its answer
+*** compares sort indices of two different connected components.
+*** Expected for each of the first six reductions: the term is rejected, as the object level
+*** rejects true :: B. Failing that, false for every one of them.
+*** Maude answers true for _::`B and _:::`B of true or false, and for _::`Bool of a or b.
+*** It answers false for _::`A of true, the case where the indices happen not to match.
+*** wellFormed calls the ill-kinded term well formed.
+*** The last two reductions, for contrast, test a sort of the same kind and are right.
+
+fmod L is
+  sorts A B .
+  subsort A < B .
+  op a : -> A .
+  op b : -> B .
+endfm
+
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`B['true.Bool]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_:::`B['true.Bool]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`B['false.Bool]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`Bool['a.A]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`Bool['b.B]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`A['true.Bool]) .
+red in META-LEVEL : wellFormed(upModule('L, false), '_::`B['true.Bool]) .
+red in META-LEVEL : leastSort(upModule('L, false), '_::`B['true.Bool]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`B['a.A]) .
+red in META-LEVEL : metaReduce(upModule('L, false), '_::`A['b.B]) .
