@@ -89,21 +89,17 @@ DirectoryManagerSymbol::makeDirectory(FreeDagNode* message, ObjectSystemRewritin
   if (allowDir)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  if (char* pathStr = path.makeZeroTerminatedString())
-	    {
-	      int result = mkdir(pathStr, 0777);
-	      delete [] pathStr;
-	      if (result == 0)
-		trivialReply(madeDirectoryMsg, message, context);
-	      else
-		errorReply(strerror(errno), message, context);
-	      return;
-	    }
+	  int result = mkdir(pathStr, 0777);
+	  delete [] pathStr;
+	  if (result == 0)
+	    trivialReply(madeDirectoryMsg, message, context);
+	  else
+	    errorReply(strerror(errno), message, context);
 	}
-      errorReply("Bad directory name.", message, context);
+      else
+	errorReply("Bad directory name.", message, context);
     }
   else
     {
@@ -119,21 +115,17 @@ DirectoryManagerSymbol::removeDirectory(FreeDagNode* message, ObjectSystemRewrit
   if (allowDir)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  if (char* pathStr = path.makeZeroTerminatedString())
-	    {
-	      int result = rmdir(pathStr);
-	      delete [] pathStr;
-	      if (result == 0)
-		trivialReply(removedDirectoryMsg, message, context);
-	      else
-		errorReply(strerror(errno), message, context);
-	      return;
-	    }
+	  int result = rmdir(pathStr);
+	  delete [] pathStr;
+	  if (result == 0)
+	    trivialReply(removedDirectoryMsg, message, context);
+	  else
+	    errorReply(strerror(errno), message, context);
 	}
-      errorReply("Bad directory name.", message, context);
+      else
+	errorReply("Bad directory name.", message, context);
     }
   else
     {

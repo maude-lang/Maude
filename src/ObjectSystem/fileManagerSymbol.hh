@@ -72,7 +72,6 @@ private:
   typedef map<int, OpenFile> FileMap;
 
   void getOpenFile(DagNode* fileArg, int& fd, OpenFile*& ofp);
-  char* getNonemptyNulFreeString(DagNode* textArg);
   bool getText(DagNode* textArg, Rope& text);
   bool getBase(DagNode* baseDag, int& base);
   static bool checkModeExt(const char* modeStr, bool& mainFlag, bool& otherFlag);

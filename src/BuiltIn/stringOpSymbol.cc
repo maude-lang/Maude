@@ -266,6 +266,8 @@ StringOpSymbol::eqRewrite(DagNode* subject, RewritingContext& context)
 		    {
 		      bool error;
 		      char* flStr = left.makeZeroTerminatedString();
+		      if (flStr == nullptr)
+			goto fail;  // must have contained nul characters
 		      double fl = stringToDouble(flStr, error);
 		      delete [] flStr;
 		      
@@ -809,7 +811,9 @@ StringOpSymbol::ropeToNumber(const Rope& subject,
 	      //	We have detected a fraction form.
 	      //
 	      char* numStr = subject.substr(0, i).makeZeroTerminatedString();
+	      Assert(numStr != nullptr, "unexpected nul char");
 	      char* denomStr = subject.substr(i + 1, len - (i + 1)).makeZeroTerminatedString();
+	      Assert(denomStr != nullptr, "unexpected nul char");
 	      bool result = (mpz_set_str(denominator.get_mpz_t(), denomStr, base) == 0 &&
 			     mpz_set_str(numerator.get_mpz_t(), numStr, base) == 0);
 	      delete [] numStr;
@@ -825,6 +829,7 @@ StringOpSymbol::ropeToNumber(const Rope& subject,
   //
   denominator = 0;
   char* numStr = subject.makeZeroTerminatedString();
+  Assert(numStr != nullptr, "unexpected nul char");
   bool result = (mpz_set_str(numerator.get_mpz_t(), numStr, base) == 0);
   delete [] numStr;
   return result;

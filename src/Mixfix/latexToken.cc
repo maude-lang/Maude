@@ -113,6 +113,7 @@ string
 Token::latexName(const Rope& name)
 {
   const char* nameStr = name.makeZeroTerminatedString();
+  Assert(nameStr != nullptr, "attempt to make a latex name for a rope containing nul characters");
   string result = latexName(nameStr);
   delete [] nameStr;
   return result;

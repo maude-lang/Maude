@@ -1,3 +1,17 @@
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* stringOpSymbol.cc (StringOpSymbol::ropeToNumber): Assert() that
+	makeZeroTerminatedString() didn't return nullptr in 3 places
+	because we already check what characters will be in the string
+
+	* matrixOpSymbol.cc (MatrixOpSymbol::downAlgorithm): check for
+	makeZeroTerminatedString() returning nullptr
+
+	* stringSymbol.hh (class StringSymbol): added decl for
+	getNonemptyNulFreeString()
+
+	* stringSymbol.cc (StringSymbol::getNonemptyNulFreeString): added
+
 2026-11-12  Saruman the White  <eker@eker10>
 
 	* counterSymbol.cc (CounterSymbol::ruleRewrite): don't call

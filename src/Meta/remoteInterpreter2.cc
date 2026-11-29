@@ -126,6 +126,7 @@ InterpreterManagerSymbol::sendMessage(int socketId, const Rope& message)
 {
   Rope::size_type length = message.length();
   char* charArray = message.makeZeroTerminatedString();
+  Assert(charArray != nullptr, "bad message");
   charArray[length] = EOT;  // change NUL to EOT
   
   ssize_t nrUnsent = length + 1;

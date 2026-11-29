@@ -1,3 +1,12 @@
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter2.cc (InterpreterManagerSymbol::sendMessage):
+	Assert() that makeZeroTerminatedString() didn't return nullptr
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::nonblockingSendMessage): Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
 2026-11-24  Saruman the White  <eker@eker10>
 
 	* metaDownStrats.cc (MetaLevel::downStratDef): advise about

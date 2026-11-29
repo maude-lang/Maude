@@ -1,3 +1,11 @@
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* latexToken.cc (Token::latexName): added Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
+	* token.cc (Token::ropeToCode): added Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
 2026-11-27  Saruman the White  <eker@eker10>
 
 	* mixfixModule.hh (class MixfixModule): updated decl for

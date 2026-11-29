@@ -30,6 +30,7 @@ InterpreterManagerSymbol::nonblockingSendMessage(RemoteInterpreter& ri, const Ro
   int socketId = ri.ioSocket;
   Rope::size_type length = message.length();
   char* charArray = message.makeZeroTerminatedString();
+  Assert(charArray != nullptr, "bad message");
   charArray[length] = EOT;  // change NUL to EOT
 
   ssize_t nrUnsent = length + 1;

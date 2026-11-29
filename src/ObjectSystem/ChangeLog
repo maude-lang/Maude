@@ -1,5 +1,15 @@
 2026-11-28  Saruman the White  <eker@eker10>
 
+	* processActions.cc (ProcessManagerSymbol::makeStringArray): use
+	getNonemptyNulFreeString()
+
+	* directoryActions.cc (DirectoryManagerSymbol::makeDirectory): use
+	getNonemptyNulFreeString()
+	(DirectoryManagerSymbol::removeDirectory): ditto
+
+	* fileManagerSymbol.hh (class FileManagerSymbol): deleted decl for
+	getNonemptyNulFreeString()
+
 	* fileActions.cc (FileManagerSymbol::getMode): check for nullptr
 	returned from makeZeroTerminatedString(); use safeCastNonNull<>()
 	(FileManagerSymbol::removeFile): ditto
@@ -14,6 +24,11 @@
 	(FileManagerSymbol::makeLink): use getNonemptyNulFreeString() (2
 	places)
 	(FileManagerSymbol::openFile): use getNonemptyNulFreeString()
+	(FileManagerSymbol::getMode): use StringSymbol version
+	(FileManagerSymbol::removeFile): ditto
+	(FileManagerSymbol::makeLink): ditto
+	(FileManagerSymbol::openFile): ditto
+	(FileManagerSymbol::getNonemptyNulFreeString): deleted
 
 	* streamManagerSymbol.cc
 	(StreamManagerSymbol::nonblockingGetLine): don't use

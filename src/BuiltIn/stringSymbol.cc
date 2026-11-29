@@ -90,3 +90,15 @@ StringSymbol::termify(DagNode* dagNode)
 {
   return new StringTerm(this, safeCast(StringDagNode*, dagNode)->getValue());
 }
+
+char*
+StringSymbol::getNonemptyNulFreeString(DagNode* dagNode)
+{
+  if (dagNode->symbol() == this)
+    {
+      const Rope& text = safeCastNonNull<StringDagNode*>(dagNode)->getValue();
+      if (!text.empty())
+	return text.makeZeroTerminatedString();
+    }
+  return nullptr;
+}

@@ -54,18 +54,6 @@ FileManagerSymbol::getText(DagNode* textArg, Rope& text)
   return false;
 }
 
-char*
-FileManagerSymbol::getNonemptyNulFreeString(DagNode* textArg)
-{
-  if (textArg->symbol() == stringSymbol)
-    {
-      const Rope& text = safeCastNonNull<StringDagNode*>(textArg)->getValue();
-      if (!text.empty())
-	return text.makeZeroTerminatedString();
-    }
-  return nullptr;
-}
-
 bool
 FileManagerSymbol::checkModeExt(const char* modeStr, bool& mainFlag, bool& otherFlag)
 {
@@ -106,7 +94,7 @@ FileManagerSymbol::getMode(DagNode* modeDag, char*& modeStr, bool& okToRead, boo
   //	  w wb w+ wb+ w+b
   //	  a ab a+ ab+ a+b
   //
-  if ((modeStr = getNonemptyNulFreeString(modeDag)))
+  if ((modeStr = stringSymbol->getNonemptyNulFreeString(modeDag)))
     {
       char c = modeStr[0];
       if (c == 'r')
@@ -131,7 +119,7 @@ FileManagerSymbol::removeFile(FreeDagNode* message, ObjectSystemRewritingContext
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (char* pathStr = getNonemptyNulFreeString(pathArg))
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
 	  if (unlink(pathStr) == 0)
 	    trivialReply(removedFileMsg, message, context);
@@ -166,10 +154,10 @@ FileManagerSymbol::makeLink(FreeDagNode* message, ObjectSystemRewritingContext& 
 	}
 
       DagNode* targetArg = message->getArgument(2);
-      if (char* targetStr = getNonemptyNulFreeString(targetArg))
+      if (char* targetStr = stringSymbol->getNonemptyNulFreeString(targetArg))
 	{
 	  DagNode* linkNameArg = message->getArgument(3);
-	  if (char* linkNameStr = getNonemptyNulFreeString(linkNameArg))
+	  if (char* linkNameStr = stringSymbol->getNonemptyNulFreeString(linkNameArg))
 	    {
 	      int result = symbolic ? symlink(targetStr, linkNameStr) :
 		link(targetStr, linkNameStr);
@@ -200,7 +188,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (char* pathStr = getNonemptyNulFreeString(pathArg))
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
 	  DagNode* modeArg = message->getArgument(3);
 	  char* modeStr;

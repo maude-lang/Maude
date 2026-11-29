@@ -37,6 +37,12 @@ public:
   bool isConstructor(DagNode* subject);
   void compileOpDeclarations();
   Term* termify(DagNode* dagNode);
+  //
+  //	Utility function.
+  //	Returns nullptr if symbol mismatches or string is empty or contains a nul character.
+  //	Otherwise caller is responsible for calling delete [] on returned pointer.
+  //
+  char* getNonemptyNulFreeString(DagNode* dagNode);
 
 private:
   Sort* sort;
