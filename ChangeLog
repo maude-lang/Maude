@@ -1,5 +1,7 @@
 2026-11-29  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/viewAttrMappingTypeCrashNovember2026.maude: added
+
 	* tests/ResolvedBugs/sortTestAnyKindAtMetalevelNovember2026.maude: added
 
 2026-11-27  Saruman the White  <eker@eker10>

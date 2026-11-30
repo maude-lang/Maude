@@ -289,6 +289,13 @@ fromAttrSpec	:	':' typeName1
 		|	
 		;
 
+viewFromAttrSpec :	':' typeName1
+			{
+			  CV->addAttrType($2 ? tokenSequence : singleton);
+			}
+		|
+		;
+
 fromStratSpec	:	stratSignature
 		|
 		;
@@ -385,7 +392,7 @@ viewDeclaration	:	KW_SORT sortName KW_TO sortDot
 			{
 			  CV->addAttrMapping($2);
 			}
-			fromAttrSpec KW_TO token expectedDot
+			viewFromAttrSpec KW_TO token expectedDot
 			{
 			  CV->addAttrTarget($6);
 			}

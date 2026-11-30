@@ -1,5 +1,10 @@
 2026-11-29  Saruman the White  <eker@eker10>
 
+	* modules.yy (viewFromAttrSpec): added
+	(viewDeclaration): use viewFromAttrSpec rather than fromAttrSpec
+	so that attribute type gets added to current view rather than
+	current renaming
+
 	* renaming.cc (Renaming::setLatexMacro): don't special case empty
 	string - just as in a module, a the empty string is considered a
 	valid latex representation of an operator

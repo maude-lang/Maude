@@ -1,0 +1,6 @@
+view NatBagPlain from CONTAINER to NATBAG is
+  class Container to NatBag .
+  attr guts to contents .
+  sort Elt to Nat .
+endv
+Bye.
