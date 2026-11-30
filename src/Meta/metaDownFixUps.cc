@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2003 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -85,7 +85,8 @@ MetaLevel::handleIdentity(DagNode* metaIdentity,
       if ((!symbolType.hasFlag(SymbolType::LEFT_ID) ||
 	   (domainAndRange[0] != 0 && domainAndRange[0]->component() == c)) &&
 	  (!symbolType.hasFlag(SymbolType::RIGHT_ID) ||
-	   (domainAndRange[1] != 0 && domainAndRange[1]->component() == c)))
+	   (domainAndRange[1] != 0 && domainAndRange[1]->component() == c)) &&
+	  BinarySymbol::sanityCheckIdentity(id))
 	{
 	  Term* oldId = m->getPolymorphIdentity(index);
 	  if (oldId == 0)
@@ -112,7 +113,8 @@ MetaLevel::handleIdentity(DagNode* metaIdentity, MetaModule* m, BinarySymbol* s)
       if ((!(symbolType.hasFlag(SymbolType::LEFT_ID)) ||
 	   id->symbol()->rangeComponent() == s->domainComponent(0)) &&
 	  (!(symbolType.hasFlag(SymbolType::RIGHT_ID)) ||
-	   id->symbol()->rangeComponent() == s->domainComponent(1)))
+	   id->symbol()->rangeComponent() == s->domainComponent(1)) &&
+	  BinarySymbol::sanityCheckIdentity(id))
 	{
 	  Term* oldId = s->getIdentity();
 	  if (oldId == 0)

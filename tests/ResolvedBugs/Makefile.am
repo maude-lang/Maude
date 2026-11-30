@@ -114,7 +114,8 @@ TESTS = \
 	succWithoutIterNovember2026 \
 	sortTestAnyKindAtMetalevelNovember2026 \
 	renamingLatexFromMetalevelQuotedNovember2026 \
-	viewAttrMappingTypeCrashNovember2026
+	viewAttrMappingTypeCrashNovember2026 \
+	identityWithVariablesKeptNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -232,7 +233,8 @@ MAUDE_FILES = \
 	succWithoutIterNovember2026.maude \
 	sortTestAnyKindAtMetalevelNovember2026.maude \
 	renamingLatexFromMetalevelQuotedNovember2026.maude \
-	viewAttrMappingTypeCrashNovember2026.maude
+	viewAttrMappingTypeCrashNovember2026.maude \
+	identityWithVariablesKeptNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -350,6 +352,7 @@ RESULT_FILES = \
 	succWithoutIterNovember2026.expected \
 	sortTestAnyKindAtMetalevelNovember2026.expected \
 	renamingLatexFromMetalevelQuotedNovember2026.expected \
-	viewAttrMappingTypeCrashNovember2026.expected
+	viewAttrMappingTypeCrashNovember2026.expected \
+	identityWithVariablesKeptNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

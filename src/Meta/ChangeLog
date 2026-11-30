@@ -1,5 +1,8 @@
 2026-11-29  Saruman the White  <eker@eker10>
 
+	* metaDownFixUps.cc (MetaLevel::handleIdentity): (both versions):
+	call BinarySymbol::sanityCheckIdentity(id)
+
 	* metaDownRenamings.cc (MetaLevel::downRenamingAttribute): use
 	makeZeroTerminatedString() to get the actual contents of the rope;
 	don't allow latex strings with nul characters

@@ -1,5 +1,9 @@
 2026-11-29  Saruman the White  <eker@eker10>
 
+	* fixUp.cc (SyntacticPreModule::fixUpSymbol): call
+	BinarySymbol::sanityCheckIdentity() before calling setIdentity()
+	(SyntacticPreModule::fixUpPolymorph): symmetric fix
+
 	* modules.yy (viewFromAttrSpec): added
 	(viewDeclaration): use viewFromAttrSpec rather than fromAttrSpec
 	so that attribute type gets added to current view rather than

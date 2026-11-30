@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2025 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -204,6 +204,13 @@ SyntacticPreModule::fixUpSymbol(const OpDecl& opDecl)
 	  Term* id = flatModule->parseTerm(opDef.identity, wanted->component());
 	  if (id == 0)
 	    FIX_UP_FAILED;
+	  if (!BinarySymbol::sanityCheckIdentity(id))
+	    {
+	      IssueWarning(*id << ": bad identity " << QUOTE(id) <<
+			   " for operator " << QUOTE(s) << '.');
+	      id->deepSelfDestruct();
+	      FIX_UP_FAILED;
+	    }
 	  if (Term* oldId = s->getIdentity())
 	    {
 	      WarningCheck(id->equal(oldId), *id <<
@@ -274,6 +281,13 @@ SyntacticPreModule::fixUpPolymorph(const OpDecl& opDecl)
 	  Term* id = flatModule->parseTerm(opDef.identity, wanted->component());
 	  if (id == 0)
 	    FIX_UP_FAILED;
+	  if (!BinarySymbol::sanityCheckIdentity(id))
+	    {
+	      IssueWarning(*id << ": bad identity " << QUOTE(id) <<
+			   " for polymorphic operator " << QUOTE(opDecl.prefixName) << '.');
+	      id->deepSelfDestruct();
+	      FIX_UP_FAILED;
+	    }
 	  if (Term* oldId = flatModule->getPolymorphIdentity(index))
 	    {
 	      WarningCheck(id->equal(oldId), *id <<

@@ -528,6 +528,8 @@ rewrites: 0
 result Object: obj:Object
 Warning: <standard input>, line 92 (omod BAR): empty attribute set syntax is
     not allowed in operator declarations.
+Warning: <standard input>, line 92 (omod BAR): bad identity error:Object for
+    operator f.
 Warning: <standard input>, line 89 (omod BAR): this module contains one or more
     errors that could not be patched up and thus it cannot be used or imported.
 omod ACCOUNT is

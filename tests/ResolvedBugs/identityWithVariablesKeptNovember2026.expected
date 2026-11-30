@@ -1,0 +1,53 @@
+Warning: <standard input>, line 15 (fmod ID-VAR): bad identity N:Nat for
+    operator _+_.
+Warning: <standard input>, line 12 (fmod ID-VAR): this module contains one or
+    more errors that could not be patched up and thus it cannot be used or
+    imported.
+Warning: <standard input>, line 12 (fmod ID-VAR): module ID-VAR is unusable due
+    to unpatchable errors.
+==========================================
+reduce in META-LEVEL : upModule('ID-VAR, false) .
+rewrites: 0
+result [Module]: upModule('ID-VAR, false)
+==========================================
+reduce in META-LEVEL : metaReduce(fmod 'ID-VAR is
+  including 'BOOL .
+  sorts 'Nat .
+  none
+  (((op 'f : 'Nat -> 'Nat [none] .
+  op 'g : 'Nat 'Nat -> 'Nat [none] .)
+  op 'b : nil -> 'Nat [none] .)
+  op 'a : nil -> 'Nat [none] .)
+  op '_+_ : 'Nat 'Nat -> 'Nat [assoc comm id('a.Nat)] .
+  none
+  eq 'f['_+_['X:Nat, 'Y:Nat]] = 'g['X:Nat, 'Y:Nat] [none] .
+endfm, 'f['a.Nat]) .
+rewrites: 2
+result ResultPair: {'g['a.Nat, 'a.Nat], 'Nat}
+==========================================
+reduce in META-LEVEL : metaReduce(fmod 'ID-VAR is
+  including 'BOOL .
+  sorts 'Nat .
+  none
+  (((op 'f : 'Nat -> 'Nat [none] .
+  op 'g : 'Nat 'Nat -> 'Nat [none] .)
+  op 'b : nil -> 'Nat [none] .)
+  op 'a : nil -> 'Nat [none] .)
+  op '_+_ : 'Nat 'Nat -> 'Nat [assoc comm id('N:Nat)] .
+  none
+  eq 'f['_+_['X:Nat, 'Y:Nat]] = 'g['X:Nat, 'Y:Nat] [none] .
+endfm, 'f['a.Nat]) .
+rewrites: 0
+result [ResultPair?]: metaReduce(fmod 'ID-VAR is
+  including 'BOOL .
+  sorts 'Nat .
+  none
+  op '_+_ : 'Nat 'Nat -> 'Nat [assoc comm id('N:Nat)] .
+  op 'a : nil -> 'Nat [none] .
+  op 'b : nil -> 'Nat [none] .
+  op 'f : 'Nat -> 'Nat [none] .
+  op 'g : 'Nat 'Nat -> 'Nat [none] .
+  none
+  eq 'f['_+_['X:Nat, 'Y:Nat]] = 'g['X:Nat, 'Y:Nat] [none] .
+endfm, 'f['a.Nat])
+Bye.

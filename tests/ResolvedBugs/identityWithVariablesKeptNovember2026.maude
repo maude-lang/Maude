@@ -1,0 +1,56 @@
+*** Claude discovered bug: identity-with-variables-kept
+
+set show timing off .
+set show advisories off .
+
+*** An identity element with variables is only warned about. The attribute is kept and the
+*** results are wrong.
+
+*** Because an nonground identity causes chaos, we immediately want to make
+*** the module usable to most of Claude's examples can be omitted.
+
+fmod ID-VAR is
+  sort Nat .
+  ops a b : -> Nat .
+  op _+_ : Nat Nat -> Nat [assoc comm id: N:Nat] .
+  op f : Nat -> Nat .
+  op g : Nat Nat -> Nat .
+  vars X Y : Nat .
+  eq f(X + Y) = g(X, Y) .
+endfm
+
+red f(a) .
+
+red in META-LEVEL : upModule('ID-VAR, false) .
+
+*** Also need to check metalevel.
+
+red in META-LEVEL : metaReduce(
+fmod 'ID-VAR is
+  including 'BOOL .
+  sorts 'Nat .
+  none
+  op '_+_ : 'Nat 'Nat -> 'Nat [assoc comm id('a.Nat)] .
+  op 'a : nil -> 'Nat [none] .
+  op 'b : nil -> 'Nat [none] .
+  op 'f : 'Nat -> 'Nat [none] .
+  op 'g : 'Nat 'Nat -> 'Nat [none] .
+  none
+  eq 'f['_+_['X:Nat, 'Y:Nat]] = 'g['X:Nat, 'Y:Nat] [none] .
+endfm,
+'f['a.Nat]) .
+
+red in META-LEVEL : metaReduce(
+fmod 'ID-VAR is
+  including 'BOOL .
+  sorts 'Nat .
+  none
+  op '_+_ : 'Nat 'Nat -> 'Nat [assoc comm id('N:Nat)] .
+  op 'a : nil -> 'Nat [none] .
+  op 'b : nil -> 'Nat [none] .
+  op 'f : 'Nat -> 'Nat [none] .
+  op 'g : 'Nat 'Nat -> 'Nat [none] .
+  none
+  eq 'f['_+_['X:Nat, 'Y:Nat]] = 'g['X:Nat, 'Y:Nat] [none] .
+endfm,
+'f['a.Nat]) .
