@@ -1,5 +1,12 @@
 2026-11-29  Saruman the White  <eker@eker10>
 
+	* renaming.cc (Renaming::setLatexMacro): don't special case empty
+	string - just as in a module, a the empty string is considered a
+	valid latex representation of an operator
+
+	* token.cc (Token::ropeToCode): recover gracefully from attempt to
+	tokenize a rope containing nul characters by returning NONE
+
 	* mixfixModule.cc (MixfixModule::findSymbol): removed support for
 	lazy sort tests; fix sort-test-any-kind-at-metalevel bug where we
 	were not checking the required domain component against the sort's

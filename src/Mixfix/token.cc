@@ -934,7 +934,14 @@ Token::ropeToCode(const Rope& r)
   //	Might want to do the code computation directly at some point.
   //
   char* s = r.makeZeroTerminatedString();
-  Assert(s != nullptr, "attempt to tokenize a rope containing nul characters");
+  if (s == nullptr)
+    {
+      //
+      //	Graceful recovery because the user can put any characters in a rope.
+      //
+      DebugAdvisory("attempt to tokenize a rope containing nul characters");
+      return NONE;
+    }
   int code = encode(s);
   delete [] s;
   return code;

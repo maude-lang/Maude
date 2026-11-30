@@ -454,10 +454,13 @@ MetaLevel::downAttr(DagNode* metaAttr, AttributeInfo& ai)
     {
       if (ai.latex != NONE)
 	return false;
-      DagNode* latexStr = safeCast(FreeDagNode*, metaAttr)->getArgument(0);
+      DagNode* latexStr = safeCastNonNull<FreeDagNode*>(metaAttr)->getArgument(0);
       if (latexStr->symbol() != stringSymbol)
 	return false;
-      ai.latex = Token::ropeToCode(safeCastNonNull<StringDagNode*>(latexStr)->getValue());
+      int code = Token::ropeToCode(safeCastNonNull<StringDagNode*>(latexStr)->getValue());
+      if (code == NONE)
+	return false;  // don't allow latex strings with nul characters
+      ai.latex = code;
     }
   else if (ma == rpoSymbol)
     {

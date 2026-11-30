@@ -1150,10 +1150,7 @@ Renaming::setFormat(const Vector<Token>& format)
 void
 Renaming::setLatexMacro(const string& latexMacro)
 {
-  if (latexMacro.empty())
-    lastOpMapping->second.latexMacro = NONE;
-  else
-    lastOpMapping->second.latexMacro = Token::encode(latexMacro.c_str());
+  lastOpMapping->second.latexMacro = Token::encode(latexMacro.c_str());
 }
 
 void
