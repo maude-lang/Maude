@@ -1,0 +1,17 @@
+==========================================
+reduce in META-LEVEL : metaParse(smod 'T is
+  nil
+  sorts '@@@ ; 'S .
+  none
+  (op '_=_ : 'Universal 'Universal -> '@@@ [poly(1 2)] .
+  op 'b : nil -> 'S [none] .)
+  op 'a : nil -> 'S [none] .
+  none
+  none
+  none
+  none
+  none
+endsm, none, 'a '= 'b, '@@@) .
+rewrites: 1
+result ResultPair: {'_=_['a.S, 'b.S], '@@@}
+Bye.

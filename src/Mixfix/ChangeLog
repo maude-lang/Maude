@@ -1,3 +1,8 @@
+2026-12-01  Rubén Rubio  <rubenrub@ucm.es>
+
+	* makeGrammar.cc (MixfixModule::makePolymorphProductions): avoid
+	making instance for strategy internal kind
+
 2026-11-29  Saruman the White  <eker@eker10>
 
 	* fixUp.cc (SyntacticPreModule::fixUpSymbol): call

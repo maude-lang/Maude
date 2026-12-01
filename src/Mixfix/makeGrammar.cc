@@ -1632,6 +1632,17 @@ MixfixModule::makePolymorphProductions()
 
   const Vector<ConnectedComponent*>& components = getConnectedComponents();
   int nrComponents = components.length();
+  if (isStrategic())
+    {
+      //
+      //	Like in makeComponentProductions, strategy language adds an
+      //	internal sort and component which must be skipped -
+      //	we will never want to parse it.
+      //
+      --nrComponents;
+      Assert(strategyRangeSort->component()->getIndexWithinModule() == nrComponents,
+	     "strategy language internal sort component not where expected");
+    }
   int nrPolymorphs = polymorphs.length();
   for (int i = 0; i < nrPolymorphs; i++)
     {
