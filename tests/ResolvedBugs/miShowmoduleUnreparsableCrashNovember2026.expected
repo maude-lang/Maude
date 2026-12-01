@@ -1,0 +1,6 @@
+==========================================
+erewrite in PROBE : init .
+rewrites: 8
+result Configuration: <> < me : User | step(4) > interpreterError(me,
+    interpreter(0), "Bad module.")
+Bye.

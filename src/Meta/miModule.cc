@@ -32,7 +32,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
 {
   //
   //	Returns metaModule on success.
-  //	Returns 0 on failure with errorMessage filled out.
+  //	Returns nullptr on failure with errorMessage filled out.
   //
   int id;
   const char* errorString;
@@ -46,7 +46,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
 	      //	We need a MetaModule and its safe to do the case
 	      //	because a metaInterpreter can only store MetaModules.
 	      //
-	      return safeCast(MetaModule*, m);
+	      return safeCastNonNull<MetaModule*>(m);
 	    }
 	  errorString = "Bad module.";
 	}
@@ -56,7 +56,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
   else
     errorString = "Bad module name.";
   errorMessage = makeErrorReply(errorString, message);
-  return 0;
+  return nullptr;
 }
 
 DagNode*
@@ -121,6 +121,8 @@ InterpreterManagerSymbol::showModule(FreeDagNode* message,
 	{
 	  if (PreModule* pm = interpreter->getModule(id))
 	    {
+	      if (pm->getFlatModule() == nullptr)
+		return makeErrorReply("Bad module.", message);
 	      Vector<DagNode*> reply(3);
 	      DagNode* target = message->getArgument(1);
 	      reply[0] = target;

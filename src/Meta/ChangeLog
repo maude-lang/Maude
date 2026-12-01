@@ -1,3 +1,8 @@
+2026-11-30  Saruman the White  <eker@eker10>
+
+	* miModule.cc (InterpreterManagerSymbol::getMetaModule): use
+	safeCastNonNull<>() and nullptr
+
 2026-11-29  Saruman the White  <eker@eker10>
 
 	* metaDownFixUps.cc (MetaLevel::handleIdentity): (both versions):
