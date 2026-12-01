@@ -1,0 +1,31 @@
+*** Claude discovered bug: mi-showmodule-unreparsable-crash
+
+set show timing off .
+set show advisories off .
+
+*** showModule of a meta-module that no longer comes down is a Maude internal error.
+*** B imports A and uses its sort S; A is then redefined without S. The showModule of B
+*** should be answered with interpreterError(me, interpreter(0), "Bad module."), as a
+*** reduceTerm in B is; instead Maude ends with "Maude internal error."
+
+load metaInterpreter
+
+mod PROBE is
+  pr META-INTERPRETER .
+  op me : -> Oid .
+  op User : -> Cid .
+  op step : Nat -> Attribute [ctor] .
+  ops modA1 modA2 modB : -> Module .
+  eq modA1 = (fmod 'A is nil sorts 'S . none op 'a : nil -> 'S [none] . none none endfm) .
+  eq modA2 = (fmod 'A is nil sorts 'T . none op 'a : nil -> 'T [none] . none none endfm) .
+  eq modB = (fmod 'B is protecting 'A . sorts none . none op 'b : nil -> 'S [none] . none none endfm) .
+  op init : -> Configuration .
+  eq init = <> < me : User | step(0) > createInterpreter(interpreterManager, me, none) .
+  var I : Oid .
+  rl < me : User | step(0) > createdInterpreter(me, interpreterManager, I) => < me : User | step(1) > insertModule(I, me, modA1) .
+  rl < me : User | step(1) > insertedModule(me, I) => < me : User | step(2) > insertModule(I, me, modB) .
+  rl < me : User | step(2) > insertedModule(me, I) => < me : User | step(3) > insertModule(I, me, modA2) .
+  rl < me : User | step(3) > insertedModule(me, I) => < me : User | step(4) > showModule(I, me, 'B, false) .
+endm
+
+erew init .
