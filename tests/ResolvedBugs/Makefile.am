@@ -118,6 +118,7 @@ TESTS = \
 	identityWithVariablesKeptNovember2026 \
 	strategySyntaxNovember2026 \
 	miShowmoduleUnreparsableCrashNovember2026 \
+	upmoduleClassOnlyRenamingCrashNovember2026 \
 	metaParseSmodPolyDecember2026
 
 MAUDE_FILES = \
@@ -240,6 +241,7 @@ MAUDE_FILES = \
 	identityWithVariablesKeptNovember2026.maude \
 	strategySyntaxNovember2026.maude \
 	miShowmoduleUnreparsableCrashNovember2026.maude \
+	upmoduleClassOnlyRenamingCrashNovember2026.maude \
 	metaParseSmodPolyDecember2026.maude
 
 RESULT_FILES = \
@@ -362,6 +364,7 @@ RESULT_FILES = \
 	identityWithVariablesKeptNovember2026.expected \
 	strategySyntaxNovember2026.expected \
 	miShowmoduleUnreparsableCrashNovember2026.expected \
+	upmoduleClassOnlyRenamingCrashNovember2026.expected \
 	metaParseSmodPolyDecember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

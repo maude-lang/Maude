@@ -237,6 +237,7 @@ public:
 				  PointerMap& qidMap);
   DagNode* upViewExpressionList(const Vector<View*>& viewList, PointerMap& qidMap);
   DagNode* upImports(PreModule* pm, PointerMap& qidMap);
+  DagNode* upImports(ImportModule* m, PointerMap& qidMap);
   DagNode* upSorts(bool flat, ImportModule* m, PointerMap& qidMap);
   DagNode* upSubsortDecls(bool flat, ImportModule* m, PointerMap& qidMap);
   DagNode* upOpDecls(bool flat, ImportModule* m, PointerMap& qidMap);
@@ -541,7 +542,6 @@ private:
   DagNode* upArguments(const Vector<Argument*>& arguments, PointerMap& qidMap);
   DagNode* upArgument(const Argument* argument, PointerMap& qidMap);
   DagNode* upViewExpression(const View* view, PointerMap& qidMap);
-  DagNode* upImports(ImportModule* m, PointerMap& qidMap);
 
   DagNode* upStratExpr(const StrategyExpression* expr, MixfixModule* m, PointerMap& qidMap);
   DagNode* upCallStrat(int label, Term* callTerm, MixfixModule* m, PointerMap& qidMap);

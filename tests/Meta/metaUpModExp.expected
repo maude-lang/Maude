@@ -17,8 +17,9 @@ rewrites: 1
 result ImportList: including 'BOOL .
 including 'FOO' * (
   sort 'Foo to 'Quux,
-  op '_+_ : 'Baz 'Baz -> 'Foo to '_._ [prec(27) gather('E 'e)],
-  op '_+_ : 'Foo 'Foo -> 'Foo to '_*_ [prec(29) gather('E 'e)]
+  op '_+_ : 'Baz 'Baz -> '`[Foo`,Bar`] to '_._ [prec(27) gather('E 'e)],
+  op '_+_ : '`[Foo`,Bar`] '`[Foo`,Bar`] -> '`[Foo`,Bar`] to '_*_ [prec(29)
+    gather('E 'e)]
 ) .
 ==========================================
 reduce in META-LEVEL : upImports('BAZ) .
@@ -26,9 +27,9 @@ rewrites: 1
 result ImportList: including 'BOOL .
 including 'NAT + 'FOO' * (
   sort 'Foo to 'Quux,
-  label 'a to 'b,
-  op '_+_ : 'Baz 'Baz -> 'Foo to '_._ [prec(27) gather('E 'e)],
-  op '_+_ : 'Foo 'Foo -> 'Foo to '_*_ [prec(29) format('s 's 's 's)]
+  op '_+_ : 'Baz 'Baz -> '`[Foo`,Bar`] to '_._ [prec(27) gather('E 'e)],
+  op '_+_ : '`[Foo`,Bar`] '`[Foo`,Bar`] -> '`[Foo`,Bar`] to '_*_ [prec(29)
+    format('s 's 's 's)]
 ) .
 ==========================================
 reduce in META-LEVEL : upModule('BAZ, false) .
@@ -37,9 +38,9 @@ result FModule: fmod 'BAZ is
   including 'BOOL .
   including 'NAT + 'FOO' * (
     sort 'Foo to 'Quux,
-    label 'a to 'b,
-    op '_+_ : 'Baz 'Baz -> 'Foo to '_._ [prec(27) gather('E 'e)],
-    op '_+_ : 'Foo 'Foo -> 'Foo to '_*_ [prec(29) format('s 's 's 's)]
+    op '_+_ : 'Baz 'Baz -> '`[Foo`,Bar`] to '_._ [prec(27) gather('E 'e)],
+    op '_+_ : '`[Foo`,Bar`] '`[Foo`,Bar`] -> '`[Foo`,Bar`] to '_*_ [prec(29)
+    format('s 's 's 's)]
   ) .
   sorts none .
   none

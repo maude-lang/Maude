@@ -113,29 +113,23 @@ InterpreterManagerSymbol::showModule(FreeDagNode* message,
 				     ObjectSystemRewritingContext& context,
 				     Interpreter* interpreter)
 {
-  int id;
-  if (metaLevel->downQid(message->getArgument(2), id))
+  bool flat;
+  if (metaLevel->downBool(message->getArgument(3), flat))
     {
-      bool flat;
-      if (metaLevel->downBool(message->getArgument(3), flat))
+      DagNode* errorMessage;
+      if (MetaModule* m = getMetaModule(message, 2, interpreter, errorMessage))
 	{
-	  if (PreModule* pm = interpreter->getModule(id))
-	    {
-	      if (pm->getFlatModule() == nullptr)
-		return makeErrorReply("Bad module.", message);
-	      Vector<DagNode*> reply(3);
-	      DagNode* target = message->getArgument(1);
-	      reply[0] = target;
-	      reply[1] = message->getArgument(0);
-	      PointerMap qidMap;
-	      reply[2] = metaLevel->upModule(flat, pm, qidMap);
-	      return showingModuleMsg->makeDagNode(reply);
-	    }
-	  return makeErrorReply("Nonexistent module.", message);
+	  Vector<DagNode*> reply(3);
+	  DagNode* target = message->getArgument(1);
+	  reply[0] = target;
+	  reply[1] = message->getArgument(0);
+	  PointerMap qidMap;
+	  reply[2] = metaLevel->upModule(flat, m, qidMap, m->id());
+	  return showingModuleMsg->makeDagNode(reply);
 	}
-      return makeErrorReply("Bad option.", message);
+      return errorMessage;
     }
-  return makeErrorReply("Bad module name.", message);
+  return makeErrorReply("Bad option.", message);
 }
 
 DagNode*
