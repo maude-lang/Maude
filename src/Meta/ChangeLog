@@ -1,5 +1,17 @@
 2026-11-30  Saruman the White  <eker@eker10>
 
+	* metaLevel.hh (class MetaLevel): deleted decls for all the
+	functions below
+
+	* metaUpModule.cc (MetaLevel::upModule, MetaLevel::upHeader)
+	(MetaLevel::upParameterDecls, MetaLevel::upParameterDecl)
+	(MetaLevel::upImports, MetaLevel::upModuleExpression)
+	(MetaLevel::upModuleExpressionList, MetaLevel::upArguments)
+	(MetaLevel::upArgument): deleted
+	PreModule*/ModuleExpression*/ViewExpression* versions now that
+	everything works with the ImportModule* desugared versions since
+	the metalevel knowns nothing about OO syntactic sugar
+
 	* metaLevel.hh (class MetaLevel): make new version of upImports()
 	public
 

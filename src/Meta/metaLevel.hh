@@ -232,11 +232,9 @@ public:
 			       DagNode*& right);
 
   DagNode* upView(View* view, PointerMap& qidMap, int replacementName = NONE);
-  DagNode* upModule(bool flat, PreModule* pm, PointerMap& qidMap);
   DagNode* upModuleExpressionList(const Vector<ImportModule*>& modExprList,
 				  PointerMap& qidMap);
   DagNode* upViewExpressionList(const Vector<View*>& viewList, PointerMap& qidMap);
-  DagNode* upImports(PreModule* pm, PointerMap& qidMap);
   DagNode* upImports(ImportModule* m, PointerMap& qidMap);
   DagNode* upSorts(bool flat, ImportModule* m, PointerMap& qidMap);
   DagNode* upSubsortDecls(bool flat, ImportModule* m, PointerMap& qidMap);
@@ -478,9 +476,6 @@ private:
   DagNode* upParameterDecls(ImportModule* m, PointerMap& qidMap);
   DagNode* upParameterDecl(ImportModule* m, Index index, PointerMap& qidMap);
 
-  DagNode* upHeader(bool flat, PreModule* pm, PointerMap& qidMap);
-  DagNode* upParameterDecls(PreModule* pm, PointerMap& qidMap);
-  DagNode* upParameterDecl(PreModule* pm, int index, PointerMap& qidMap);
   DagNode* upPolymorphDecl(ImportModule* m, int index, PointerMap& qidMap);
   DagNode* upOpDecl(ImportModule* m, int symbolNr, int declNr, PointerMap& qidMap);
   DagNode* upMb(const SortConstraint* mb, MixfixModule* m, PointerMap& qidMap);
@@ -519,11 +514,6 @@ private:
 		     const OpDeclaration& decl,
 		     MixfixModule* m,
 		     PointerMap& qidMap);
-  DagNode* upModuleExpression(const ModuleExpression* e, PointerMap& qidMap);
-  DagNode* upModuleExpressionList(const Vector<ModuleExpression*>& modExprList,
-				  PointerMap& qidMap);
-  DagNode* upArguments(const Vector<ViewExpression*>& arguments, PointerMap& qidMap);
-  DagNode* upArgument(const ViewExpression* argument, PointerMap& qidMap);
   DagNode* upRenaming(const Renaming* r, PointerMap& qidMap);
 
   DagNode* upTypeSorts(const set<int>& sorts, PointerMap& qidMap);
