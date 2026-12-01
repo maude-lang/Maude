@@ -117,7 +117,8 @@ TESTS = \
 	viewAttrMappingTypeCrashNovember2026 \
 	identityWithVariablesKeptNovember2026 \
 	strategySyntaxNovember2026 \
-	miShowmoduleUnreparsableCrashNovember2026
+	miShowmoduleUnreparsableCrashNovember2026 \
+	upmoduleClassOnlyRenamingCrashNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -238,7 +239,8 @@ MAUDE_FILES = \
 	viewAttrMappingTypeCrashNovember2026.maude \
 	identityWithVariablesKeptNovember2026.maude \
 	strategySyntaxNovember2026.maude \
-	miShowmoduleUnreparsableCrashNovember2026.maude
+	miShowmoduleUnreparsableCrashNovember2026.maude \
+	upmoduleClassOnlyRenamingCrashNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -359,6 +361,7 @@ RESULT_FILES = \
 	viewAttrMappingTypeCrashNovember2026.expected \
 	identityWithVariablesKeptNovember2026.expected \
 	strategySyntaxNovember2026.expected \
-	miShowmoduleUnreparsableCrashNovember2026.expected
+	miShowmoduleUnreparsableCrashNovember2026.expected \
+	upmoduleClassOnlyRenamingCrashNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)
