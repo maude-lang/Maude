@@ -27,6 +27,7 @@
 #define _SMT_Symbol_hh_
 #include "freeSymbol.hh"
 #include "SMT_Base.hh"
+#include <string>
 
 class SMT_Symbol : public FreeSymbol, public SMT_Base
 {
@@ -72,7 +73,53 @@ public:
       REAL_DIVISION,
       TO_REAL,
       TO_INTEGER,
-      IS_INTEGER
+      IS_INTEGER,
+      //
+      //	Set stuff.
+      //
+      SET_MEMBERSHIP,
+      SET_UNION,
+      SET_INTERSECTION,
+      SET_DIFFERENCE,
+      SET_SUBSET,
+      SET_EMPTY,
+      SET_CARDINALITY,
+      SET_SINGLETON,
+      SET_INSERT,
+      SET_REMOVE,
+      SET_COMPLEMENT,
+      SET_UNIVERSE,
+      //
+      //	Array stuff
+      //
+      ARRAY_CONST,
+      ARRAY_STORE,
+      ARRAY_SELECT,
+      EQUAL_RANGE,
+      //
+      //	Sequence stuff
+      //
+      SEQ_EMPTY,
+      SEQ_UNIT,
+      SEQ_LENGTH,
+      SEQ_NTH,
+      SEQ_UPDATE,
+      SEQ_EXTRACT,
+      SEQ_CONCAT,
+      SEQ_AT,
+      SEQ_CONTAINS,
+      SEQ_INDEX_OF,
+      SEQ_REPLACE,
+      SEQ_REPLACE_ALL,
+      SEQ_REVERSE,
+      SEQ_PREFIX,
+      SEQ_SUFFIX,
+      // Algebraic datatype operators. Symbol hooks identify constructors and
+      // selectors, so ownership survives module instantiation and renaming.
+      DATATYPE_CONSTRUCTOR,
+      DATATYPE_SELECTOR,
+      DATATYPE_UPDATER,
+      DATATYPE_TESTER,
     };
 
   SMT_Symbol(int id, int arity);
@@ -83,9 +130,11 @@ public:
 		  const char* purpose,
 		  const Vector<const char*>& data);
   void copyAttachments(Symbol* original, SymbolMap* map);
+  bool attachSymbol(const char* purpose, Symbol* symbol);
   void getDataAttachments(const Vector<Sort*>& opDeclaration,
 			  Vector<const char*>& purposes,
 			  Vector<Vector<const char*> >& data);
+  void getSymbolAttachments(Vector<const char*>& purposes, Vector<Symbol*>& symbols);
   //
   //	For SMT_Base.
   //
@@ -94,11 +143,19 @@ public:
   //	Our main added functionality.
   //
   int getOperator() const;
+  Symbol* getDatatypeConstructorTarget() const { return datatypeConstructor; }
+  Symbol* getDatatypeSelectorTarget() const { return datatypeSelector; }
+  int getDatatypeFieldIndex() const;
+  bool isCoDatatypeConstructor() const { return datatypeData == "coinductive"; }
 
 private:
   static const char* operatorNames[];
 
   int op;
+  Symbol* datatypeConstructor;
+  Symbol* datatypeSelector;
+  int datatypeFieldIndex;
+  std::string datatypeData;
 };
 
 inline int
