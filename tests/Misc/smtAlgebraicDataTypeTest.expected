@@ -1,0 +1,232 @@
+==========================================
+check in ADT-COLOR : red === blue .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLOR : red =/== blue .
+Result from sat solver is: sat
+==========================================
+check in ADT-COLOR : not isRed(red) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLOR : isRed(blue) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLOR : not (isRed(C) or isGreen(C) or isBlue(C)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLOR : isRed(C) and isBlue(C) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLOR : isGreen(C) .
+Result from sat solver is: sat
+==========================================
+check in ADT-OPTION : absent === present(I) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : present(I) === present(J) and I =/== J .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : value(present(I)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : hasValue(O) and O =/== present(value(O)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : withValue(present(I), J) =/== present(J) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : withValue(absent, J) =/== absent .
+Result from sat solver is: unsat
+==========================================
+check in ADT-OPTION : value(absent) === 7 .
+Result from sat solver is: sat
+==========================================
+check in ADT-OPTION : value(absent) === 8 .
+Result from sat solver is: sat
+==========================================
+check in ADT-OPTION : not hasValue(O) and O =/== absent .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : isCons(nil) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : not isCons(cons(I, L)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : tail(cons(I, L)) =/== L .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : head(cons(I, L)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : headAlias(L) =/== head(L) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : L === cons(I, L) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : L === cons(I, M) and M === cons(J, L) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : not isNil(L) and L =/== cons(head(L), tail(L)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : withHead(nil, I) =/== nil .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : withHead(cons(I, L), J) =/== cons(J, L) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : withTail(cons(I, L), M) =/== cons(I, M) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-LIST : isCons(L) and head(tail(L)) > 50 and not isNil(tail(L)) .
+Result from sat solver is: sat
+==========================================
+check in ADT-TREE : leaf(I) === branch(T, U) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-TREE : payload(left(branch(leaf(I), leaf(J)))) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-TREE : T === branch(T, U) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-TREE : T === branch(leaf(I), leaf(J)) and I < J .
+Result from sat solver is: sat
+==========================================
+check in ADT-TREE : withLeft(leaf(I), T) =/== leaf(I) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-TREE : withLeft(branch(T, U), leaf(I)) =/== branch(leaf(I), U) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-MUTUAL : literalValue(firstArg(arguments(call(arg(literal(I),
+    noArgs))))) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-MUTUAL : E === call(arg(E, noArgs)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-MUTUAL : E === call(arg(literal(I), noArgs)) and I > 7 .
+Result from sat solver is: sat
+==========================================
+check in ADT-STREAM : S === stream(0, S) .
+Result from sat solver is: sat
+==========================================
+check in ADT-STREAM : S === stream(I, S) and streamHead(S) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-STREAM : S === stream(0, S) and T === stream(0, T) and S =/== T .
+Result from sat solver is: unsat
+==========================================
+check in ADT-PARAM-TEST : ahead(acons(I, IL)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-PARAM-TEST : ahead(acons(true, BL)) =/== true .
+Result from sat solver is: unsat
+==========================================
+check in ADT-PARAM-TEST : IL === acons(I, IL) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-PARAM-TEST : isAnil(replaceAhead((anil).AdtList{Boolean}, false))
+    .
+Result from sat solver is: sat
+==========================================
+check in ADT-RENAMED : firstI(putI(I, IL)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RENAMED : restI(putI(I, IL)) =/== IL .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RENAMED : not isEmptyI(emptyI) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RENAMED : replaceI(putI(I, IL), 7) =/== putI(7, IL) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RESULT : success(I) === failure(J) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RESULT : successValue(success(I)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RESULT : failureCode(failure(J)) =/== J .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RESULT : withFailureCode(success(I), J) =/== success(I) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-RESULT : withFailureCode(failure(I), J) =/== failure(J) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-NESTED-PARAM : ahead(acons(IL, NL)) =/== IL .
+Result from sat solver is: unsat
+==========================================
+check in ADT-NESTED-PARAM : NL === acons(IL, NL) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLLECTION-FIELDS : B =/== bundle(trees(B), treeSet(B), treeArray(
+    B)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-COLLECTION-FIELDS : selectTree(storeTree(treeArray(B), 0, leaf(
+    I)), 0) =/== leaf(I) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-ROSE-TREE : roseValue(firstChild(roseChildren(rose(I, child(rose(
+    J, noChildren), noChildren))))) =/== J .
+Result from sat solver is: unsat
+==========================================
+check in ADT-ROSE-TREE : R === rose(I, child(R, noChildren)) .
+Result from sat solver is: unsat
+==========================================
+check in ADT-ROSE-TREE : R === rose(I, noChildren) .
+Result from sat solver is: sat
+==========================================
+check in ADT-ROSE-TREE : R === rose(I, child(rose(J, noChildren), noChildren))
+    and I < J .
+Result from sat solver is: sat
+==========================================
+reduce in ADT-REFLECTION : metaCheck(upModule('ADT-LIST, false), upTerm(L ===
+    cons(I, L))) .
+rewrites: 3
+result Bool: (false).Bool
+==========================================
+reduce in ADT-REFLECTION : metaCheck(upModule('ADT-OPTION, false), upTerm(not
+    hasValue(absent))) .
+rewrites: 3
+result Bool: (true).Bool
+==========================================
+reduce in ADT-REFLECTION : metaCheck(upModule('ADT-RENAMED, false), upTerm(
+    replaceI(putI(I, IL), 7) =/== putI(7, IL))) .
+rewrites: 3
+result Bool: (false).Bool
+==========================================
+reduce in ADT-REFLECTION : metaCheck(upModule('ADT-STREAM, false), upTerm(S ===
+    stream(0, S))) .
+rewrites: 3
+result Bool: (true).Bool
+==========================================
+smt-search in ADT-SEARCH : pending(cons(I, nil)) =>+ completed(M) such that M
+    === nil = true .
+
+Solution 1
+rewrites: 1
+state: completed(tail(cons(I, nil)))
+empty substitution
+where M === nil and isCons(cons(I, nil)) and M === tail(cons(I, nil))
+
+No more solutions.
+rewrites: 1
+==========================================
+smt-search in ADT-SEARCH : pending(nil) =>+ completed(M) .
+
+No solution.
+rewrites: 0
+==========================================
+smt-search in ADT-SEARCH : pending(L) =>+ completed(L) .
+
+No solution.
+rewrites: 1
+Bye.

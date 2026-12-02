@@ -1,0 +1,240 @@
+set show timing off .
+load smt
+
+*** A single-constructor datatype is a record. Selector declaration order is
+*** constructor argument order: account ID, balance, then active flag.
+fmod SMT-ACCOUNT is
+  pr REAL-INTEGER .
+  sort Account .
+  op mk-Account : Integer Integer Boolean -> Account
+    [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op sel-Account-id : Account -> Integer [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op sel-Account-balance : Account -> Integer [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op sel-Account-active : Account -> Boolean [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op update-Account-id : Account Integer -> Account [special (id-hook SMT_Symbol (datatypeUpdater))] .
+  op update-Account-balance : Account Integer -> Account [special (id-hook SMT_Symbol (datatypeUpdater))] .
+  op update-Account-active : Account Boolean -> Account [special (id-hook SMT_Symbol (datatypeUpdater))] .
+  op _===_ : Account Account -> Boolean [gather (e E) prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Account Account -> Boolean [gather (e E) prec 51 special (id-hook SMT_Symbol (=/==))] .
+  op _?_:_ : Boolean Account Account -> Account [gather (e e e) prec 71 special (id-hook SMT_Symbol (ite))] .
+endfm
+
+fmod TEST-ACCOUNT is
+  pr SMT-ACCOUNT .
+  pr META-LEVEL .
+  vars A B : Account .
+  vars I J V W : Integer .
+  var Active : Boolean .
+endfm
+
+*** Constructor projection: ID.
+check in TEST-ACCOUNT : sel-Account-id(mk-Account(I, V, Active)) =/== I .
+
+*** Constructor projection: balance, a second field with the same sort.
+check in TEST-ACCOUNT : sel-Account-balance(mk-Account(I, V, Active)) =/== V .
+
+*** Constructor projection: Boolean flag.
+check in TEST-ACCOUNT : sel-Account-active(mk-Account(I, V, Active)) =/== Active .
+
+*** Injectivity: equal records cannot hide different numeric fields.
+check in TEST-ACCOUNT : mk-Account(I, V, Active) === mk-Account(J, W, Active)
+  and (I =/== J or V =/== W) .
+
+*** Extensionality: all fields equal implies the records are equal.
+check in TEST-ACCOUNT : sel-Account-id(A) === sel-Account-id(B)
+  and sel-Account-balance(A) === sel-Account-balance(B)
+  and sel-Account-active(A) === sel-Account-active(B) and A =/== B .
+
+*** Numeric fields alone do not determine the active flag.
+check in TEST-ACCOUNT : mk-Account(I, V, true) =/== mk-Account(I, V, false) .
+
+*** Every symbolic record can be reconstructed from its fields.
+check in TEST-ACCOUNT : A =/== mk-Account(sel-Account-id(A),
+  sel-Account-balance(A), sel-Account-active(A)) .
+
+*** A field update writes the requested balance.
+check in TEST-ACCOUNT : sel-Account-balance(update-Account-balance(A, V)) =/== V .
+
+*** Frame property: balance updates preserve the ID.
+check in TEST-ACCOUNT : sel-Account-id(update-Account-balance(A, V)) =/== sel-Account-id(A) .
+
+*** Frame property: balance updates preserve the active flag.
+check in TEST-ACCOUNT : sel-Account-active(update-Account-balance(A, V)) =/== sel-Account-active(A) .
+
+*** Writing the existing value is the identity.
+check in TEST-ACCOUNT : update-Account-balance(A, sel-Account-balance(A)) =/== A .
+
+*** Repeated writes are last-write-wins.
+check in TEST-ACCOUNT : update-Account-balance(update-Account-balance(A, V), W)
+  =/== update-Account-balance(A, W) .
+
+*** Updates to different fields commute.
+check in TEST-ACCOUNT : update-Account-active(update-Account-balance(A, V), Active)
+  =/== update-Account-balance(update-Account-active(A, Active), V) .
+
+*** Selectors distribute over symbolic conditional records.
+check in TEST-ACCOUNT : sel-Account-balance(Active ? A : B)
+  =/== (Active ? sel-Account-balance(A) : sel-Account-balance(B)) .
+
+*** Unknown records can have arithmetic and Boolean field constraints.
+check in TEST-ACCOUNT : sel-Account-id(A) === 42 and sel-Account-balance(A) > 100
+  and sel-Account-active(A) .
+
+*** Symbolic transfers between two accounts.
+fmod SMT-BANK is
+  pr SMT-ACCOUNT .
+  sort Bank .
+  op mk-Bank : Account Account -> Bank [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op sel-Bank-source : Bank -> Account [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op sel-Bank-destination : Bank -> Account [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op _===_ : Bank Bank -> Boolean [gather (e E) prec 51 special (id-hook SMT_Symbol (===))] .
+endfm
+
+fmod TEST-TRANSFER is
+  pr SMT-BANK .
+  vars Before After : Bank .
+  vars SourceAfter DestinationAfter : Account .
+  var Amount : Integer .
+endfm
+
+*** A correct symbolic transfer conserves the total: no counterexample.
+check in TEST-TRANSFER : Amount > 0
+  and SourceAfter === update-Account-balance(sel-Bank-source(Before),
+    sel-Account-balance(sel-Bank-source(Before)) - Amount)
+  and DestinationAfter === update-Account-balance(sel-Bank-destination(Before),
+    sel-Account-balance(sel-Bank-destination(Before)) + Amount)
+  and After === mk-Bank(SourceAfter, DestinationAfter)
+  and sel-Account-balance(sel-Bank-source(After)) + sel-Account-balance(sel-Bank-destination(After))
+    =/== sel-Account-balance(sel-Bank-source(Before)) + sel-Account-balance(sel-Bank-destination(Before)) .
+
+*** Crediting one extra unit exposes a conservation counterexample.
+check in TEST-TRANSFER : Amount > 0
+  and SourceAfter === update-Account-balance(sel-Bank-source(Before),
+    sel-Account-balance(sel-Bank-source(Before)) - Amount)
+  and DestinationAfter === update-Account-balance(sel-Bank-destination(Before),
+    sel-Account-balance(sel-Bank-destination(Before)) + Amount + 1)
+  and After === mk-Bank(SourceAfter, DestinationAfter)
+  and sel-Account-balance(sel-Bank-source(After)) + sel-Account-balance(sel-Bank-destination(After))
+    =/== sel-Account-balance(sel-Bank-source(Before)) + sel-Account-balance(sel-Bank-destination(Before)) .
+
+*** A sufficient-funds guard rules out overdrafts.
+check in TEST-TRANSFER : Amount > 0
+  and sel-Account-balance(sel-Bank-source(Before)) >= Amount
+  and SourceAfter === update-Account-balance(sel-Bank-source(Before),
+    sel-Account-balance(sel-Bank-source(Before)) - Amount)
+  and sel-Account-balance(SourceAfter) < 0 .
+
+*** Removing that guard admits an overdraft from a nonnegative balance.
+check in TEST-TRANSFER : Amount > 0
+  and sel-Account-balance(sel-Bank-source(Before)) >= 0
+  and SourceAfter === update-Account-balance(sel-Bank-source(Before),
+    sel-Account-balance(sel-Bank-source(Before)) - Amount)
+  and sel-Account-balance(SourceAfter) < 0 .
+
+view Account from TRIV to SMT-ACCOUNT is sort Elt to Account . endv
+
+*** A Ledger holds an ordered sequence of accounts and a revision number.
+fmod SMT-LEDGER is
+  pr SMT-SEQUENCE{Account} .
+  pr SMT-ARRAY{Account} .
+  pr SMT-FINITE-SET{Account} .
+  sort Ledger .
+  op mk-Ledger : SmtSequence{Account} Integer -> Ledger [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op sel-Ledger-accounts : Ledger -> SmtSequence{Account} [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op sel-Ledger-revision : Ledger -> Integer [special (id-hook SMT_Symbol (datatypeSelector))] .
+  op update-Ledger-accounts : Ledger SmtSequence{Account} -> Ledger [special (id-hook SMT_Symbol (datatypeUpdater))] .
+  op _===_ : Ledger Ledger -> Boolean [gather (e E) prec 51 special (id-hook SMT_Symbol (===))] .
+endfm
+
+fmod TEST-LEDGER is
+  pr SMT-LEDGER .
+  vars L L1 : Ledger .
+  vars A B : Account .
+  var Table : SmtArray{Account} .
+  vars I J : Integer .
+endfm
+
+*** Append to an unknown ledger and read back the new position.
+check in TEST-LEDGER : L1 === update-Ledger-accounts(L,
+    seqConcat(sel-Ledger-accounts(L), seqUnit(A)))
+  and seqNth(sel-Ledger-accounts(L1), seqLength(sel-Ledger-accounts(L))) =/== A .
+
+*** Appending an account preserves the revision field.
+check in TEST-LEDGER : L1 === update-Ledger-accounts(L,
+    seqConcat(sel-Ledger-accounts(L), seqUnit(A)))
+  and sel-Ledger-revision(L1) =/== sel-Ledger-revision(L) .
+
+*** Whole-record equality survives sequence construction.
+check in TEST-LEDGER : seqNth(seqUnit(A), 0) =/== A .
+
+*** Arrays can store and read complete symbolic records.
+check in TEST-LEDGER : arraySelect(arrayStore(Table, I, A), I) =/== A .
+
+*** Writing another row preserves the old row.
+check in TEST-LEDGER : I =/== J
+  and arraySelect(arrayStore(Table, I, A), J) =/== arraySelect(Table, J) .
+
+*** Updating a balance inside a table preserves the row ID.
+check in TEST-LEDGER : sel-Account-id(arraySelect(arrayStore(Table, I,
+    update-Account-balance(arraySelect(Table, I), 0)), I))
+  =/== sel-Account-id(arraySelect(Table, I)) .
+
+*** Set membership uses structural record equality.
+check in TEST-LEDGER : not setMembership(A, setSingleton(A)) .
+
+*** Different account IDs imply two distinct set elements.
+check in TEST-LEDGER : sel-Account-id(A) =/== sel-Account-id(B)
+  and setCardinality(setInsert(A, setSingleton(B))) === 1 .
+
+*** A concrete set of two different accounts has cardinality two.
+check in TEST-LEDGER : setCardinality(setInsert(mk-Account(1, 100, true),
+  setSingleton(mk-Account(2, 100, true)))) === 2 .
+
+*** Metalevel clients get Bool results for symbolic record constraints.
+select TEST-ACCOUNT .
+red metaCheck(upModule('SMT-ACCOUNT, false),
+  upTerm(sel-Account-id(update-Account-balance(A, V)) =/== sel-Account-id(A))) .
+red metaCheck(upModule('SMT-ACCOUNT, false),
+  upTerm(sel-Account-balance(A) > 100 and sel-Account-active(A))) .
+
+*** Legacy record field positions must also survive metalevel declaration sorting.
+red metaCheck(upModule('SMT-ACCOUNT, false),
+  upTerm(sel-Account-id(mk-Account(I, V, Active)) =/== I)) .
+red metaCheck(upModule('SMT-ACCOUNT, false),
+  upTerm(sel-Account-balance(mk-Account(I, V, Active)) =/== V)) .
+
+*** Rewrite rules carry symbolic record state and use record fields in SMT guards.
+mod ACCOUNT-SEARCH is
+  pr SMT-ACCOUNT .
+  sort State .
+  op pending : Account -> State .
+  op completed : Account -> State .
+  vars A B : Account .
+  crl [debit] : pending(A) => completed(update-Account-balance(A,
+    sel-Account-balance(A) - 10)) if sel-Account-balance(A) >= 10 = true .
+endm
+
+smt-search pending(mk-Account(1, 20, true)) =>+ completed(B) .
+smt-search pending(mk-Account(1, 5, true)) =>+ completed(B) .
+smt-search pending(A) =>+ completed(B) such that sel-Account-balance(B) < 0 = true .
+
+*** Removing the guard makes the same symbolic safety property fail.
+mod UNGUARDED-ACCOUNT-SEARCH is
+  pr ACCOUNT-SEARCH .
+  vars A B : Account .
+  rl [unguarded-debit] : pending(A) => completed(update-Account-balance(A,
+    sel-Account-balance(A) - 10)) .
+endm
+smt-search pending(A) =>+ completed(B) such that sel-Account-balance(B) < 0 = true .
+
+*** Distinct nullary constructors form a sum type and must remain distinct.
+fmod TEST-CHOICE is
+  pr INTEGER .
+  sort Choice .
+  ops first second : -> Choice [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op _===_ : Choice Choice -> Boolean [special (id-hook SMT_Symbol (===))] .
+endfm
+check in TEST-CHOICE : first === second .
+
+*** An arithmetic query remains independent of the sum type.
+check in TEST-CHOICE : (1).Integer === (1).Integer .

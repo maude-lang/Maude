@@ -30,6 +30,10 @@ TESTS = \
 	sreduce \
 	smtTest \
 	smtSetTest \
+	smtArrayTest \
+	smtSequenceTest \
+	smtDataTypeTest \
+	smtAlgebraicDataTypeTest \
 	narrow \
 	narrow2 \
 	continue \
@@ -79,6 +83,10 @@ MAUDE_FILES = \
 	AU_and_A_UnificationEdgeCases.maude \
 	sreduce.maude \
 	smtTest.maude \
+	smtArrayTest.maude \
+	smtSequenceTest.maude \
+	smtDataTypeTest.maude \
+	smtAlgebraicDataTypeTest.maude \
 	smtSetTest.maude \
 	narrow.maude \
 	narrow2.maude \
@@ -128,6 +136,10 @@ RESULT_FILES = \
 	AU_IrredUnification.expected \
 	AU_and_A_UnificationEdgeCases.expected \
 	sreduce.expected \
+	smtArrayTest.expected \
+	smtSequenceTest.expected \
+	smtDataTypeTest.expected \
+	smtAlgebraicDataTypeTest.expected \
 	smtTest.expected \
 	smtSetTest.expected \
 	narrow.expected \

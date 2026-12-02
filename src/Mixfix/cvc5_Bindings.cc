@@ -27,6 +27,8 @@
 
 //      utility stuff
 #include "macros.hh"
+#include <functional>
+#include <set>
 
 //      forward declarations
 #include "interface.hh"
@@ -56,17 +58,43 @@
 
 using kind = cvc5::Kind;
 
+namespace
+{
+bool needsExperimentalArrays(DagNode* dag)
+{
+  // Inspect the Maude operators: some cvc5 versions expose EQ_RANGE as INTERNAL_KIND.
+  if (SMT_Symbol* symbol = dynamic_cast<SMT_Symbol*>(dag->symbol()))
+    {
+      if (symbol->getOperator() == SMT_Symbol::ARRAY_CONST ||
+          symbol->getOperator() == SMT_Symbol::EQUAL_RANGE)
+        return true;
+      FreeDagNode* node = safeCast(FreeDagNode*, dag);
+      for (int i = 0; i < symbol->arity(); ++i)
+        if (needsExperimentalArrays(node->getArgument(i)))
+          return true;
+    }
+  return false;
+}
+}
+
 VariableGenerator::VariableGenerator(const SMT_Info& smtInfo)
   : smtInfo(smtInfo), smtSolver(termManager)
 {
   smtSolver.setOption("sets-exp", "true");
+  smtSolver.setOption("arrays-exp", "true");
   smtSolver.push();  // make a new context so we have a clean context to pop() back to
   pushCount = 0;
+  hasAssertions = false;
 }
 
 VariableGenerator::~VariableGenerator()
 {
   variableMap.clear();  // need to get rid of cvc5::Term objects before the attribute termManager is destroyed
+  datatypeConstructorTerms.clear();
+  datatypeTesterTerms.clear();
+  datatypeSelectorTerms.clear();
+  datatypeUpdaterTerms.clear();
+  datatypeSortMap.clear();  // cvc5::Sort instances likewise belong to termManager
 }
 
 VariableGenerator::Result
@@ -79,6 +107,7 @@ VariableGenerator::assertDag(DagNode* dag)
   try
     {
       smtSolver.assertFormula(e);
+      hasAssertions = true;
     }
   catch (const cvc5::CVC5ApiException&)
     {
@@ -125,7 +154,20 @@ VariableGenerator::checkDag(DagNode* dag)
   cvc5::Result result;
   try
     {
-      result = smtSolver.checkSatAssuming(e);
+      // Use non-incremental solving for standalone set-cardinality checks.
+      // SMT rewriting keeps the main solver's assertions and scopes.
+      if (!hasAssertions && pushCount == 0)
+        {
+          cvc5::Solver oneShotSolver(termManager);
+          oneShotSolver.setOption("sets-exp", "true");
+          // Enabling arrays-exp for set-only queries makes cardinality incomplete.
+          if (needsExperimentalArrays(dag))
+            oneShotSolver.setOption("arrays-exp", "true");
+          oneShotSolver.assertFormula(e);
+          result = oneShotSolver.checkSat();
+        }
+      else
+        result = smtSolver.checkSatAssuming(e);
       DebugAdvisory("cvc5 checkSat() returned " << result);
     }
   catch (const cvc5::CVC5ApiException& e)
@@ -156,6 +198,7 @@ VariableGenerator::clearAssertions()
     }
   smtSolver.pop();  // get back to original clean context
   smtSolver.push();  // make a new context so we don't pollute the context we want to pop back to
+  hasAssertions = false;
 }
 
 inline void
@@ -223,15 +266,18 @@ VariableGenerator::makeVariable(VariableDagNode* v)
 	break;
       }
     case SMT_Info::SET:
+    case SMT_Info::ARRAY:
+    case SMT_Info::SEQUENCE:
+    case SMT_Info::DATATYPE:
       {
 	type = getSmtSort(sort);
 	if (type.isNull())
 	  {
-	    IssueWarning("Unable to determine the element sort of set variable " <<
+            IssueWarning("Unable to determine the SMT sort of variable " <<
 			 QUOTE(static_cast<DagNode*>(v)) << '.');
 	    return cvc5::Term();
 	  }
-	DebugAdvisory("made Set variable " << static_cast<DagNode*>(v));
+        DebugAdvisory("made SMT collection variable " << static_cast<DagNode*>(v));
 	break;
       }
     }
@@ -312,9 +358,216 @@ VariableGenerator::getSmtSort(const Sort* sort)
 	  return cvc5::Sort();
 	return termManager.mkSetSort(e);
       }
+    case SMT_Info::ARRAY:
+      {
+	const Sort* indexSort = smtInfo.getArrayIndexSort(sort);
+	const Sort* valueSort = smtInfo.getArrayValueSort(sort);
+	if (indexSort == 0 || valueSort == 0)
+	  return cvc5::Sort();
+	cvc5::Sort i = getSmtSort(indexSort);
+	cvc5::Sort v = getSmtSort(valueSort);
+	if (i.isNull() || v.isNull())
+	  return cvc5::Sort();
+	return termManager.mkArraySort(i, v);
+      }
+    case SMT_Info::SEQUENCE:
+      {
+	const Sort* elementSort = smtInfo.getSeqElementSort(sort);
+	if (elementSort == 0)
+	  return cvc5::Sort();
+	cvc5::Sort e = getSmtSort(elementSort);
+	if (e.isNull())
+	  return cvc5::Sort();
+	return termManager.mkSequenceSort(e);
+      }
+    case SMT_Info::DATATYPE:
+      return makeDatatypeSort(sort);
     default:
       return cvc5::Sort();
     }
+}
+
+cvc5::Sort
+VariableGenerator::makeDatatypeSort(const Sort* sort)
+{
+  int index = sort->getIndexWithinModule();
+  auto cached = datatypeSortMap.find(index);
+  if (cached != datatypeSortMap.end())
+    return cached->second;
+
+  // Resolve mutually recursive sorts together, including collection-valued fields.
+  std::vector<const Sort*> sorts;
+  std::set<const Sort*> visited;
+  std::function<void(const Sort*)> collect = [&](const Sort* candidate)
+    {
+      if (candidate == 0 || !visited.insert(candidate).second)
+        return;
+      switch (smtInfo.getType(candidate))
+        {
+        case SMT_Info::DATATYPE:
+          if (datatypeSortMap.find(candidate->getIndexWithinModule()) == datatypeSortMap.end())
+            sorts.push_back(candidate);
+          break;
+        case SMT_Info::SET:
+          collect(smtInfo.getSetElementSort(candidate));
+          break;
+        case SMT_Info::ARRAY:
+          collect(smtInfo.getArrayIndexSort(candidate));
+          collect(smtInfo.getArrayValueSort(candidate));
+          break;
+        case SMT_Info::SEQUENCE:
+          collect(smtInfo.getSeqElementSort(candidate));
+          break;
+        default:
+          break;
+        }
+    };
+  collect(sort);
+  for (size_t i = 0; i < sorts.size(); ++i)
+    {
+      for (Symbol* constructor : smtInfo.getDatatypeConstructors(sorts[i]))
+        {
+          if (constructor->getOpDeclarations().length() != 1)
+            {
+              IssueWarning("SMT datatype constructors require one unambiguous operator declaration.");
+              return cvc5::Sort();
+            }
+          const Vector<Sort*>& signature = constructor->getOpDeclarations()[0].getDomainAndRange();
+          for (int j = 0; j < constructor->arity(); ++j)
+            collect(signature[j]);
+        }
+    }
+
+  auto datatypeName = [](const Sort* s)
+    { return std::string("maude_dt_") + std::to_string(s->getIndexWithinModule()); };
+  std::map<const Sort*, cvc5::Sort> unresolved;
+  for (const Sort* s : sorts)
+    unresolved[s] = termManager.mkUnresolvedDatatypeSort(datatypeName(s));
+  std::function<cvc5::Sort(const Sort*)> fieldSort = [&](const Sort* s) -> cvc5::Sort
+    {
+      if (s == 0)
+        return cvc5::Sort();
+      auto pending = unresolved.find(s);
+      if (pending != unresolved.end())
+        return pending->second;
+      switch (smtInfo.getType(s))
+        {
+        case SMT_Info::SET:
+          {
+            cvc5::Sort element = fieldSort(smtInfo.getSetElementSort(s));
+            return element.isNull() ? cvc5::Sort() : termManager.mkSetSort(element);
+          }
+        case SMT_Info::ARRAY:
+          {
+            cvc5::Sort key = fieldSort(smtInfo.getArrayIndexSort(s));
+            cvc5::Sort value = fieldSort(smtInfo.getArrayValueSort(s));
+            return key.isNull() || value.isNull() ? cvc5::Sort() : termManager.mkArraySort(key, value);
+          }
+        case SMT_Info::SEQUENCE:
+          {
+            cvc5::Sort element = fieldSort(smtInfo.getSeqElementSort(s));
+            return element.isNull() ? cvc5::Sort() : termManager.mkSequenceSort(element);
+          }
+        default:
+          return getSmtSort(s);
+        }
+    };
+
+  // Several Maude selectors may name the same native field.
+  typedef std::vector<std::vector<Symbol*> > FieldSelectors;
+  std::map<Symbol*, FieldSelectors> fields;
+  std::vector<cvc5::DatatypeDecl> declarations;
+  for (const Sort* s : sorts)
+    {
+      const auto& constructors = smtInfo.getDatatypeConstructors(s);
+      if (constructors.empty())
+        {
+          IssueWarning("SMT datatype " << QUOTE(Token::name(s->id())) << " has no constructor.");
+          return cvc5::Sort();
+        }
+      bool coinductive = safeCast(SMT_Symbol*, constructors[0])->isCoDatatypeConstructor();
+      for (Symbol* constructor : constructors)
+        {
+          if (safeCast(SMT_Symbol*, constructor)->isCoDatatypeConstructor() != coinductive)
+            {
+              IssueWarning("All constructors of an SMT datatype must agree on coinductive semantics.");
+              return cvc5::Sort();
+            }
+          fields[constructor].resize(constructor->arity());
+        }
+      for (Symbol* symbol : smtInfo.getDatatypeSelectors(s))
+        {
+          SMT_Symbol* selector = safeCast(SMT_Symbol*, symbol);
+          Symbol* owner = selector->getDatatypeConstructorTarget();
+          if (owner == 0 && constructors.size() == 1)
+            owner = constructors[0];
+          if (owner == 0 || fields.find(owner) == fields.end() || owner->getRangeSort() != s ||
+              selector->getOpDeclarations().length() != 1)
+            {
+              IssueWarning("SMT selector " << QUOTE(Token::name(selector->id())) <<
+                           " requires a datatypeConstructor op-hook identifying its constructor.");
+              return cvc5::Sort();
+            }
+          int slot = selector->getDatatypeFieldIndex();
+          FieldSelectors& slots = fields[owner];
+          if (slot == NONE)
+            {
+              slot = 0;
+              while (slot < owner->arity() && !slots[slot].empty())
+                ++slot;
+            }
+          const Vector<Sort*>& signature = selector->getOpDeclarations()[0].getDomainAndRange();
+          const Vector<Sort*>& ctorSignature = owner->getOpDeclarations()[0].getDomainAndRange();
+          if (slot < 0 || slot >= owner->arity() || signature[1] != ctorSignature[slot])
+            {
+              IssueWarning("SMT selector " << QUOTE(Token::name(selector->id())) <<
+                           " has an invalid constructor field index or result sort.");
+              return cvc5::Sort();
+            }
+          slots[slot].push_back(selector);
+        }
+      cvc5::DatatypeDecl declaration = termManager.mkDatatypeDecl(datatypeName(s), coinductive);
+      for (size_t j = 0; j < constructors.size(); ++j)
+        {
+          Symbol* constructor = constructors[j];
+          cvc5::DatatypeConstructorDecl ctor = termManager.mkDatatypeConstructorDecl(
+            std::string(Token::name(constructor->id())) + "_" + std::to_string(j));
+          const Vector<Sort*>& signature = constructor->getOpDeclarations()[0].getDomainAndRange();
+          for (int k = 0; k < constructor->arity(); ++k)
+            {
+              cvc5::Sort field = fieldSort(signature[k]);
+              if (field.isNull())
+                {
+                  IssueWarning("Unsupported SMT field sort in constructor " << QUOTE(Token::name(constructor->id())) << '.');
+                  return cvc5::Sort();
+                }
+              ctor.addSelector("field_" + std::to_string(j) + "_" + std::to_string(k), field);
+            }
+          declaration.addConstructor(ctor);
+        }
+      declarations.push_back(declaration);
+    }
+
+  std::vector<cvc5::Sort> built = termManager.mkDatatypeSorts(declarations);
+  for (size_t i = 0; i < sorts.size(); ++i)
+    {
+      datatypeSortMap[sorts[i]->getIndexWithinModule()] = built[i];
+      cvc5::Datatype datatype = built[i].getDatatype();
+      const auto& constructors = smtInfo.getDatatypeConstructors(sorts[i]);
+      for (size_t j = 0; j < constructors.size(); ++j)
+        {
+          Symbol* constructor = constructors[j];
+          datatypeConstructorTerms[constructor] = datatype[j].getTerm();
+          datatypeTesterTerms[constructor] = datatype[j].getTesterTerm();
+          for (int k = 0; k < constructor->arity(); ++k)
+            for (Symbol* selector : fields[constructor][k])
+              {
+                datatypeSelectorTerms[selector] = datatype[j][k].getTerm();
+                datatypeUpdaterTerms[selector] = datatype[j][k].getUpdaterTerm();
+              }
+        }
+    }
+  return datatypeSortMap[index];
 }
 
 cvc5::Term
@@ -570,6 +823,171 @@ VariableGenerator::dagToCvc5(DagNode* dag)
 	  {
 	    return termManager.mkTerm(kind::SET_CARD, exprs);
 	  }
+
+	case SMT_Symbol::ARRAY_CONST:
+	  {
+	    cvc5::Sort arraySort = getSmtSort(s->getRangeSort());
+	    if (arraySort.isNull())
+	      {
+		IssueWarning("Unable to determine the array sort of " << QUOTE(dag) << '.');
+		goto fail;
+	      }
+	    // cvc5 accepts a value, rather than an arbitrary symbolic term, here.
+	    return termManager.mkConstArray(arraySort, exprs[0]);
+	  }
+	case SMT_Symbol::ARRAY_STORE:
+	  {
+	    return termManager.mkTerm(kind::STORE, exprs);
+	  }
+	case SMT_Symbol::ARRAY_SELECT:
+	  {
+	    return termManager.mkTerm(kind::SELECT, exprs);
+	  }
+	case SMT_Symbol::EQUAL_RANGE:
+	  {
+	    return termManager.mkTerm(kind::EQ_RANGE, exprs);
+	  }
+	case SMT_Symbol::SEQ_EMPTY:
+	  {
+	    const Sort* elementSort = smtInfo.getSeqElementSort(s->getRangeSort());
+	    if (elementSort == 0)
+	      {
+	        IssueWarning("Unable to determine the sequence sort of " << QUOTE(dag) << '.');
+	        goto fail;
+	      }
+	    cvc5::Sort element = getSmtSort(elementSort);
+	    if (element.isNull())
+	      {
+	        IssueWarning("Unable to determine the sequence element sort of " << QUOTE(dag) << '.');
+	        goto fail;
+	      }
+	    return termManager.mkEmptySequence(element);
+	  }
+	case SMT_Symbol::SEQ_UNIT:
+	  {
+	    return termManager.mkTerm(kind::SEQ_UNIT, exprs);
+	  }
+	case SMT_Symbol::SEQ_LENGTH:
+	  {
+	    return termManager.mkTerm(kind::SEQ_LENGTH, exprs);
+	  }
+	case SMT_Symbol::SEQ_NTH:
+	  {
+	    return termManager.mkTerm(kind::SEQ_NTH, exprs);
+	  }
+	case SMT_Symbol::SEQ_AT:
+	  {
+	    return termManager.mkTerm(kind::SEQ_AT, exprs);
+	  }
+	case SMT_Symbol::SEQ_UPDATE:
+	  {
+	    return termManager.mkTerm(kind::SEQ_UPDATE, exprs);
+	  }
+	case SMT_Symbol::SEQ_EXTRACT:
+	  {
+	    return termManager.mkTerm(kind::SEQ_EXTRACT, exprs);
+	  }
+	case SMT_Symbol::SEQ_CONCAT:
+	  {
+	    return termManager.mkTerm(kind::SEQ_CONCAT, exprs);
+	  }
+	case SMT_Symbol::SEQ_CONTAINS:
+	  {
+	    return termManager.mkTerm(kind::SEQ_CONTAINS, exprs);
+	  }
+	case SMT_Symbol::SEQ_INDEX_OF:
+	  {
+	    return termManager.mkTerm(kind::SEQ_INDEXOF, exprs);
+	  }
+	case SMT_Symbol::SEQ_REPLACE:
+	  {
+	    return termManager.mkTerm(kind::SEQ_REPLACE, exprs);
+	  }
+	case SMT_Symbol::SEQ_REPLACE_ALL:
+	  {
+	    return termManager.mkTerm(kind::SEQ_REPLACE_ALL, exprs);
+	  }
+	case SMT_Symbol::SEQ_REVERSE:
+	  {
+	    return termManager.mkTerm(kind::SEQ_REV, exprs);
+	  }
+	case SMT_Symbol::SEQ_PREFIX:
+	  {
+	    return termManager.mkTerm(kind::SEQ_PREFIX, exprs);
+	  }
+	case SMT_Symbol::SEQ_SUFFIX:
+	  {
+	    return termManager.mkTerm(kind::SEQ_SUFFIX, exprs);
+	  }
+	case SMT_Symbol::DATATYPE_CONSTRUCTOR:
+          {
+            if (getSmtSort(s->getRangeSort()).isNull()) goto fail;
+            auto constructor = datatypeConstructorTerms.find(s);
+            if (constructor == datatypeConstructorTerms.end()) goto fail;
+            exprs.insert(exprs.begin(), constructor->second);
+            return termManager.mkTerm(kind::APPLY_CONSTRUCTOR, exprs);
+          }
+        case SMT_Symbol::DATATYPE_SELECTOR:
+          {
+            if (getSmtSort(s->getOpDeclarations()[0].getDomainAndRange()[0]).isNull()) goto fail;
+            auto selector = datatypeSelectorTerms.find(s);
+            if (selector == datatypeSelectorTerms.end()) goto fail;
+            return termManager.mkTerm(kind::APPLY_SELECTOR, {selector->second, exprs[0]});
+          }
+        case SMT_Symbol::DATATYPE_TESTER:
+          {
+            if (s->getOpDeclarations().length() != 1 ||
+                smtInfo.getType(s->getRangeSort()) != SMT_Info::BOOLEAN)
+              {
+                IssueWarning("SMT datatype testers must have an unambiguous Boolean result signature.");
+                goto fail;
+              }
+            const Sort* domain = s->getOpDeclarations()[0].getDomainAndRange()[0];
+            if (getSmtSort(domain).isNull()) goto fail;
+            Symbol* target = s->getDatatypeConstructorTarget();
+            auto tester = datatypeTesterTerms.find(target);
+            if (target == 0 || target->getRangeSort() != domain || tester == datatypeTesterTerms.end())
+              {
+                IssueWarning("SMT datatype tester requires a datatypeConstructor op-hook for its input sort.");
+                goto fail;
+              }
+            return termManager.mkTerm(kind::APPLY_TESTER, {tester->second, exprs[0]});
+          }
+        case SMT_Symbol::DATATYPE_UPDATER:
+          {
+            if (s->getOpDeclarations().length() != 1)
+              goto fail;
+            const Sort* domain = s->getOpDeclarations()[0].getDomainAndRange()[0];
+            if (getSmtSort(domain).isNull()) goto fail;
+            Symbol* target = s->getDatatypeSelectorTarget();
+            if (target == 0)
+              {
+                // Compatibility for the original single-record hook interface.
+                std::string name(Token::name(s->id()));
+                if (name.rfind("update-", 0) != 0) goto fail;
+                name.replace(0, 7, "sel-");
+                for (Symbol* selector : smtInfo.getDatatypeSelectors(domain))
+                  if (name == Token::name(selector->id()))
+                    {
+                      if (target != 0)
+                        {
+                          IssueWarning("Ambiguous SMT updater selector; use a datatypeSelector op-hook.");
+                          goto fail;
+                        }
+                      target = selector;
+                    }
+              }
+            auto updater = datatypeUpdaterTerms.find(target);
+            if (target == 0 || target->getOpDeclarations()[0].getDomainAndRange()[0] != domain ||
+                updater == datatypeUpdaterTerms.end() || s->getRangeSort() != domain ||
+                s->getOpDeclarations()[0].getDomainAndRange()[1] != target->getRangeSort())
+              {
+                IssueWarning("SMT datatype updater requires a datatypeSelector op-hook for its input sort.");
+                goto fail;
+              }
+            return termManager.mkTerm(kind::APPLY_UPDATER, {updater->second, exprs[0], exprs[1]});
+          }
+
 	}
     }
   IssueWarning("term " << QUOTE(dag) << " is not a valid SMT term.");
