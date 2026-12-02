@@ -120,6 +120,7 @@ TESTS = \
 	miShowmoduleUnreparsableCrashNovember2026 \
 	upmoduleClassOnlyRenamingCrashNovember2026 \
 	pseudoVariableWarningBySortNovember2026 \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026 \
 	metaParseSmodPolyDecember2026
 
 MAUDE_FILES = \
@@ -244,6 +245,7 @@ MAUDE_FILES = \
 	miShowmoduleUnreparsableCrashNovember2026.maude \
 	upmoduleClassOnlyRenamingCrashNovember2026.maude \
 	pseudoVariableWarningBySortNovember2026.maude \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026.maude \
 	metaParseSmodPolyDecember2026.maude
 
 RESULT_FILES = \
@@ -368,6 +370,7 @@ RESULT_FILES = \
 	miShowmoduleUnreparsableCrashNovember2026.expected \
 	upmoduleClassOnlyRenamingCrashNovember2026.expected \
 	pseudoVariableWarningBySortNovember2026.expected \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026.expected \
 	metaParseSmodPolyDecember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

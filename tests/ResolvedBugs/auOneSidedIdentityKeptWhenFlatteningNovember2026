@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude \
+  < $srcdir/auOneSidedIdentityKeptWhenFlatteningNovember2026.maude -no-banner -no-advise \
+  > auOneSidedIdentityKeptWhenFlatteningNovember2026.out 2>&1
+
+diff $srcdir/auOneSidedIdentityKeptWhenFlatteningNovember2026.expected auOneSidedIdentityKeptWhenFlatteningNovember2026.out > /dev/null 2>&1

@@ -1,3 +1,10 @@
+2026-12-01  Saruman the White  <eker@eker10>
+
+	* AU_Normalize.cc (AU_DagNode::normalizeAtTop): calculate
+	nrIdentities taking one-sided identities in arguments into
+	account; skip of those identities when flattening; use
+	safeCastNonNull<>(), nullptr
+
 2026-10-14  Saruman the White  <eker@eker10>
 
 	* AU_LhsCompiler.cc (AU_Term::compileLhs2): check
