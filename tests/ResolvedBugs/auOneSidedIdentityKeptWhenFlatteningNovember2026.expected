@@ -1,0 +1,47 @@
+==========================================
+reduce in NR : b ; e ; a .
+rewrites: 0
+result L: b ; a
+==========================================
+reduce in NR : b ; e ; a == b ; a .
+rewrites: 1
+result Bool: true
+==========================================
+reduce in NR : b ; e ; a .
+rewrites: 0
+result L: b ; a
+==========================================
+reduce in NR : e ; e ; a .
+rewrites: 0
+result L: e ; a
+==========================================
+reduce in NL : (a ; e) ; b .
+rewrites: 0
+result L: a ; b
+==========================================
+reduce in NL : (a ; e) ; b == a ; b .
+rewrites: 1
+result Bool: true
+==========================================
+reduce in NL : (a ; e) ; e .
+rewrites: 0
+result L: a ; e
+==========================================
+search [, 1] in NRM : f(k(e ; a) ; e ; a) =>1 R:L .
+
+Solution 1 (state 1)
+states: 2  rewrites: 1
+R:L --> g(e ; a)
+
+No more solutions.
+states: 2  rewrites: 1
+==========================================
+search [, 1] in NRM : f(k(e ; a) ; a) =>1 R:L .
+
+Solution 1 (state 1)
+states: 2  rewrites: 1
+R:L --> g(e ; a)
+
+No more solutions.
+states: 2  rewrites: 1
+Bye.

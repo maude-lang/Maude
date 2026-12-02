@@ -1,14 +1,21 @@
 2026-12-01  Saruman the White  <eker@eker10>
 
-	* tests/ResolvedBugs/pseudoVariableWarningBySortNovember2026.maude: added
+	* tests/ResolvedBugs/auOneSidedIdentityKeptWhenFlatteningNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/pseudoVariableWarningBySortNovember2026.maude:
+	added
 
 2026-11-30  Saruman the White  <eker@eker10>
 
-	* tests/ResolvedBugs/upmoduleClassOnlyRenamingCrashNovember2026.maude: added
+	* tests/ResolvedBugs/upmoduleClassOnlyRenamingCrashNovember2026.maude:
+	added
 
-	* tests/ResolvedBugs/miShowmoduleUnreparsableCrashNovember2026.maude: added
+	* tests/ResolvedBugs/miShowmoduleUnreparsableCrashNovember2026.maude:
+	added
 
-	* tests/ResolvedBugs/identityWithVariablesKeptNovember2026.maude: added
+	* tests/ResolvedBugs/identityWithVariablesKeptNovember2026.maude:
+	added
 
 2026-11-29  Saruman the White  <eker@eker10>
 
