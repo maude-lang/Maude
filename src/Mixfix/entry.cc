@@ -454,9 +454,15 @@ MixfixModule::addOpDeclaration(Token prefixName,
 	{
 	  pair<int, int> p;
 	  Token::split(prefixName.code(), p.first, p.second);
-	  if (findSort(p.second))  // not perfect since we don't handle kinds
+	  if (Sort* vs = findSort(p.second))
 	    {
-	      WarningCheck(domainAndRange[0]->id() != p.second,
+	      //
+	      //	Currently we don't warn about a constant like
+	      //	  X:`[Foo`,Bar`]
+	      //	which could be indistinguishable from a kind variable,
+	      //	if Foo and Bar are sorts the same kind.
+	      //
+	      WarningCheck(domainAndRange[0]->component() != vs->component(),
 			   LineNumber(prefixName.lineNumber()) <<
 			   ": operator " << QUOTE(prefixName) <<
 			   " is indistinguishable from a variable.");
