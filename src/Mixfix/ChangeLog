@@ -1,3 +1,11 @@
+2026-12-01  Saruman the White  <eker@eker10>
+
+	* entry.cc (MixfixModule::addOpDeclaration): check components
+	rather than names to decide if a constant is indistinguishable
+	from a variable
+	(MixfixModule::addOpDeclaration): added comment that we don't deal
+	with pseudo variables of kind type
+
 2026-11-29  Saruman the White  <eker@eker10>
 
 	* fixUp.cc (SyntacticPreModule::fixUpSymbol): call

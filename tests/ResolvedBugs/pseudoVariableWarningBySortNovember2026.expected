@@ -1,0 +1,81 @@
+Warning: <standard input>, line 13 (fmod PK): operator X:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 14 (fmod PK): operator V:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 15 (fmod PK): operator Y:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 22: ambiguous term, two parses are:
+Bar : (X:Foo).Bar
+-versus-
+Foo : (X:Foo).Foo
+
+Arbitrarily taking the first as correct.
+==========================================
+reduce in PK : (X:Foo).Bar .
+rewrites: 0
+result Bar: (X:Foo).Bar
+Warning: <standard input>, line 23: ambiguous term, two parses are:
+Bar : (X:Foo).Bar
+-versus-
+Foo : (X:Foo).Foo
+
+Arbitrarily taking the first as correct.
+==========================================
+reduce in PK : (X:Foo).Bar .
+rewrites: 0
+result Bar: (X:Foo).Bar
+Warning: <standard input>, line 24: ambiguous term, two parses are:
+[Bar] : g(V:Foo)
+-versus-
+Bar : g(V:Foo)
+
+Arbitrarily taking the first as correct.
+==========================================
+reduce in PK : g(V:Foo) .
+rewrites: 0
+result [Bar]: g(V:Foo)
+Warning: <standard input>, line 26: ambiguous term, two parses are:
+Baz : (Z:Foo).Baz
+-versus-
+Foo : (Z:Foo).Foo
+
+Arbitrarily taking the first as correct.
+==========================================
+reduce in PK : (Z:Foo).Baz .
+rewrites: 0
+result Baz: (Z:Foo).Baz
+==========================================
+reduce in PK : (Z:Foo).Foo .
+rewrites: 0
+result Foo: (Z:Foo).Foo
+==========================================
+reduce in PK : (Z:Foo).Baz .
+rewrites: 0
+result Baz: (Z:Foo).Baz
+==========================================
+reduce in PK : h(Z:Foo) .
+rewrites: 0
+result Baz: h(Z:Foo)
+==========================================
+reduce in PK : g(Z:Foo) .
+rewrites: 0
+result Bar: g(Z:Foo)
+Warning: <standard input>, line 13 (fmod PK): operator X:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 14 (fmod PK): operator V:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 15 (fmod PK): operator Y:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 18 (fmod PK): operator Z:Foo is
+    indistinguishable from a variable.
+Warning: <standard input>, line 38: ambiguous term, two parses are:
+Foo : X:[Foo]
+-versus-
+[Baz] : X:[Baz]
+
+Arbitrarily taking the first as correct.
+==========================================
+reduce in FOO : X:[Foo] .
+rewrites: 0
+result Foo: X:[Foo]
+Bye.
