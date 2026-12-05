@@ -76,7 +76,7 @@ NarrowingUnificationProblem::NarrowingUnificationProblem(PreEquation* preEquatio
   //	given by preEquation.
   //
   Module* module = preEquation->getModule();
-  firstTargetSlot = module->getMinimumSubstitutionSize();  // first slot after variables reserved for preEquation
+  firstTargetSlot = variableInfo.getBaseSlot();  // first slot after variables reserved for preEquation
   substitutionSize = firstTargetSlot + variableInfo.getNrVariables();  // add the number of variables in target
   sortBdds = module->getSortBdds();
   //
@@ -124,7 +124,7 @@ NarrowingUnificationProblem::NarrowingUnificationProblem(DagNode* lhs,
   //	of this class. Thus we can't use class UnificationProblem.
   //
   Module* module = lhs->symbol()->getModule();
-  firstTargetSlot = module->getMinimumSubstitutionSize();  // we start allocating slots past those reserved for preEquation
+  firstTargetSlot = variableInfo.getBaseSlot();  // we start allocating slots past those reserved for preEquation
   //cout << "firstTargetSlot: " << firstTargetSlot << endl;
   //cout << "nr unification variables: " << variableInfo.getNrVariables() << endl;
   substitutionSize = firstTargetSlot + variableInfo.getNrVariables();

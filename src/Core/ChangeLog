@@ -1,3 +1,14 @@
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* narrowingVariableInfo.hh (NarrowingVariableInfo::setBaseIndex):
+	added
+	(NarrowingVariableInfo::getBaseIndex): added
+	(class NarrowingVariableInfo): added data member firstIndex
+	(NarrowingVariableInfo::NarrowingVariableInfo): take a baseIndex
+	arg to ensure firstIndex is initialized
+	(class NarrowingVariableInfo): added comment to explain the need
+	for firstSlot
+
 2026-11-24  Saruman the White  <eker@eker10>
 
 	* ruleTable.cc (RuleTable::applyRules): don't use extension rules

@@ -30,8 +30,10 @@
 class NarrowingVariableInfo
 {
 public:
-  NarrowingVariableInfo() {}
+  NarrowingVariableInfo(int baseSlot);
 
+  void setBaseSlot(int baseSlot);
+  int getBaseSlot() const;
   int getNrVariables() const;
   //
   //	These two functions map between indexes and variables.
@@ -52,7 +54,33 @@ private:
   //	Should probably use a hash table for scalability.
   //
   Vector<VariableDagNode*> variables;
+  //
+  //	While our indices start at 0, they correspond to slots in
+  //	a substitution that typically start above those required
+  //	by the minimum substitution size. Since this value can change
+  //	during a computation we need to store the actual value used
+  //	and refer to that.
+  //
+  int firstSlot = 0;
 };
+
+inline
+NarrowingVariableInfo::NarrowingVariableInfo(int baseSlot)
+  : firstSlot(baseSlot)
+{
+}
+
+inline void
+NarrowingVariableInfo::setBaseSlot(int baseSlot)
+{
+  firstSlot = baseSlot;
+}
+
+inline int
+NarrowingVariableInfo::getBaseSlot() const
+{
+  return firstSlot;
+}
 
 inline int
 NarrowingVariableInfo::getNrVariables() const
@@ -76,6 +104,7 @@ inline void
 NarrowingVariableInfo::copy(const NarrowingVariableInfo& other)
 {
   variables = other.variables;
+  firstSlot = other.firstSlot;
 }
 
 #endif

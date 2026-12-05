@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2017-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2017-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -133,9 +133,11 @@ NarrowingFolder::getUnreturnedStates() const
   Vector<DagNode*> unreturnedStates;
   //
   //	Return all states that have neither been returned as the next state, nor subsumed.
-  //	Since they may have been considered for unification with the goal, they could be locked and subsumed.
+  //	Since they may have been considered for unification with the goal, they could be
+  //	locked and subsumed.
   //
-  for (RetainedStateMap::const_iterator i = mostGeneralSoFar.upper_bound(currentStateIndex); i != mostGeneralSoFar.end(); ++i)
+  for (RetainedStateMap::const_iterator i = mostGeneralSoFar.upper_bound(currentStateIndex);
+       i != mostGeneralSoFar.end(); ++i)
     {
       DebugInfo("unvisited state " << i->first << " : " << i->second->state);
       if (!(i->second->subsumed))
@@ -174,8 +176,10 @@ NarrowingFolder::doSubsumption(RetainedStateMap::iterator& subsumedStateIter,
   existingStatesSubsumed.insert(victimIndex);
   //
   //	If the victim is locked, it is needed for printing the path to a success.
-  //	Otherwise if it is the subsumer's parent, its needed to compute the subsumer's accumulated subsitution.
-  //	Otherwise if we're keeping history and it is in the subsumer's ancestors, its potentially needed for a path.
+  //	Otherwise if it is the subsumer's parent, its needed to compute the subsumer's
+  //	accumulated subsitution.
+  //	Otherwise if we're keeping history and it is in the subsumer's ancestors,
+  //	it is potentially needed for a path.
   //
   if (victimState->locked ||
       victimIndex == subsumersParent ||
@@ -458,7 +462,8 @@ NarrowingFolder::RetainedState::RetainedState(DagNode* state,
     parentIndex(parentIndex),
     rootIndex(rootIndex),
     depth(depth),
-    variableFamily(variableFamily)
+    variableFamily(variableFamily),
+    variableInfo(NONE)  // dummy initialization - real value copied in if history added
 {
   if (owner->fold)
     {
@@ -470,8 +475,8 @@ NarrowingFolder::RetainedState::RetainedState(DagNode* state,
       //	Even though it should be in normal form we need to set hash values.
       //
       t = t->normalize(true);
-      VariableInfo variableInfo;
-      t->indexVariables(variableInfo); 
+      VariableInfo varInfo;
+      t->indexVariables(varInfo); 
       t->symbol()->fillInSortInfo(t);
       t->analyseCollapses();
 
@@ -479,11 +484,11 @@ NarrowingFolder::RetainedState::RetainedState(DagNode* state,
       bool subproblemLikely;
 
       t->determineContextVariables();
-      t->insertAbstractionVariables(variableInfo);
+      t->insertAbstractionVariables(varInfo);
 
-      matchingAutomaton = t->compileLhs(false, variableInfo, boundUniquely, subproblemLikely);
+      matchingAutomaton = t->compileLhs(false, varInfo, boundUniquely, subproblemLikely);
       stateTerm = t;
-      nrMatchingVariables = variableInfo.getNrProtectedVariables();  // may also have some
+      nrMatchingVariables = varInfo.getNrProtectedVariables();  // may also have some
       								     // abstraction variables
     }
   else if (owner->vfold)

@@ -120,7 +120,7 @@ VariantUnificationProblem::VariantUnificationProblem(RewritingContext* context,
 		      variantFlags | VariantSearch::UNIFICATION_MODE,
 		      disallowedVariableFamily);
 
-  firstTargetSlot = module->getMinimumSubstitutionSize();  // first slot after variables reserved for preEquation
+  firstTargetSlot = variableInfo.getBaseSlot();  // first slot after variables reserved for preEquation
   substitutionSize = firstTargetSlot + variableInfo.getNrVariables();  // add the number of variables in target
   solution = new Substitution(substitutionSize);
   solution->clear(substitutionSize);  // so GC doesn't barf

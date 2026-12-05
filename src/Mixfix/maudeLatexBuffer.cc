@@ -320,7 +320,7 @@ MaudeLatexBuffer::generateCompoundSubstitution(const Substitution& substitution,
   //
   //	Variables from the dag being narrowed start after the regular substitution.
   //
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   for (int i = 0; i < nrVariables2; ++i)
     {
       DagNode* v = narrowingVariableInfo.index2Variable(i);

@@ -1,3 +1,85 @@
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* variantUnificationProblem.cc
+	(VariantUnificationProblem::VariantUnificationProblem): use
+	variableInfo.getBaseSlot() in place of
+	module->getMinimumSubstitutionSize()
+
+	* variantNarrowingSearchState.cc
+	(VariantNarrowingSearchState::collectUnifiers): use
+	variableInfo.getBaseSlot() in place of getMinimumSubstitutionSize()
+	(VariantNarrowingSearchState::findNextVariant): ditto
+
+	* narrowingUnificationProblem.cc
+	(NarrowingUnificationProblem::NarrowingUnificationProblem): use
+	variableInfo.getBaseSlot() in place of
+	module->getMinimumSubstitutionSize()
+	(NarrowingUnificationProblem::NarrowingUnificationProblem): ditto
+	for other version
+
+	* narrowingSearchState.cc
+	(NarrowingSearchState::NarrowingSearchState): getBaseIndex() ->
+	getBaseSlot()
+	(NarrowingSearchState::getNarrowedDag): use
+	variableInfo.getBaseSlot() rather than
+	getModule()->getMinimumSubstitutionSize()
+
+	* variantNarrowingSearchState.cc
+	(VariantNarrowingSearchState::VariantNarrowingSearchState): init
+	variableInfo(); use getBaseSlot()
+
+	* variantMatchingProblem.cc
+	(VariantMatchingProblem::checkVariablesInSubject): pass 0 to init
+	variableInfo
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): call setBaseSlot()
+
+	* narrowingSequenceSearch3.hh (InitialState): init varInfo
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::NarrowingSequenceSearch3): init
+
+	* narrowingSequenceSearch.cc
+	(NarrowingSequenceSearch::NarrowingSequenceSearch): pass initial
+	base slot to variableInfor
+
+	* narrowingSearchState3.cc
+	(NarrowingSearchState3::NarrowingSearchState3): init variableInfo;
+	use getBaseSlot()
+	(NarrowingSearchState3::getNarrowedDag): make congruent with
+	NarrowingSearchState2 version
+
+	* narrowingSearchState.cc
+	(NarrowingSearchState::NarrowingSearchState): init variableInfo();
+	use getBaseIndex() to pass to indexVariables()
+
+	* narrowingFolder.cc
+	(NarrowingFolder::RetainedState::RetainedState): pass dummy
+	baseIndex value to variableInfo
+	(NarrowingFolder::getUnreturnedStates): formatting
+	(NarrowingFolder::RetainedState::RetainedState): change local
+	variable variableInfo to varInfo so it doesn't occlude our data
+	member of that name
+
+	* narrowingSearchState2.hh (class NarrowingSearchState2): deleted
+	data member firstTargetSlot
+
+	* narrowingSearchState2.cc
+	(NarrowingSearchState2::NarrowingSearchState2): init
+	firstTargetSlot rather than a local variable
+	(NarrowingSearchState2::getNarrowedDag): use firstTargetSlot as
+	the first slot not to clear; use nullptr
+	(NarrowingSearchState2::getNarrowedDag): also for the bounds
+	passed to rebuildAndInstantiateDag()
+	(NarrowingSearchState2::NarrowingSearchState2): revert changes to
+	targetSlot and use NarrowingVariableInfo::setBaseIndex() instead
+	(NarrowingSearchState2::getNarrowedDag): use
+	NarrowingVariableInfo::getBaseIndex() to get firstTargetSlot
+
+	* narrowingSearchState2.hh (class NarrowingSearchState2): added
+	data member firstTargetSlot
+
 2026-11-24  Saruman the White  <eker@eker10>
 
 	* rewriteSearchState.cc (RewriteSearchState::findNextRewrite):
