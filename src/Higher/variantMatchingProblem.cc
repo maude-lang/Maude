@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2020-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -83,7 +83,7 @@ VariantMatchingProblem::checkVariablesInSubject()
   //	them as constants but because we need fresh variables we need to worry
   //	about any fresh variable names that appear here to avoid confusion.
   //
-  NarrowingVariableInfo variableInfo;
+  NarrowingVariableInfo variableInfo(0);
   subject->root()->indexVariables(variableInfo, 0);
   int nrVariables = variableInfo.getNrVariables();
   for (int i = 0; i < nrVariables; ++i)

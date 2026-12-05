@@ -328,7 +328,7 @@ UserLevelRewritingContext::traceNarrowingStep(Rule* rule,
 	    cout << "empty substitution\n";
 	  else
 	    {
-	      int variableBase = rule->getModule()->getMinimumSubstitutionSize();
+	      int variableBase = variableInfo->getBaseSlot();
 	      for (int i = 0; i < nrSubjectVariables; ++i)
 		{
 		  DagNode* v = variableInfo->index2Variable(i);
@@ -382,7 +382,7 @@ UserLevelRewritingContext::traceVariantNarrowingStep(Equation* equation,
 	    cout << "empty substitution\n";
 	  else
 	    {
-	      int variableBase = equation->getModule()->getMinimumSubstitutionSize();
+	      int variableBase = variableInfo.getBaseSlot();
 	      for (int i = 0; i < nrSubjectVariables; ++i)
 		{
 		  DagNode* v = variableInfo.index2Variable(i);
@@ -599,7 +599,7 @@ UserLevelRewritingContext::printCompoundSubstitution(const Substitution& substit
   //
   //	Variables from the dag being narrowed start after the regular substitution.
   //
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   for (int i = 0; i < nrVariables2; ++i)
     {
       DagNode* v = narrowingVariableInfo.index2Variable(i);

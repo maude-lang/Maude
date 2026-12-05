@@ -68,6 +68,7 @@ VariantNarrowingSearchState::VariantNarrowingSearchState(RewritingContext* conte
      //freshVariableGenerator(freshVariableGenerator),
      originalVariables(originalVariables),
      module(context->root()->symbol()->getModule()),
+     variableInfo(module->getMinimumSubstitutionSize()),
      blockerSubstitution(originalVariables.getNrVariables())
 {
   //DebugAlways("variant term = " << context->root());
@@ -95,7 +96,7 @@ VariantNarrowingSearchState::VariantNarrowingSearchState(RewritingContext* conte
   //
   //	We allocate indices above any that may be used by variant equations in the module.
   //
-  int firstTargetSlot = module->getMinimumSubstitutionSize();
+  int firstTargetSlot = variableInfo.getBaseSlot();
   context->root()->indexVariables(variableInfo, firstTargetSlot);
   //
   //	Only variables that occur in the term part of the variant are considered interesting.
@@ -184,7 +185,7 @@ VariantNarrowingSearchState::collectUnifiers(NarrowingUnificationProblem* unific
 					     int positionIndex,
 					     int equationIndex)
 {
-  int firstTargetSlot = module->getMinimumSubstitutionSize();
+  int firstTargetSlot = variableInfo.getBaseSlot();
   int nrInterestingVariables = variableInfo.getNrVariables();
   long nrUnifiersFound = 0;
   while (unificationProblem->findNextUnifier())
@@ -309,7 +310,7 @@ VariantNarrowingSearchState::findNextVariant(DagNode*& newVariantTerm, Vector<Da
 	//	about; they occur after the binding to the variables in the equation and
 	//	before the bindings to the variables in the original variant.
 	//
-	int firstVariantVariable = module->getMinimumSubstitutionSize();
+	int firstVariantVariable = variableInfo.getBaseSlot();
 	int lastVariantVariable = firstVariantVariable + variableInfo.getNrVariables() - 1;
 	//
 	//	rebuildAndInstantiateDag() will copy upto eager the unifier bindings.

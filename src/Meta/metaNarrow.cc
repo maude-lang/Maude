@@ -172,7 +172,7 @@ MetaLevelOpSymbol::metaNarrow2(FreeDagNode* subject, RewritingContext& context)
 	  //	This weirdness is an XG-specific feature implemented by the
 	  //	startVariableMapping()/stopVariableMapping() HACK.
 	  //
-	  metaLevel->startVariableMapping(state->getVariableTotalForPreviouslyReturnedStates() - m->getMinimumSubstitutionSize(),
+	  metaLevel->startVariableMapping(state->getVariableTotalForPreviouslyReturnedStates() - m->getMinimumSubstitutionSize(), // FIX or delete this functionality
 					  state->getFreshVariableGenerator());
 	  result = metaLevel->upResultPair(state->getStateDag(), m);
 	  metaLevel->stopVariableMapping();

@@ -1,3 +1,21 @@
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* maudeLatexBuffer.cc
+	(MaudeLatexBuffer::generateCompoundSubstitution): use
+	narrowingVariableInfo.getBaseSlot() in place of
+	m->getMinimumSubstitutionSize()
+
+	* userLevelRewritingContext.cc
+	(UserLevelRewritingContext::traceNarrowingStep): use
+	variableInfo->getBaseSlot() in place of
+	rule->getModule()->getMinimumSubstitutionSize()
+	(UserLevelRewritingContext::traceVariantNarrowingStep): use
+	variableInfo.getBaseSlot() in place of
+	equation->getModule()->getMinimumSubstitutionSize();
+	(UserLevelRewritingContext::printCompoundSubstitution): use
+	narrowingVariableInfo.getBaseSlot() in place of
+	m->getMinimumSubstitutionSize()
+
 2026-12-01  Rubén Rubio  <rubenrub@ucm.es>
 
 	* makeGrammar.cc (MixfixModule::makePolymorphProductions): avoid

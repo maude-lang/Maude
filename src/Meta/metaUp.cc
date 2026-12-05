@@ -1021,7 +1021,7 @@ MetaLevel::upPartialSubstitution(const Substitution& substitution,
   if (nrVariables == 0)
     return emptySubstitutionSymbol->makeDagNode();
 
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   if (nrVariables == 1)
     {
       return upAssignment(narrowingVariableInfo.index2Variable(0),
@@ -1169,7 +1169,7 @@ MetaLevel::upCompoundSubstitution(const Substitution& substitution,
 			     qidMap,
 			     dagNodeMap);
     }
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   for (int i = 0; i < nrVariables2; ++i)
     {
       args[nrVariables1 + i] = upAssignment(narrowingVariableInfo.index2Variable(i),
