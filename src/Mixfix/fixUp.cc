@@ -40,39 +40,49 @@ SyntacticPreModule::findHook(const Vector<Hook>& hookList, HookType type, int na
 Symbol*
 SyntacticPreModule::findHookSymbol(const Vector<Token>& fullName)
 {
-  Vector<Token> name;
   int len = fullName.size();
-  for (int pos = 0; pos < len; pos++)
+  auto readSort = [&](int& pos) -> Sort*
     {
-      if (pos != 0 && fullName[pos].code() == colon)
-	{
-	  int prefixName = Token::bubbleToPrefixNameCode(name);
-	  Vector<ConnectedComponent*> domain;
-	  for (pos++; pos < len; pos++)
-	    {
-	      int code = fullName[pos].code();
-	      if (code == partial)  // ~> token
-		{
-		  if (++pos < len)  // range sort given
-		    {
-		      if (Sort* s = flatModule->findSort(fullName[pos].code()))  // range sort found
-			return flatModule->findSymbol(prefixName, domain, s->component());
-		    }
-		  break;
-		}
-	      else
-		{
-		  Sort* s = flatModule->findSort(fullName[pos].code());
-		  if (s == 0)
-		    break;
-		  domain.append(s->component());
-		}
-	    }
-	  break;
-	}
-      else
-	name.append(fullName[pos]);
-    }
+      if (pos >= len)
+        return 0;
+      int start = pos++;
+      // A structured sort may contain nested instantiations, e.g. List{List{Int}}.
+      while (pos < len && fullName[pos].code() == leftBrace)
+        {
+          int depth = 0;
+          do
+            {
+              int code = fullName[pos++].code();
+              if (code == leftBrace) ++depth;
+              else if (code == rightBrace) --depth;
+            }
+          while (pos < len && depth > 0);
+          if (depth != 0)
+            return 0;
+        }
+      int code = (pos == start + 1) ? fullName[start].code() :
+        Token::bubbleToPrefixNameCode(fullName, start, pos);
+      return flatModule->findSort(code);
+    };
+  for (int pos = 1; pos < len; ++pos)
+    if (fullName[pos].code() == colon)
+      {
+        int prefixName = Token::bubbleToPrefixNameCode(fullName, 0, pos);
+        Vector<ConnectedComponent*> domain;
+        ++pos;
+        while (pos < len && fullName[pos].code() != partial)
+          {
+            Sort* sort = readSort(pos);
+            if (sort == 0)
+              return 0;
+            domain.append(sort->component());
+          }
+        if (++pos >= len)
+          return 0;
+        if (Sort* sort = readSort(pos))
+          return flatModule->findSymbol(prefixName, domain, sort->component());
+        return 0;
+      }
   return 0;
 }
 

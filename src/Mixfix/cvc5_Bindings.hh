@@ -62,11 +62,19 @@ private:
   cvc5::Term makeBooleanExpr(DagNode* dag);
   cvc5::Term makeNumberConstant(const mpq_class& rational, bool isInteger);
   cvc5::Term dagToCvc5(DagNode* dag);
+  cvc5::Sort getSmtSort(const Sort* sort);
+  cvc5::Sort makeDatatypeSort(const Sort* sort);
 
   const SMT_Info& smtInfo;
 
   VariableMap variableMap;
+  std::map<int, cvc5::Sort> datatypeSortMap;
+  std::map<Symbol*, cvc5::Term> datatypeConstructorTerms;
+  std::map<Symbol*, cvc5::Term> datatypeTesterTerms;
+  std::map<Symbol*, cvc5::Term> datatypeSelectorTerms;
+  std::map<Symbol*, cvc5::Term> datatypeUpdaterTerms;
   int pushCount;
+  bool hasAssertions;
   //
   //	CVC5 objects.
   //
