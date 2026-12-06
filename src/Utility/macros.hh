@@ -329,6 +329,16 @@ selfCheckFailHandler())
 
 #endif
 
+
+//
+//	Gemini provided macro to provide to tell the optimizer a condition will hold.
+//
+#ifdef NO_ASSERT
+#define Assume(condition) do { if (!(condition)) __builtin_unreachable(); } while (0)
+#else
+#define Assume(condition) Assert(condition, "Assume failed: " #condition)
+#endif
+
 //	To quiten old debug messages instead of commenting them out
 #define DebugOld(message)
 

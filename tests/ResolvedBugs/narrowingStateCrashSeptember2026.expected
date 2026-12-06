@@ -1,0 +1,51 @@
+==========================================
+reduce in CRASH : metaNarrowingApply(upModule('M, false), t, empty, '#, none,
+    0) .
+rewrites: 4
+result NarrowingApplyResult: {
+  'f['@3:Id, '__['@9:Conf, '<_|_>['@4:Id, '_`,_['@5:AttrSet, 'k['_@_['m['@6:Id,
+    '@7:Id], '@8:MsgList]]]]]], 'Bool,
+  [],
+  'r, 
+    '$0:Id <- '@3:Id ; 
+    '$1:Conf <- '__['@9:Conf, '<_|_>['@1:Id, '@2:AttrSet]] ; 
+    '$2:Id <- '@4:Id ; 
+    '$3:AttrSet <- '@5:AttrSet ; 
+    '$4:Id <- '@6:Id ; 
+    '$5:Id <- '@7:Id ; 
+    '$6:MsgList <- '@8:MsgList, 
+    'A:AttrSet <- '@2:AttrSet ; 
+    'C:Conf <- '__['@9:Conf, '<_|_>['@4:Id, '_`,_['@5:AttrSet, 'k['_@_['m[
+    '@6:Id, '@7:Id], '@8:MsgList]]]]] ; 
+    'P:Id <- '@1:Id ; 
+    'X:Id <- '@3:Id,
+  '@
+}
+==========================================
+reduce in CRASH : metaXmatch(upModule('M, false), p, 'tt.Bool, nil, 0,
+    unbounded, 0) .
+rewrites: 3
+result MatchPair?: (noMatch).MatchPair?
+==========================================
+reduce in CRASH : metaNarrowingApply(upModule('M, false), t, empty, '#, none,
+    1) .
+rewrites: 4
+result NarrowingApplyResult: {
+  'f['@1:Id, '@2:Conf], 'Bool,
+  [],
+  'r, 
+    '$0:Id <- '@1:Id ; 
+    '$1:Conf <- '@2:Conf ; 
+    '$2:Id <- '@3:Id ; 
+    '$3:AttrSet <- '@4:AttrSet ; 
+    '$4:Id <- '@5:Id ; 
+    '$5:Id <- '@6:Id ; 
+    '$6:MsgList <- '@7:MsgList, 
+    'A:AttrSet <- '_`,_['@4:AttrSet, 'k['_@_['m['@5:Id, '@6:Id], '@7:MsgList]]]
+    ; 
+    'C:Conf <- '@2:Conf ; 
+    'P:Id <- '@3:Id ; 
+    'X:Id <- '@1:Id,
+  '@
+}
+Bye.

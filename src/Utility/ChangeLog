@@ -1,3 +1,7 @@
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* macros.hh (Assume): added; code provided by Gemini
+
 2026-11-27  Saruman the White  <eker@eker10>
 
 	* rope.hh (class Rope): added comment for new
