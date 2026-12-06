@@ -1,0 +1,69 @@
+*** Claude discovered bug: otf-extended-scope-view-mapping
+
+set show timing off .
+set show advisories off .
+
+*** In the target of an op-to-term or strat-to-expr mapping, a bare variable
+*** right after its on-the-fly declaration is not recognized.
+
+fth T is
+  sort Elt .
+  op f : Elt -> Elt .
+endfth
+
+fmod M is
+  sort Foo .
+  op __ : Foo Foo -> Foo .
+  op a : -> Foo .
+endfm
+
+*** Parses as X:Foo X:Foo.
+parse in M : X:Foo X .
+
+*** Rejected with bad token X.
+view V1 from T to M is
+  sort Elt to Foo .
+  op f(X:Elt) to term X:Foo X .
+endv
+
+*** Accepted.
+view V2 from T to M is
+  sort Elt to Foo .
+  op f(X:Elt) to term X:Foo X:Foo .
+endv
+
+*** Accepted, the same term with the bare X two tokens after the declaration.
+view V3 from T to M is
+  sort Elt to Foo .
+  op f(X:Elt) to term X:Foo (X) .
+endv
+
+show view V3 .
+
+sth ST is
+  sort Elt .
+  strat st @ Elt .
+endsth
+
+smod SM is
+  sort Foo .
+  op __ : Foo Foo -> Foo .
+  op a : -> Foo .
+endsm
+
+*** The pattern parses as X:Foo X:Foo.
+srew in SM : a a using match X:Foo X .
+
+*** Rejected with bad token X.
+view W1 from ST to SM is
+  sort Elt to Foo .
+  strat st to expr match X:Foo X .
+endv
+
+*** Accepted.
+view W2 from ST to SM is
+  sort Elt to Foo .
+  strat st to expr match X:Foo (X) .
+endv
+
+show view W2 .

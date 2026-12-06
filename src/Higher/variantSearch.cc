@@ -405,7 +405,7 @@ VariantSearch::expandLayer()
   for (int index : frontier)
     {
       const Vector<DagNode*>* variant = variantCollection.getVariant(index);
-      if (variant != 0)
+      if (variant != nullptr)
 	{
 	  expandVariant(*variant, index);
 	  if (context->traceAbort())
@@ -429,7 +429,8 @@ VariantSearch::expandVariant(const Vector<DagNode*>& variant, int index)
   //
   //	The last member of variant is the variant term and not part of the variant substitution.
   //
-  int substSize = variant.size() - 1;
+  Index substSize = variant.size() - 1;
+  Assume(substSize >= 0);
   RewritingContext* newContext = context->makeSubcontext(variant[substSize]);
   //
   //	We don't need to protect the DagNodes in this local copy since the are already protected

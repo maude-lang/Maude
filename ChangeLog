@@ -1,3 +1,10 @@
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/otfExtendedScopeMappingDecember2026.maude:
+	added
+
+	* tests/ResolvedBugs/narrowingStateCrashSeptember2026.maude: added
+
 2026-12-01  Rubén Rubio  <rubenrub@ucm.es>
 
 	* tests/ResolvedBugs/metaParseSmodPolyDecember2026.maude: added

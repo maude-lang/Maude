@@ -1,3 +1,10 @@
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* extendedParse.cc (MixfixParser::extendedParse): fix
+	otf-extended-scope-view-mapping by comparing absolute position to
+	d.location, because locations are absolute indices into
+	currentSentence
+
 2026-12-04  Saruman the White  <eker@eker10>
 
 	* maudeLatexBuffer.cc

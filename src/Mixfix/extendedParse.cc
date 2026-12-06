@@ -218,7 +218,7 @@ MixfixParser::extendedParse(int root, int& firstBad, int nrTokens)
 	{
 	  for (const OtfDef& d : t->second)
 	    {
-	      if (d.location < i)
+	      if (d.location < j)
 		{
 		  int otfTerminal = bareOtfVariableTerminals[d.sortIndex];
 		  translations.push_back(otfTerminal);
