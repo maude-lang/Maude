@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude \
+  < $srcdir/smtSearchShowStatsNovember2026.maude -no-banner -no-advise \
+  > smtSearchShowStatsNovember2026.out 2>&1
+
+diff $srcdir/smtSearchShowStatsNovember2026.expected smtSearchShowStatsNovember2026.out > /dev/null 2>&1

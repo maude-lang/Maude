@@ -1,0 +1,26 @@
+==========================================
+smt-search [1] in F : st(0) =>* st(N) such that N > 5 = true .
+
+Solution 1
+state: st(#1-K:Integer)
+empty substitution
+where N > 5 and #1-K:Integer > 0 and N === #1-K:Integer
+==========================================
+smt-search [, 1] in F : st(0) =>* st(N) such that N > 5 = true .
+
+Solution 1
+state: st(#1-K:Integer)
+empty substitution
+where N > 5 and #1-K:Integer > 0 and N === #1-K:Integer
+
+No more solutions.
+==========================================
+search [1] in F : st(0) =>+ st(N) .
+
+Solution 1 (state 1)
+N --> 0 + 1
+==========================================
+smt-search [, 2] in F : st(0) =>* st(N) such that N < 0 = true .
+
+No solution.
+Bye.
