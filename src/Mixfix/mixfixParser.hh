@@ -25,8 +25,6 @@
 //
 #ifndef _mixfixParser_hh_
 #define _mixfixParser_hh_
-#include <unordered_map>
-#include <unordered_set>
 #include "intSet.hh"
 #include "parser.hh"
 #include "token.hh"
@@ -220,9 +218,9 @@ private:
     bool uncertain;
   };
   
-  typedef unordered_map<int,int> IntMap;
-  typedef unordered_set<int> NameSet;
-  typedef unordered_map<int,Vector<OtfDef>> OtfDefMap;
+  typedef map<int,int> IntMap;
+  typedef set<int> NameSet;
+  typedef map<int,Vector<OtfDef>> OtfDefMap;
   typedef set<pair<int, int>> VarDeclSet;
 
   enum Flags
