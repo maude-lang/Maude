@@ -1,3 +1,9 @@
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/smtSearchShowStatsNovember2026.maude: added
+
+	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude: added
+
 2026-12-05  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/otfExtendedScopeMappingDecember2026.maude:

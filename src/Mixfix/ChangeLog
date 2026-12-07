@@ -1,5 +1,8 @@
 2026-12-06  Saruman the White  <eker@eker10>
 
+	* smtSearch.cc (Interpreter::doSmtSearch): check showStats flag
+	before calling printStats()
+
 	* search.cc (Interpreter::checkSearchRestrictions): added code to
 	check that we only have equational conditions in SMT rewriting
 
