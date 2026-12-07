@@ -1,0 +1,50 @@
+*** Claude discovered bug: au-extra-identity-first-variable
+
+set show timing off .
+set show advisories off .
+
+*** With a left identity, the extra identity of a match with extension is decided by the first
+*** variable of the pattern instead of the last one.
+*** In LEFT, Matcher 7 (L --> a ; e, M --> b) prints the portion a ; b ; e, whose instance is a ; b.
+*** Matcher 6 (L --> a, M --> b ; e) and Matcher 4 (L --> e, M --> a ; b ; e) print a ; b, whose
+*** instances end in e. Two matchers are missing, L --> e, M --> a ; e with portion a ; e, and
+*** L --> e, M --> b ; e with portion b ; e: 20 matchers where 22 are expected.
+*** RIGHT, for contrast, is the same with a right identity, decided by the first variable, which is
+*** the right one there: 22 matchers, among them the two mirror images of the missing ones.
+*** In LEFT-RULES the missing matchers are missing rewrites: 23 solutions, without
+*** h(e, a ; e) ; b ; c and a ; h(e, b ; e) ; c. Its collapse advisory is expected.
+
+set include BOOL off .
+
+fmod LEFT is
+  sorts Elt List .
+  subsort Elt < List .
+  ops a b c e : -> Elt [ctor] .
+  op _;_ : List List -> List [assoc left id: e] .
+  vars L M : List .
+endfm
+
+xmatch L ; M <=? a ; b ; c .
+
+fmod RIGHT is
+  sorts Elt List .
+  subsort Elt < List .
+  ops a b c e : -> Elt [ctor] .
+  op _;_ : List List -> List [assoc right id: e] .
+  vars L M : List .
+endfm
+
+xmatch L ; M <=? a ; b ; c .
+
+mod LEFT-RULES is
+  sorts Elt List .
+  subsort Elt < List .
+  ops a b c e : -> Elt [ctor] .
+  op h : List List -> Elt .
+  op _;_ : List List -> List [assoc left id: e] .
+  vars L M : List .
+  rl [r] : L ; M => h(L, M) .
+
+endm
+
+search [, 1] a ; b ; c =>1 X:List .

@@ -1,0 +1,330 @@
+==========================================
+xmatch in LEFT : L ; M <=? a ; b ; c .
+
+Matcher 1
+Matched portion = a ; e
+L --> e
+M --> a ; e
+
+Matcher 2
+Matched portion = a ; e
+L --> a
+M --> e
+
+Matcher 3
+Matched portion = a ; e
+L --> a ; e
+M --> e
+
+Matcher 4
+Matched portion = a ; b
+L --> e
+M --> a ; b
+
+Matcher 5
+Matched portion = a ; b ; e
+L --> e
+M --> a ; b ; e
+
+Matcher 6
+Matched portion = a ; b
+L --> a
+M --> b
+
+Matcher 7
+Matched portion = a ; b ; e
+L --> a
+M --> b ; e
+
+Matcher 8
+Matched portion = a ; b
+L --> a ; e
+M --> b
+
+Matcher 9
+Matched portion = a ; b ; e
+L --> a ; e
+M --> b ; e
+
+Matcher 10
+Matched portion = b ; e
+L --> e
+M --> b ; e
+
+Matcher 11
+Matched portion = a ; b ; e
+L --> a ; b
+M --> e
+
+Matcher 12
+Matched portion = a ; b ; e
+L --> a ; b ; e
+M --> e
+
+Matcher 13
+Matched portion = b ; e
+L --> b
+M --> e
+
+Matcher 14
+Matched portion = b ; e
+L --> b ; e
+M --> e
+
+Matcher 15
+Matched portion = (whole)
+L --> e
+M --> a ; b ; c
+
+Matcher 16
+Matched portion = (whole)
+L --> a
+M --> b ; c
+
+Matcher 17
+Matched portion = (whole)
+L --> a ; e
+M --> b ; c
+
+Matcher 18
+Matched portion = b ; c
+L --> e
+M --> b ; c
+
+Matcher 19
+Matched portion = (whole)
+L --> a ; b
+M --> c
+
+Matcher 20
+Matched portion = (whole)
+L --> a ; b ; e
+M --> c
+
+Matcher 21
+Matched portion = b ; c
+L --> b
+M --> c
+
+Matcher 22
+Matched portion = b ; c
+L --> b ; e
+M --> c
+==========================================
+xmatch in RIGHT : L ; M <=? a ; b ; c .
+
+Matcher 1
+Matched portion = a ; b
+L --> a
+M --> b
+
+Matcher 2
+Matched portion = a ; b
+L --> a
+M --> e ; b
+
+Matcher 3
+Matched portion = e ; b
+L --> e
+M --> b
+
+Matcher 4
+Matched portion = e ; b
+L --> e
+M --> e ; b
+
+Matcher 5
+Matched portion = a ; b
+L --> a ; b
+M --> e
+
+Matcher 6
+Matched portion = e ; b
+L --> e ; b
+M --> e
+
+Matcher 7
+Matched portion = (whole)
+L --> a
+M --> b ; c
+
+Matcher 8
+Matched portion = (whole)
+L --> a
+M --> e ; b ; c
+
+Matcher 9
+Matched portion = e ; b ; c
+L --> e
+M --> b ; c
+
+Matcher 10
+Matched portion = e ; b ; c
+L --> e
+M --> e ; b ; c
+
+Matcher 11
+Matched portion = (whole)
+L --> a ; b
+M --> c
+
+Matcher 12
+Matched portion = (whole)
+L --> a ; b
+M --> e ; c
+
+Matcher 13
+Matched portion = b ; c
+L --> b
+M --> c
+
+Matcher 14
+Matched portion = b ; c
+L --> b
+M --> e ; c
+
+Matcher 15
+Matched portion = e ; b ; c
+L --> e ; b
+M --> c
+
+Matcher 16
+Matched portion = e ; b ; c
+L --> e ; b
+M --> e ; c
+
+Matcher 17
+Matched portion = e ; c
+L --> e
+M --> c
+
+Matcher 18
+Matched portion = e ; c
+L --> e
+M --> e ; c
+
+Matcher 19
+Matched portion = (whole)
+L --> a ; b ; c
+M --> e
+
+Matcher 20
+Matched portion = b ; c
+L --> b ; c
+M --> e
+
+Matcher 21
+Matched portion = e ; b ; c
+L --> e ; b ; c
+M --> e
+
+Matcher 22
+Matched portion = e ; c
+L --> e ; c
+M --> e
+==========================================
+search [, 1] in LEFT-RULES : a ; b ; c =>1 X:List .
+
+Solution 1 (state 1)
+states: 2  rewrites: 1
+X:List --> h(e, a ; e) ; b ; c
+
+Solution 2 (state 2)
+states: 3  rewrites: 2
+X:List --> h(a, e) ; b ; c
+
+Solution 3 (state 3)
+states: 4  rewrites: 3
+X:List --> h(a ; e, e) ; b ; c
+
+Solution 4 (state 4)
+states: 5  rewrites: 4
+X:List --> h(e, a ; b) ; c
+
+Solution 5 (state 5)
+states: 6  rewrites: 5
+X:List --> h(e, a ; b ; e) ; c
+
+Solution 6 (state 6)
+states: 7  rewrites: 6
+X:List --> h(a, b) ; c
+
+Solution 7 (state 7)
+states: 8  rewrites: 7
+X:List --> h(a, b ; e) ; c
+
+Solution 8 (state 8)
+states: 9  rewrites: 8
+X:List --> h(a ; e, b) ; c
+
+Solution 9 (state 9)
+states: 10  rewrites: 9
+X:List --> h(a ; e, b ; e) ; c
+
+Solution 10 (state 10)
+states: 11  rewrites: 10
+X:List --> a ; h(e, b ; e) ; c
+
+Solution 11 (state 11)
+states: 12  rewrites: 11
+X:List --> h(a ; b, e) ; c
+
+Solution 12 (state 12)
+states: 13  rewrites: 12
+X:List --> h(a ; b ; e, e) ; c
+
+Solution 13 (state 13)
+states: 14  rewrites: 13
+X:List --> a ; h(b, e) ; c
+
+Solution 14 (state 14)
+states: 15  rewrites: 14
+X:List --> a ; h(b ; e, e) ; c
+
+Solution 15 (state 15)
+states: 16  rewrites: 15
+X:List --> h(e, a ; b ; c)
+
+Solution 16 (state 16)
+states: 17  rewrites: 16
+X:List --> h(a, b ; c)
+
+Solution 17 (state 17)
+states: 18  rewrites: 17
+X:List --> h(a ; e, b ; c)
+
+Solution 18 (state 18)
+states: 19  rewrites: 18
+X:List --> a ; h(e, b ; c)
+
+Solution 19 (state 19)
+states: 20  rewrites: 19
+X:List --> h(a ; b, c)
+
+Solution 20 (state 20)
+states: 21  rewrites: 20
+X:List --> h(a ; b ; e, c)
+
+Solution 21 (state 21)
+states: 22  rewrites: 21
+X:List --> a ; h(b, c)
+
+Solution 22 (state 22)
+states: 23  rewrites: 22
+X:List --> a ; h(b ; e, c)
+
+Solution 23 (state 23)
+states: 24  rewrites: 23
+X:List --> h(e, a) ; b ; c
+
+Solution 24 (state 24)
+states: 25  rewrites: 24
+X:List --> a ; h(e, b) ; c
+
+Solution 25 (state 25)
+states: 26  rewrites: 25
+X:List --> a ; b ; h(e, c)
+
+No more solutions.
+states: 26  rewrites: 25
+Bye.
