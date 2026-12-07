@@ -1,0 +1,128 @@
+Warning: <standard input>, line 1: skipped unexpected token: Claude
+Warning: <standard input>, line 1: skipped unexpected token: discovered
+Warning: <standard input>, line 1: skipped unexpected token: bug:
+Warning: <standard input>, line 1: skipped unexpected token:
+    smt-fresh-variable-clash
+==========================================
+smt-search [3, 2] in F : st(0) =>* st(N) .
+
+Solution 1
+rewrites: 0
+state: st(0)
+empty substitution
+where true and N === 0
+
+Solution 2
+rewrites: 1
+state: st(#1-K:Integer)
+empty substitution
+where #1-K:Integer > 0 and N === #1-K:Integer
+
+Solution 3
+rewrites: 2
+state: st(#2-K:Integer)
+empty substitution
+where #1-K:Integer > 0 and #2-K:Integer > #1-K:Integer and N === #2-K:Integer
+==========================================
+smt-search [10, 2] in F : st(#2-K:Integer) =>* st(N) .
+
+Solution 1
+rewrites: 0
+state: st(#2-K:Integer)
+empty substitution
+where true and N === #2-K:Integer
+
+Solution 2
+rewrites: 1
+state: st(#3-K:Integer)
+empty substitution
+where #3-K:Integer > #2-K:Integer and N === #3-K:Integer
+
+Solution 3
+rewrites: 2
+state: st(#4-K:Integer)
+empty substitution
+where #3-K:Integer > #2-K:Integer and #4-K:Integer > #3-K:Integer and N ===
+    #4-K:Integer
+
+No more solutions.
+rewrites: 2
+==========================================
+smt-search [10, 2] in F : st(X:Integer) =>* st(N) .
+
+Solution 1
+rewrites: 0
+state: st(X:Integer)
+empty substitution
+where true and N === X:Integer
+
+Solution 2
+rewrites: 1
+state: st(#1-K:Integer)
+empty substitution
+where #1-K:Integer > X:Integer and N === #1-K:Integer
+
+Solution 3
+rewrites: 2
+state: st(#2-K:Integer)
+empty substitution
+where #1-K:Integer > X:Integer and #2-K:Integer > #1-K:Integer and N ===
+    #2-K:Integer
+
+No more solutions.
+rewrites: 2
+==========================================
+smt-search [10, 1] in F : st(0) =>* st(N) such that N > #1-K:Integer = true .
+
+Solution 1
+rewrites: 0
+state: st(0)
+empty substitution
+where N > #1-K:Integer and N === 0
+
+Solution 2
+rewrites: 1
+state: st(#2-K:Integer)
+empty substitution
+where N > #1-K:Integer and #2-K:Integer > 0 and N === #2-K:Integer
+
+No more solutions.
+rewrites: 1
+==========================================
+smt-search [10, 1] in F : st(0) =>* st(N) such that N > Y:Integer = true .
+
+Solution 1
+rewrites: 0
+state: st(0)
+empty substitution
+where N > Y:Integer and N === 0
+
+Solution 2
+rewrites: 1
+state: st(#1-K:Integer)
+empty substitution
+where N > Y:Integer and #1-K:Integer > 0 and N === #1-K:Integer
+
+No more solutions.
+rewrites: 1
+==========================================
+smt-search [10, 1] in F : st(0) =>* st(#1-K:Integer) .
+
+Solution 1
+rewrites: 0
+state: st(0)
+empty substitution
+where true and #1-K:Integer === 0
+
+Solution 2
+rewrites: 1
+state: st(#2-K:Integer)
+empty substitution
+where #2-K:Integer > 0 and #1-K:Integer === #2-K:Integer
+
+No more solutions.
+rewrites: 1
+==========================================
+vu-narrow [4, 1] in X : f(#1:S) =>* Q:S .
+Warning: unsafe variable name #1:S in initial state f(#1:S).
+Bye.

@@ -337,11 +337,13 @@ private:
   void unifyCont(Int64 limit, bool debug);
   void updateSet(IdSet& target, bool add);
   bool checkSearchRestrictions(SearchKind searchKind,
+			       const Vector<Term*>& initialTerms,
 			       int searchType,
 			       Term* target,				     
 			       const Vector<ConditionFragment*>& condition,
 			       MixfixModule* module);
   void showNarrowingSearchPath(int stateNr, bool showRule, NarrowingSequenceSearch3* savedNarrowingSequence) const;
+  static void findLargestVariableNumber(Term* term, mpz_class& largest);
 
   ofstream* xmlLog = nullptr;
   MaudemlBuffer* xmlBuffer = nullptr;

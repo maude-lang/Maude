@@ -83,7 +83,7 @@ NarrowingSequenceSearch3::handleInitialState(DagNode* dagToNarrow, NarrowingVari
   //
   protectedSubstitution = renamingSubstitution;
   //
-  //	Rename all the variables in the state
+  //	Rename all the variables in the state.
   //
   if (DagNode* renamedDagToNarrow = dagToNarrow->instantiate(*renamingSubstitution, false))
     dagToNarrow = renamedDagToNarrow;
@@ -159,7 +159,8 @@ NarrowingSequenceSearch3::NarrowingSequenceSearch3(RewritingContext* initial,
       for (Index i = 0; i < nrInitialStates; ++i)
 	initialStates[i].state = startStates[i];
       //
-      //	Then do the processing on each initial state which may call reduce() and the garbage collector.
+      //	Then do the processing on each initial state which may call reduce() and
+      //	the garbage collector.
       //
       for (Index i = 0; i < nrInitialStates; ++i)
 	{
@@ -217,8 +218,8 @@ NarrowingSequenceSearch3::NarrowingSequenceSearch3(RewritingContext* initial,
 	  if (p != seenVariables.end())
 	    {
 	      IssueWarning("sharing a variable " << QUOTE(d) << " between initial state " <<
-			   QUOTE(initialStates[p->second].state) << " and goal " <<
-			   QUOTE(goal) << " is not allowed when narrowing a disjunction of initial states.");
+			   QUOTE(initialStates[p->second].state) << " and goal " << QUOTE(goal) << 
+			   " is not allowed when narrowing a disjunction of initial states.");
 	      return;
 	    }
 	}

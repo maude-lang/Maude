@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -24,6 +24,8 @@
 //	Code for search command.
 //
 
+#include "argumentIterator.hh"
+#include "variableGenerator.hh"
 #include "equalityConditionFragment.hh"
 #include "SMT_RewriteSequenceSearch.hh"
 #include "narrowingSequenceSearch3.hh"
@@ -32,11 +34,26 @@
 
 bool
 Interpreter::checkSearchRestrictions(SearchKind searchKind,
+				     const Vector<Term*>& initialTerms,
 				     int searchType,
 				     Term* target,				     
 				     const Vector<ConditionFragment*>& condition,
 				     MixfixModule* module)
 {
+  static const char* searchKindName[] = {"search", "narrow", "xg-narrow", "smt-search", "vu-narrow", "fvu-narrow"};  // should combine
+
+  Index nrInitialTerms = initialTerms.size();
+  if (nrInitialTerms > 1 && !(searchKind == VU_NARROW || searchKind == FVU_NARROW))
+    {
+      //
+      //	Term disjunctions as a state state are only supported for
+      //	narrowing with variant unification and folded variant narrowing
+      //	with variant unification.
+      //
+      IssueWarning(*target << ": term disjunctions are not supported for " <<
+		   searchKindName[searchKind] << ".");
+      return false;
+    }
   switch (searchKind)
     {
     case NARROW:
@@ -78,7 +95,15 @@ Interpreter::checkSearchRestrictions(SearchKind searchKind,
 	//	Only equational condition fragments are supported since they need to
 	//	pushed in to the SMT solver.
 	//
-
+	for (ConditionFragment* cf : condition)
+	  {
+	    if (dynamic_cast<EqualityConditionFragment*>(cf) == nullptr)
+	      {
+		IssueWarning(*target <<
+			     ": only equational conditions are supported for rewriting modulo SMT.");
+		return false;
+	      }
+	  }
 	//
 	//	Module must satisfy many restrictions.
 	//
@@ -101,10 +126,10 @@ Interpreter::checkSearchRestrictions(SearchKind searchKind,
 	//
 	VariableInfo variableInfo;
 	if (Term* v = MixfixModule::findNonlinearVariable(target, variableInfo))
-	{
-	  IssueWarning(*target << ": pattern contains a nonlinear variable " << QUOTE(v) << ".");
-	  return false;
-	}
+	  {
+	    IssueWarning(*target << ": pattern contains a nonlinear variable " << QUOTE(v) << ".");
+	    return false;
+	  }
 	break;
       }
     default:
@@ -112,7 +137,24 @@ Interpreter::checkSearchRestrictions(SearchKind searchKind,
     }
   return true;
 }
-  
+
+void
+Interpreter::findLargestVariableNumber(Term* term, mpz_class& largest)
+{
+  DebugEnter("examining " << term);
+  if (VariableTerm* v = dynamic_cast<VariableTerm*>(term))
+    {
+      mpz_class number;
+      if (VariableGenerator::looksLikeFreshVariable(v->id(), number) && number > largest)
+	largest = number;
+    }
+  else
+    {
+      for (ArgumentIterator a(*term); a.valid(); a.next())
+	findLargestVariableNumber(a.argument(), largest);
+    }
+}
+
 void
 Interpreter::search(const Vector<Token>& bubble,
 		    Int64 limit,
@@ -123,26 +165,15 @@ Interpreter::search(const Vector<Token>& bubble,
 {
   static const char* searchKindName[] = {"search", "narrow", "xg-narrow", "smt-search", "vu-narrow", "fvu-narrow"};
   VisibleModule* fm = currentModule->getFlatModule();
-  Vector<Term*> initial;
+  Vector<Term*> initialTerms;
   int searchType;
   Term* target;
   Vector<ConditionFragment*> condition;
-  if (!(fm->parseSearchCommand(bubble, initial, searchType, target, condition)))
+  if (!(fm->parseSearchCommand(bubble, initialTerms, searchType, target, condition)))
     return;
-  Index nrInitialTerms = initial.size();
-  if (nrInitialTerms > 1 && !(searchKind == VU_NARROW || searchKind == FVU_NARROW))
+  if (!checkSearchRestrictions(searchKind, initialTerms, searchType, target, condition, fm))
     {
-      IssueWarning(*target << ": term disjunctions are not supported for " << searchKindName[searchKind] << ".");
-      for (Term* t : initial)
-	t->deepSelfDestruct();
-      target->deepSelfDestruct();
-      for (ConditionFragment* cf : condition)
-	delete cf;
-      return;
-    }
-  if (!checkSearchRestrictions(searchKind, searchType, target, condition, fm))
-    {
-      for (Term* t : initial)
+      for (Term* t : initialTerms)
 	t->deepSelfDestruct();
       target->deepSelfDestruct();
       for (ConditionFragment* cf : condition)
@@ -152,6 +183,10 @@ Interpreter::search(const Vector<Token>& bubble,
   Pattern* pattern = nullptr;
   if (searchKind == SEARCH || searchKind == NARROW || searchKind == XG_NARROW)
     {
+      //
+      //	Pattern takes responsibility for deepSelfDestruct()ing
+      //	the target and condition.
+      //
       pattern = new Pattern(target, false, condition);
       target = pattern->getLhs();  // may have been normalized
     }
@@ -163,15 +198,36 @@ Interpreter::search(const Vector<Token>& bubble,
       IssueWarning(*target << ": variable " <<
 		   QUOTE(pattern->index2Variable(pattern->getUnboundVariables().min())) <<
 		   " is used before it is bound in the condition of a search command.\n");
-      for (Term* t : initial)
+      for (Term* t : initialTerms)
 	t->deepSelfDestruct();
       delete pattern;
       return;
     }
-
+  mpz_class avoidVariableNumber(0);
+  if (searchKind == SMT_SEARCH)
+    {
+      //
+      //	There may be variables with names that look like fresh variables in
+      //	either the subject, target or condition. We set avoidVariableNumber
+      //	high enough so these names are not used for fresh variables.
+      //
+      findLargestVariableNumber(initialTerms[0], avoidVariableNumber);
+      findLargestVariableNumber(target, avoidVariableNumber);
+      for (ConditionFragment* cf : condition)
+	{
+	  EqualityConditionFragment* ecf = safeCastNonNull<EqualityConditionFragment*>(cf);
+	  findLargestVariableNumber(ecf->getLhs(), avoidVariableNumber);
+	  findLargestVariableNumber(ecf->getRhs(), avoidVariableNumber);
+	}
+    }
+  //
+  //	Turn initial terms into dags.
+  //	This destructs all the initial terms as a side effect.
+  //
+  Index nrInitialTerms = initialTerms.size();
   Vector<DagNode*> subjectDags(nrInitialTerms);
   for (Index i = 0; i < nrInitialTerms; ++i)
-    subjectDags[i] = makeDag(initial[i]);
+    subjectDags[i] = makeDag(initialTerms[i]);
 
   static const char* searchTypeSymbol[] = { "=>1", "=>+", "=>*", "=>!", "=>#" };
   bool showCommand = getFlag(SHOW_COMMAND);
@@ -260,20 +316,20 @@ Interpreter::search(const Vector<Token>& bubble,
     {
       const SMT_Info& smtInfo = fm->getSMT_Info();
       VariableGenerator* vg = new VariableGenerator(smtInfo);
-      RewritingContext* initial = new UserLevelRewritingContext(subjectDags[0]);
+      RewritingContext* initialContext = new UserLevelRewritingContext(subjectDags[0]);
       //
       //	SMT_RewriteSequenceSearch takes responsibility for deleting
-      //	vg and initial.
+      //	initialContext, target, the elements of condition, vg.
       //
       SMT_RewriteSequenceSearch* smtSearch =
-	new SMT_RewriteSequenceSearch(initial,
+	new SMT_RewriteSequenceSearch(initialContext,
 				      static_cast<RewriteSequenceSearch::SearchType>(searchType),
 				      target,
 				      condition,
 				      smtInfo,
 				      vg,
 				      depth,
-				      0);
+				      avoidVariableNumber);
        Timer timer(getFlag(SHOW_TIMING));
        doSmtSearch(timer, fm, smtSearch, 0, limit);
     }
@@ -298,7 +354,7 @@ Interpreter::search(const Vector<Token>& bubble,
 				     variantFlags);
       if (!state->problemOK())
 	{
-	  delete state; // deletes initial and fresh variable source
+	  delete state; // deletes initial context and fresh variable source
 	  return;
 	}
       Timer timer(getFlag(SHOW_TIMING));

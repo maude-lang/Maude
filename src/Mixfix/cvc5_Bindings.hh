@@ -3,7 +3,7 @@
     This file is part of the Maude 3 interpreter.
 
     Copyright 1997-2017 SRI International, Menlo Park, CA 94025, USA.
-    Copyright 2025 Universidad Complutense de Madrid, 28040 Madrid, Spain.
+    Copyright 2025-2026 Universidad Complutense de Madrid, 28040 Madrid, Spain.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -45,6 +45,7 @@ public:
   void pop();
 
   VariableDagNode* makeFreshVariable(Term* baseVariable, const mpz_class& number);
+  static bool looksLikeFreshVariable(int code, mpz_class& number);
 
 private:
   //

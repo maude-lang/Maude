@@ -1,11 +1,11 @@
 2026-12-04  Saruman the White  <eker@eker10>
 
-	* narrowingVariableInfo.hh (NarrowingVariableInfo::setBaseIndex):
+	* narrowingVariableInfo.hh (NarrowingVariableInfo::setBaseSlot):
 	added
-	(NarrowingVariableInfo::getBaseIndex): added
-	(class NarrowingVariableInfo): added data member firstIndex
-	(NarrowingVariableInfo::NarrowingVariableInfo): take a baseIndex
-	arg to ensure firstIndex is initialized
+	(NarrowingVariableInfo::getBaseSlot): added
+	(class NarrowingVariableInfo): added data member firstSlot
+	(NarrowingVariableInfo::NarrowingVariableInfo): take a baseSlot
+	arg to ensure firstSlot is initialized
 	(class NarrowingVariableInfo): added comment to explain the need
 	for firstSlot
 

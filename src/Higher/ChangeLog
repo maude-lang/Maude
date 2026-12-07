@@ -1,3 +1,9 @@
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): typo
+	(NarrowingSequenceSearch3::NarrowingSequenceSearch3): formatting
+
 2026-12-05  Saruman the White  <eker@eker10>
 
 	* variantFolder.hh (VariantFolder::getVariant): use nullptr

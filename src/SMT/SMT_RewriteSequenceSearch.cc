@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2014-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2014-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -89,8 +89,8 @@ SMT_RewriteSequenceSearch::SMT_RewriteSequenceSearch(RewritingContext* initial,
   s->avoidVariableNumber = avoidVariableNumber;
   s->context = initial;
   s->constraint = makeConstraintFromCondition(target, condition);
-  s->search = 0;
-  s->rule = 0;
+  s->search = nullptr;
+  s->rule = nullptr;
   s->parent = NONE;
   s->depth = 0;
   //
@@ -98,8 +98,8 @@ SMT_RewriteSequenceSearch::SMT_RewriteSequenceSearch(RewritingContext* initial,
   //
   states[0] = s;
   stateToExplore = -1 /*0*/;
-  matchState = 0;
-  finalConstraint = 0;
+  matchState = nullptr;
+  finalConstraint = nullptr;
   findSMT_Variables();
   needToTryInitialState = (searchType == ANY_STEPS);
   //

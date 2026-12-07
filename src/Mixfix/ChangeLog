@@ -1,3 +1,42 @@
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* search.cc (Interpreter::checkSearchRestrictions): added code to
+	check that we only have equational conditions in SMT rewriting
+
+	* cvc5_Bindings.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* cvc4_Bindings.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* search.cc (Interpreter::findLargestVariableNumber): added
+	(Interpreter::search): compute avoidVariableNumber and pass it to
+	SMT_RewriteSequenceSearch()
+
+	* interpreter.hh (class Interpreter): added decl for
+	findLargestVariableNumber()
+
+	* variableGenerator.cc
+	(VariableGenerator::looksLikeFreshVariable): added
+
+	* variableGenerator.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* search.cc (Interpreter::search): pass initialTerms to
+	checkSearchRestrictions()
+	(Interpreter::checkSearchRestrictions): moved test for
+	nrInitialTerms here
+
+	* interpreter.hh (class Interpreter): updated decl for
+	checkSearchRestrictions()
+
+	* search.cc (Interpreter::search): inital -> initialContext to
+	avoid occuding initial Vector
+	(Interpreter::search): updated comment - delete state deletes the
+	initil context NarrowingSequenceSearch3() was passed
+	(Interpreter::checkSearchRestrictions): added argument initialTerms
+	(Interpreter::search): initial -> initalTerms for initial Vector
+
 2026-12-05  Saruman the White  <eker@eker10>
 
 	* extendedParse.cc (MixfixParser::extendedParse): fix

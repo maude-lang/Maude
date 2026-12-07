@@ -1,0 +1,48 @@
+Claude discovered bug: smt-fresh-variable-clash
+
+set show timing off .
+set show advisories off .
+
+*** smt-search: fresh variables introduced for unbound rule variables are named
+*** #<n>-<name> with no check against the variables of the initial state, the
+*** target or the condition. A clash silently loses solutions.
+*** Maude alpha165 (Jul 23 2026), Yices2 build, macOS. No warnings are issued.
+
+load smt
+
+mod F is
+  pr INTEGER .
+  sort St .
+  op st : Integer -> St [ctor] .
+  vars N K : Integer .
+  crl [jump] : st(N) => st(K) if K > N = true [nonexec] .
+endm
+
+*** 1. A first search returns symbolic states named #1-K, #2-K, ...
+smt-search [3, 2] in F : st(0) =>* st(N:Integer) .
+
+*** 2. Continuing from one of them: three solutions expected (depth 0, 1, 2),
+***    only two found. The second step binds K to a fresh #2-K, which is the
+***    user's variable, and the constraint #2-K > #1-K > #2-K is unsatisfiable.
+smt-search [10, 2] in F : st(#2-K:Integer) =>* st(N:Integer) .
+
+*** 3. Same search with any other variable name: three solutions.
+smt-search [10, 2] in F : st(X:Integer) =>* st(N:Integer) .
+
+*** 4. The clash through the condition loses the depth-1 solution too.
+smt-search [10, 1] in F : st(0) =>* st(N:Integer) such that N:Integer > #1-K:Integer = true .
+smt-search [10, 1] in F : st(0) =>* st(N:Integer) such that N:Integer > Y:Integer = true .
+
+*** 5. Through the target the answer is kept but degenerates to #1-K === #1-K.
+smt-search [10, 1] in F : st(0) =>* st(#1-K:Integer) .
+
+*** 6. Narrowing refuses the same situation with a warning.
+mod X is
+  sort S .
+  op f : S -> S [ctor] .
+  op g : S -> S .
+  vars Y Z : S .
+  rl [r] : f(Y) => g(Z) [narrowing nonexec] .
+endm
+
+vu-narrow [4, 1] in X : f(#1:S) =>* Q:S .
