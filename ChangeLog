@@ -1,5 +1,7 @@
 2026-12-06  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/auExtraIdentityFirstVariableNovember2026.maude: added
+
 	* tests/ResolvedBugs/smtSearchShowStatsNovember2026.maude: added
 
 	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude: added

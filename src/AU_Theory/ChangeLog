@@ -1,3 +1,11 @@
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* AU_Layer.cc (AU_Layer::bindVariables): read the value of the
+	last variable rather than the first variable in the rightExtend
+	case when deciding if the matched portion contains an identity not
+	present in the subject and which doesn't go away because we have a
+	one-sided identity
+
 2026-12-01  Saruman the White  <eker@eker10>
 
 	* AU_Normalize.cc (AU_DagNode::normalizeAtTop): calculate

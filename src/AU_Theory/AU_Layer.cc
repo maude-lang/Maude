@@ -405,7 +405,7 @@ AU_Layer::bindVariables(RewritingContext& solution)
 	{
 	  int nrMatched = partition->start(nrVariables + leftExtend) -
 	    partition->start(nrVariables - 1 + leftExtend);
-	  DagNode* d = solution.value(prevVariables[0].index);
+	  DagNode* d = solution.value(prevVariables[nrVariables - 1].index);
 	  if (nrMatched == 0 ||
 	      (d->symbol() == topSymbol &&
 	       static_cast<AU_DagNode*>(d)->argArray.length() > nrMatched))  // FIX

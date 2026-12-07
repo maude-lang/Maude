@@ -125,7 +125,8 @@ TESTS = \
 	metaParseSmodPolyDecember2026 \
 	otfExtendedScopeMappingDecember2026 \
 	smtFreshVariableClashSeptember2026 \
-	smtSearchShowStatsNovember2026
+	smtSearchShowStatsNovember2026 \
+	auExtraIdentityFirstVariableNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -254,7 +255,8 @@ MAUDE_FILES = \
 	metaParseSmodPolyDecember2026.maude \
 	otfExtendedScopeMappingDecember2026.maude \
 	smtFreshVariableClashSeptember2026.maude \
-	smtSearchShowStatsNovember2026.maude
+	smtSearchShowStatsNovember2026.maude \
+	auExtraIdentityFirstVariableNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -383,6 +385,7 @@ RESULT_FILES = \
 	metaParseSmodPolyDecember2026.expected \
 	otfExtendedScopeMappingDecember2026.expected \
 	smtFreshVariableClashSeptember2026.expected \
-	smtSearchShowStatsNovember2026.expected
+	smtSearchShowStatsNovember2026.expected \
+	auExtraIdentityFirstVariableNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)
