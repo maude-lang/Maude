@@ -1,8 +1,3 @@
-Warning: <standard input>, line 1: skipped unexpected token: Claude
-Warning: <standard input>, line 1: skipped unexpected token: discovered
-Warning: <standard input>, line 1: skipped unexpected token: bug:
-Warning: <standard input>, line 1: skipped unexpected token:
-    smt-fresh-variable-clash
 ==========================================
 smt-search [3, 2] in F : st(0) =>* st(N) .
 
