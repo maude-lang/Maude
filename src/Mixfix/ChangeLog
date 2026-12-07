@@ -1,3 +1,18 @@
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* mixfixModule.hh (class MixfixModule): reverted to map<> from
+	unordered_map<> for IntMap, SortMap, SymMap; these maps are small,
+	often empty. Also SortMap sortNames and IntMap iterSymbols are
+	iterated over when making the grammar so using an unordered_map<>
+	will insert productions in a different order and extra parses in a
+	different order in case of ambiguity
+
+	* mixfixParser.hh (class MixfixParser): convert IntMap, OtfDefMap
+	to map<> rather than unordered_map<>; convert NameSet to set<>
+	from unordered_set<>; these maps and sets will be very small so
+	there is no point risking the unstable ordering of hash based
+	structures
+
 2026-12-06  Saruman the White  <eker@eker10>
 
 	* smtSearch.cc (Interpreter::doSmtSearch): check showStats flag
