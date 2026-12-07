@@ -1,3 +1,8 @@
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude:
+	fixed comment that wasn't commented
+
 2026-12-06  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/auExtraIdentityFirstVariableNovember2026.maude: added

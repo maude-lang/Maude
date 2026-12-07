@@ -1,3 +1,10 @@
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): fixed memory leak
+	where we were not deleting the renamingSubsitution if we failed
+	due to a unsafe variable name
+
 2026-12-06  Saruman the White  <eker@eker10>
 
 	* narrowingSequenceSearch3.cc

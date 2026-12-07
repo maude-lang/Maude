@@ -280,6 +280,7 @@ MetaLevel::downRenamingAttribute(DagNode* metaRenamingAttribute, Renaming* renam
 	  if (s == nullptr)
 	    return false;  // don't allow latex strings with nul characters
 	  renaming->setLatexMacro(s);
+	  delete [] s;
 	  return true;
 	}
     }

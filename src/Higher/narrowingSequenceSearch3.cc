@@ -71,6 +71,7 @@ NarrowingSequenceSearch3::handleInitialState(DagNode* dagToNarrow, NarrowingVari
 	{
 	  IssueWarning("unsafe variable name " << QUOTE((DagNode*) v) << " in initial state " <<
 		       QUOTE(dagToNarrow) << ".");
+	  delete renamingSubstitution;
 	  return false;
 	}
       int name = freshVariableGenerator->getFreshVariableName(i, 0);  // 0 indicates a #variable

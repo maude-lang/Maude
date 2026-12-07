@@ -1,4 +1,4 @@
-Claude discovered bug: smt-fresh-variable-clash
+*** Claude discovered bug: smt-fresh-variable-clash
 
 set show timing off .
 set show advisories off .
