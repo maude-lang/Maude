@@ -5,35 +5,35 @@ Warning: <standard input>, line 14 (fmod PK): operator V:Foo is
 Warning: <standard input>, line 15 (fmod PK): operator Y:Foo is
     indistinguishable from a variable.
 Warning: <standard input>, line 22: ambiguous term, two parses are:
-Bar : (X:Foo).Bar
--versus-
 Foo : (X:Foo).Foo
+-versus-
+Bar : (X:Foo).Bar
 
 Arbitrarily taking the first as correct.
 ==========================================
-reduce in PK : (X:Foo).Bar .
+reduce in PK : (X:Foo).Foo .
 rewrites: 0
-result Bar: (X:Foo).Bar
+result Foo: (X:Foo).Foo
 Warning: <standard input>, line 23: ambiguous term, two parses are:
-Bar : (X:Foo).Bar
--versus-
 Foo : (X:Foo).Foo
+-versus-
+Bar : (X:Foo).Bar
 
 Arbitrarily taking the first as correct.
 ==========================================
-reduce in PK : (X:Foo).Bar .
+reduce in PK : (X:Foo).Foo .
 rewrites: 0
-result Bar: (X:Foo).Bar
+result Foo: (X:Foo).Foo
 Warning: <standard input>, line 24: ambiguous term, two parses are:
-[Bar] : g(V:Foo)
--versus-
 Bar : g(V:Foo)
+-versus-
+[Bar] : g(V:Foo)
 
 Arbitrarily taking the first as correct.
 ==========================================
 reduce in PK : g(V:Foo) .
 rewrites: 0
-result [Bar]: g(V:Foo)
+result Bar: g(V:Foo)
 Warning: <standard input>, line 26: ambiguous term, two parses are:
 Baz : (Z:Foo).Baz
 -versus-
