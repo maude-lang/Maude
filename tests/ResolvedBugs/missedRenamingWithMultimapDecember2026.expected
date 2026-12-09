@@ -1,0 +1,14 @@
+op st1 : Foo -> Bar .
+op s1 : Other -> Bar .
+op st2 : -> Bar .
+op st3 : Other -> Other .
+op st3 : -> Foo .
+smod B is
+  protecting A * (op s1 : [Foo] -> [Bar] to st1, op s1 : -> [Bar] to st2, op s2
+    to st3) .
+endsm
+smod B is
+  protecting A * (op s1 : [Foo] -> [Bar] to st1, op s1 : -> [Bar] to st2, op s2
+    to st3) .
+endsm
+Bye.

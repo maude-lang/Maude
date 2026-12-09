@@ -27,8 +27,8 @@ TESTS = \
 	sortCollapseMay2020 \
 	ACU_MissingUnifiersMay2020 \
 	variantUnifyJune2020 \
-        identityUnificationSeptember2020 \
-        CUI_OccursCheckSeptember2020 \
+	identityUnificationSeptember2020 \
+	CUI_OccursCheckSeptember2020 \
 	attributeBugsNovember2020 \
 	polymorphicParsingBugsNovember2020 \
 	irredUnifyFeb2021 \
@@ -126,7 +126,8 @@ TESTS = \
 	otfExtendedScopeMappingDecember2026 \
 	smtFreshVariableClashSeptember2026 \
 	smtSearchShowStatsNovember2026 \
-	auExtraIdentityFirstVariableNovember2026
+	auExtraIdentityFirstVariableNovember2026 \
+	missedRenamingWithMultimapDecember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -157,8 +158,8 @@ MAUDE_FILES = \
 	sortCollapseMay2020.maude \
 	ACU_MissingUnifiersMay2020.maude \
 	variantUnifyJune2020.maude \
-        identityUnificationSeptember2020.maude \
-        CUI_OccursCheckSeptember2020.maude \
+	identityUnificationSeptember2020.maude \
+	CUI_OccursCheckSeptember2020.maude \
 	attributeBugsNovember2020.maude \
 	polymorphicParsingBugsNovember2020.maude \
 	irredUnifyFeb2021.maude \
@@ -256,7 +257,8 @@ MAUDE_FILES = \
 	otfExtendedScopeMappingDecember2026.maude \
 	smtFreshVariableClashSeptember2026.maude \
 	smtSearchShowStatsNovember2026.maude \
-	auExtraIdentityFirstVariableNovember2026.maude
+	auExtraIdentityFirstVariableNovember2026.maude \
+	missedRenamingWithMultimapDecember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -287,8 +289,8 @@ RESULT_FILES = \
 	sortCollapseMay2020.expected \
 	ACU_MissingUnifiersMay2020.expected \
 	variantUnifyJune2020.expected \
-        identityUnificationSeptember2020.expected \
-        CUI_OccursCheckSeptember2020.expected \
+	identityUnificationSeptember2020.expected \
+	CUI_OccursCheckSeptember2020.expected \
 	attributeBugsNovember2020.expected \
 	polymorphicParsingBugsNovember2020.expected \
 	irredUnifyFeb2021.expected \
@@ -386,6 +388,7 @@ RESULT_FILES = \
 	otfExtendedScopeMappingDecember2026.expected \
 	smtFreshVariableClashSeptember2026.expected \
 	smtSearchShowStatsNovember2026.expected \
-	auExtraIdentityFirstVariableNovember2026.expected
+	auExtraIdentityFirstVariableNovember2026.expected \
+	missedRenamingWithMultimapDecember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

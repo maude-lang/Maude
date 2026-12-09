@@ -1,3 +1,8 @@
+2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
+
+	* tests/ResolvedBugs/missedRenamingWithMultimapDecember2026.maude:
+	added
+
 2026-12-07  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude:

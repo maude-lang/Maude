@@ -24,6 +24,7 @@
 //	Implementation for class RawTransitionSet.
 //
 #include <algorithm>
+#include <iterator>
 
 //	utility stuff
 #include "macros.hh"

@@ -690,8 +690,8 @@ Renaming::renameOp(Symbol* oldSymbol) const
   //
   int oldId = oldSymbol->id();
   int index = NONE;
-  const OpMap::const_iterator e = opMap.end();
-  for (OpMap::const_iterator i = opMap.find(oldId); i != e && i->first == oldId; ++i)
+  const auto idRange = opMap.equal_range(oldId);
+  for (OpMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       const Vector<set<int> >& types = i->second.types;
       if (types.empty() || typeMatch(types, oldSymbol))
@@ -738,8 +738,8 @@ Renaming::renameOp(int id, const Vector<int>& sortNames) const
   //	of renamings.
   //
   int index = NONE;
-  const OpMap::const_iterator e = opMap.end();
-  for (OpMap::const_iterator i = opMap.find(id); i != e && i->first == id; ++i)
+  const auto idRange = opMap.equal_range(id);
+  for (OpMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       //
       //	Abstract version only runs on canonicalized renamings.
@@ -769,8 +769,8 @@ Renaming::renamePolymorph(int oldId) const
   //	For polymorphs, we only consider generic op mappings.
   //
   int index = NONE;
-  const OpMap::const_iterator e = opMap.end();
-  for (OpMap::const_iterator i = opMap.find(oldId); i != e && i->first == oldId; ++i)
+  const auto idRange = opMap.equal_range(oldId);
+  for (OpMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       if (i->second.types.empty())
 	{
@@ -791,8 +791,8 @@ Renaming::renameStrat(RewriteStrategy* oldStrat) const
 {
   int oldId = oldStrat->id();
   int index = NONE;
-  const StratMap::const_iterator e = stratMap.end();
-  for (StratMap::const_iterator i = stratMap.find(oldId); i != e && i->first == oldId; ++i)
+  const auto idRange = stratMap.equal_range(oldId);
+  for (StratMap::const_iterator i = idRange.first; i != idRange.second; ++i)
   {
     const Vector<set<int>>& types = i->second.types;
     if (i->second.subjectType.empty() || typeMatch(types, oldStrat))
@@ -813,8 +813,8 @@ int
 Renaming::renameStrat(int id, const Vector<int>& sortNames) const
 {
   int index = NONE;
-  const StratMap::const_iterator e = stratMap.end();
-  for (StratMap::const_iterator i = stratMap.find(id); i != e && i->first == id; ++i)
+  const auto idRange = stratMap.equal_range(id);
+  for (StratMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       const Vector<set<int> >& types = i->second.types;
       if (i->second.subjectType.empty() || typeMatch(types, sortNames))

@@ -1,3 +1,12 @@
+2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
+
+	* renaming.cc (renameOp,renamePolymorph,renameStrat): change find to
+	equal_range for multimaps (find may not give the lower bound of the
+	range)
+
+	* view.cc (getOpToTermMapping,getStratToExprMapping): change find to
+	equal_range for multimaps 
+
 2026-12-07  Saruman the White  <eker@eker10>
 
 	* mixfixModule.hh (class MixfixModule): reverted to map<> from

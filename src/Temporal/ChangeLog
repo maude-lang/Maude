@@ -1,3 +1,8 @@
+2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
+
+	* rawTransitionSet.hh: include iterator header, since it is not
+	included by default with libc++
+
 2026-09-17  Saruman the White  <eker@eker10>
 
 	* satSolve.cc (GenBuchiAutomaton::Step::Step): local_inline ->

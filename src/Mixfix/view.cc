@@ -579,8 +579,8 @@ bool
 View::getOpToTermMapping(Symbol* symbol, Term*& fromTerm, Term*& toTerm) const
 {
   int id = symbol->id();
-  const OpTermMap::const_iterator e = opTermMap.end();
-  for (OpTermMap::const_iterator i = opTermMap.find(id); i != e && i->first == id; ++i)
+  const auto idRange = opTermMap.equal_range(id);
+  for (OpTermMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       if (typeMatch(i->second.first->symbol(), symbol))
 	{
@@ -600,8 +600,8 @@ View::getStratToExprMapping(RewriteStrategy* strat,
 {
   Vector<Term*> vars;
   int id = strat->id();
-  const StratExprMap::const_iterator e = stratExprMap.end();
-  for (StratExprMap::const_iterator i = stratExprMap.find(id); i != e && i->first == id; ++i)
+  const auto idRange = stratExprMap.equal_range(id);
+  for (StratExprMap::const_iterator i = idRange.first; i != idRange.second; ++i)
     {
       if (typeMatch(i->second.call->getStrategy(), strat))
 	{
