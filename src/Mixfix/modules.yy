@@ -81,7 +81,7 @@ moduleExpr4	:	parenExpr
 renameExpr	:	moduleExpr2 '*' renaming
 			{
 			  $$ = new ModuleExpression($1, currentRenaming);
-			  currentRenaming = 0;
+			  currentRenaming = nullptr;
 			}
 		;
 
@@ -228,6 +228,24 @@ renaming	:	'('
 
 renaming2	:	mappingList
 		|	error
+		|	error END_OF_INPUT
+			{
+			  currentSyntaxContainer = oldSyntaxContainer;
+			  IssueWarning(LineNumber(lineNumber) <<
+			               ": unexpected end-of-input while parsing renaming.");
+			  delete currentRenaming;
+			  currentRenaming = nullptr;
+			  YYABORT;
+			}
+		|	error CHANGE_FILE
+			{
+			  currentSyntaxContainer = oldSyntaxContainer;
+			  IssueWarning(LineNumber(lineNumber) <<
+			               ": unexpected end-of-input while parsing renaming.");
+			  delete currentRenaming;
+			  currentRenaming = nullptr;
+			  YYABORT;
+			}
 		;
 
 mappingList	:	mappingList ',' mapping

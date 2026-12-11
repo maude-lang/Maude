@@ -171,8 +171,8 @@ private:
   //
   enum class MappingType : char
     {
-     OP,	// normal op to op or op to term mapping
-     MSG	// msg mapping
+      OP,	// normal op to op or op to term mapping
+      MSG	// msg mapping
     };
 
   struct OpMapping
@@ -181,13 +181,16 @@ private:
     int name;			// new name
     MappingType mappingType = MappingType::OP;
     //
-    //	Renamings only ever borrow terms from a view and hence they never
+    //	Renamings usually only borrow terms from a view and hence they never
     //	delete them. The object using the renaming becomes stale as soon
     //	as the view the term came from becomes stale, so dangling pointers
-    //	are never dereferenced.
+    //	are never dereferenced. The exception is instantiation by a theory-view
+    //	where the target term is a copy (because it lives in a parameter copy and
+    //	we need to retain the variable indices from the original) and we're
+    //	responsible for garbage collecting it.
     //
-    Term* fromTerm = 0;		// not used for renaming but useful for view instantiation and debugging
-    Term* toTerm = 0;		// for op->term mappings
+    Term* fromTerm = nullptr;	// not used for renaming but useful for view instantiation and debugging
+    Term* toTerm = nullptr;	// for op->term mappings
     bool gcToTerm = false;	// whether we are responsible for garbage collected toTerm
     //
     //	Can change syntactic attributes only.

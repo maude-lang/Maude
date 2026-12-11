@@ -1,3 +1,14 @@
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* renaming.hh (struct OpMapping): changed comment to reflect
+	gcToTerm
+
+	* parameterization.cc (ImportModule::addOpMappingsFromView):
+	removed FIXME be from addOpTargetTerm(fromTerm, toTerm, true)
+	because we are passing gcToTerm as true
+
+	* renaming.hh (struct OpMapping): use nullptr
+
 2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
 
 	* renaming.cc (renameOp,renamePolymorph,renameStrat): change find to
@@ -5,7 +16,7 @@
 	range)
 
 	* view.cc (getOpToTermMapping,getStratToExprMapping): change find to
-	equal_range for multimaps 
+	equal_range for multimaps
 
 2026-12-07  Saruman the White  <eker@eker10>
 
