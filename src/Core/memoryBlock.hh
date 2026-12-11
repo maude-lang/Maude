@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -23,7 +23,7 @@
 //
 //      Class for the storage part of a MemoryCell.
 //	This memory is only accessed by the classes where it is suppplied via
-//	a call to new, with one except, where we know it was allocated as
+//	a call to new, with one exception, where we know it was allocated as
 //	a DagNode and we treat it as a DagNode to call the DagNode virtual
 //	destructor.
 //
@@ -45,7 +45,7 @@ public:
     int integer;
     size_t size;
   };
-  
+
 protected:
   //
   //	A MemoryInfo object can only be created as part of MemoryCell.

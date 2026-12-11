@@ -2,6 +2,8 @@
 
     This file is part of the Maude 3 strategy-aware model checker.
 
+    Copyright 2026 SRI International, Menlo Park, CA 94025, USA.
+
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
     the Free Software Foundation; either version 2 of the License, or
@@ -271,7 +273,8 @@ StrategySequenceSearch::exploreState(int stateNr)
   while (currentFlag < IN_SOLUTION && (nextStateNr = graph.getNextState(stateNr, index++)) != NONE)
     {
       // The successor is a new state
-      if (nextStateNr == stateInfo.size())
+      Index stateInfoSize = stateInfo.size();
+      if (nextStateNr == stateInfoSize)
 	stateInfo.append({NONE, PENDING});
 
       // Check whether the current state is a solution of the strategy

@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2003 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -59,28 +59,24 @@ Sort::registerConnectedSorts(ConnectedComponent* component)
   sortComponent = component;
   component->registerSort(this);
   //
-  //	explore subsorts
+  //	Explore subsorts.
   //
-  int nrSorts = subsorts.length();
-  for (int i = 0; i < nrSorts; i++)
+  for (Sort* s : subsorts)
     {
-      Sort* s = subsorts[i];
-      if (s->sortComponent == 0)
+      if (s->sortComponent == nullptr)
 	s->registerConnectedSorts(component);
     }
   //
-  //	explore supersorts
+  //	Explore supersorts.
   //
-  nrSorts = supersorts.length();
-  if (nrSorts == 0)
-    sortIndex = component->appendSort(this);
+  nrUnresolvedSupersorts = supersorts.size();
+  if (nrUnresolvedSupersorts == 0)
+    sortIndex = component->appendSort(this);  // no supersorts implies maximal sort
   else
     {
-      nrUnresolvedSupersorts = nrSorts;
-      for (int i = 0; i < nrSorts; i++)
+      for (Sort* s : supersorts)
 	{
-	  Sort* s = supersorts[i];
-	  if (s->sortComponent == 0)
+	  if (s->sortComponent == nullptr)
 	    s->registerConnectedSorts(component);
 	}
     }
@@ -89,13 +85,17 @@ Sort::registerConnectedSorts(ConnectedComponent* component)
 void
 Sort::processSubsorts()
 {
-  int nrSorts = subsorts.length();
-  for (int i = 0; i < nrSorts; i++)
+  for (Sort* s : subsorts)
     {
-      Sort* s = subsorts[i];
       --(s->nrUnresolvedSupersorts);
       if (s->nrUnresolvedSupersorts == 0)
-	s->sortIndex = sortComponent->appendSort(s);
+	{
+	  //
+	  //	All our supersorts have visited us, so it is our turn to be added
+	  //	to the connected component and receive an index in that component.
+	  //
+	  s->sortIndex = sortComponent->appendSort(s);
+	}
     }
 }
 

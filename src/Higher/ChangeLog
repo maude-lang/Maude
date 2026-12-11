@@ -1,3 +1,9 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* strategySequenceSearch.cc
+	(StrategySequenceSearch::exploreState): put stateInfo.size() into
+	an Index variable to avoid a compiler warning
+
 2026-12-07  Saruman the White  <eker@eker10>
 
 	* narrowingSequenceSearch3.cc

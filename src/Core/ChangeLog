@@ -1,3 +1,24 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* memoryInfo.hh (class MemoryInfo): use std::conditional<> to
+	define HalfWord according to pointer size
+
+	* connectedComponent.cc (ConnectedComponent::ConnectedComponent):
+	check for too many user sorts in component
+
+	* memoryInfo.hh (class MemoryInfo): use HalfWord to abstract short
+	for half word quantities
+	(MemoryInfo::getHalfWord): return HalfWord
+	(MemoryInfo::setHalfWord): take HalfWord
+
+	* sort.cc (Sort::processSubsorts): use range for
+	(Sort::registerConnectedSorts): use range for; set
+	nrUnresolvedSupersorts even for maximal sorts
+
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* memoryBlock.hh: typo
+
 2026-12-04  Saruman the White  <eker@eker10>
 
 	* narrowingVariableInfo.hh (NarrowingVariableInfo::setBaseSlot):

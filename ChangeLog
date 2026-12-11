@@ -1,3 +1,7 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/sortIndexInA_ShortNovember2026.maude: added
+
 2026-12-10  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/showViewUnfinishedCrashNovember2026.maude:
