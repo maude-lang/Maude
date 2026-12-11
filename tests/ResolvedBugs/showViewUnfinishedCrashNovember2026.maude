@@ -1,0 +1,22 @@
+*** Claude discovered bug: show-view-unfinished-crash
+
+set show advisories off .
+
+*** A view whose header has a syntax error stays current with no from and to parts.
+*** show view W . answers "no view W." as expected; show view . with no name ends the
+*** session with "Maude internal error". Expected: a warning that the view cannot be used.
+
+fth T is
+  sort E .
+endfth
+
+fmod N is
+  sort S .
+endfm
+
+view W from T ) to N is
+  sort E to S .
+endv
+
+show view W .
+show view .

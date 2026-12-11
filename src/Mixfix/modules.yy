@@ -227,7 +227,6 @@ renaming	:	'('
 		;
 
 renaming2	:	mappingList
-		|	error
 		|	error END_OF_INPUT
 			{
 			  currentSyntaxContainer = oldSyntaxContainer;
@@ -246,6 +245,7 @@ renaming2	:	mappingList
 			  currentRenaming = nullptr;
 			  YYABORT;
 			}
+		|	error
 		;
 
 mappingList	:	mappingList ',' mapping

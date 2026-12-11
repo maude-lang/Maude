@@ -1,3 +1,10 @@
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/showViewUnfinishedCrashNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/renamingEofHangNovember2026.maude: added
+
 2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
 
 	* tests/ResolvedBugs/missedRenamingWithMultimapDecember2026.maude:

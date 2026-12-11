@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude -no-banner -no-advise \
+  < $srcdir/showViewUnfinishedCrashNovember2026.maude \
+  > showViewUnfinishedCrashNovember2026.out 2>&1
+
+diff $srcdir/showViewUnfinishedCrashNovember2026.expected showViewUnfinishedCrashNovember2026.out > /dev/null 2>&1

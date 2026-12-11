@@ -1,0 +1,13 @@
+Warning: <standard input>, line 17 (view W): syntax error
+Warning: <standard input>, line 17 (view W): skipped unexpected token: to
+Warning: <standard input>, line 17 (view W): skipped unexpected token: N
+Warning: <standard input>, line 17 (view W): skipped unexpected token: is
+Warning: <standard input>, line 18: syntax error
+Warning: <standard input>, line 18: skipped unexpected token: E
+Warning: <standard input>, line 18: skipped unexpected token: to
+Warning: <standard input>, line 18: skipped unexpected token: S
+Warning: <standard input>, line 18: syntax error
+Warning: <standard input>, line 19: skipped unexpected token: endv
+Warning: <standard input>, line 21: no view W.
+Warning: no view expression provided and no last view.
+Bye.

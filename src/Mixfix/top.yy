@@ -319,6 +319,15 @@ top		:	item { YYACCEPT; }
 			  IssueWarning(LineNumber(lineNumber) << ": unexpected end-of-file.");
 			  YYABORT;
 			}
+		|	error
+			{
+			  //
+			  //	Need to exit the parser if we get an error we didn't
+			  //	recover from so that the caller can clean up any partially
+			  //	made module/view.
+			  //
+			  YYABORT;
+			}
 		;
 
 item		:	module

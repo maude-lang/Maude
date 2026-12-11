@@ -1,5 +1,11 @@
 2026-12-10  Saruman the White  <eker@eker10>
 
+	* top.yy (top): added catch all error alternative and YYABORT so
+	that caller can clean up any partially made module/view
+
+	* modules.yy (renaming2): check for END_OF_INPUT or CHANGE_FILE
+	following error and call YYABORT after deleting current renaming
+
 	* renaming.hh (struct OpMapping): changed comment to reflect
 	gcToTerm
 
