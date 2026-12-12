@@ -591,17 +591,30 @@ MetaLevelOpSymbol::metaPrintToString(FreeDagNode* subject, RewritingContext& con
 		  if (Term* t = metaLevel->downTerm(subject->getArgument(2), m))
 		    {
 		      //
-		      //	Swap in our alias map and a null parser.
+		      //	If we were passed an alias map we need to set
+		      //	the PRINT_WITH_ALIASES in our flag set so that
+		      //	prettyPrint() uses them.
 		      //
-		      MixfixParser* parser = 0;
-		      m->swapVariableAliasMap(aliasMap, parser);
 		      if (!aliasMap.empty())
 		      	printSettings.setPrintFlag(PrintSettings::PRINT_WITH_ALIASES);
+		      //
+		      //	Swap in our alias map and a null parser.
+		      //
+		      MixfixParser* parser = nullptr;
+		      m->swapVariableAliasMap(aliasMap, parser);
 		      //
 		      //	Do the pretty print.
 		      //
 		      stringstream buffer;
-		      m->prettyPrint(buffer, printSettings, t, UNBOUNDED, UNBOUNDED, 0, UNBOUNDED, 0, false);
+		      m->prettyPrint(buffer,
+				     printSettings,
+				     t,
+				     UNBOUNDED,
+				     UNBOUNDED,
+				     0,
+				     UNBOUNDED,
+				     0,
+				     false);
 		      //
 		      //	Restore original alias map and parser.
 		      //

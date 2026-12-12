@@ -1,5 +1,8 @@
 2026-12-11  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/metaPrintToStringIgnoresVariableAliasesNovember2026.maude:
+	added
+
 	* tests/ResolvedBugs/sortTestRerunsFailedMembershipsNovember2026.maude: added
 
 	* tests/ResolvedBugs/sortIndexInA_ShortNovember2026.maude: added

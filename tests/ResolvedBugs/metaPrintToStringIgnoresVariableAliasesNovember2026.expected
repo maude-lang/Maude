@@ -1,0 +1,16 @@
+Warning: <standard input>, line 1: skipped unexpected token: Clause
+Warning: <standard input>, line 1: skipped unexpected token: discovered
+Warning: <standard input>, line 1: skipped unexpected token: bug:
+Warning: <standard input>, line 1: skipped unexpected token:
+    metaprinttostring-ignores-variable-aliases
+==========================================
+reduce in G : metaPrettyPrint(upModule('VM, false), 'C2:Coin, '__['$.Coin, '__[
+    'C1:Coin, 'C2:Coin]], mixfix) .
+rewrites: 3
+result NeQidList: '$ 'C1:Coin 'C2
+==========================================
+reduce in G : metaPrintToString(upModule('VM, false), 'C2:Coin, '__['$.Coin,
+    '__['C1:Coin, 'C2:Coin]], mixfix, none) .
+rewrites: 2
+result String: "$ C1:Coin C2"
+Bye.
