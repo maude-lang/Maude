@@ -1,0 +1,59 @@
+==========================================
+reduce in SORT-TEST-FAILED : f(a) .
+rewrites: 1
+result S: f(a)
+==========================================
+reduce in SORT-TEST-FAILED : f(a) :: T .
+rewrites: 2
+result Bool: false
+==========================================
+reduce in SORT-TEST-HOLDS : f(a) .
+rewrites: 2
+result T: f(a)
+==========================================
+reduce in SORT-TEST-HOLDS : f(a) :: T .
+rewrites: 3
+result Bool: true
+==========================================
+reduce in SORT-TEST-FREE : f(a) .
+rewrites: 0
+result S: f(a)
+==========================================
+reduce in SORT-TEST-FREE : f(a) :: T .
+rewrites: 1
+result Bool: false
+==========================================
+reduce in SORT-TEST-MSET : v(a(1) ; a(2) ; a(3) ; a(4) ; a(5) ; a(6) ; a(7) ;
+    a(8) ; a(9) ; a(10)) .
+rewrites: 180
+result M: v(a(1) ; a(2) ; a(3) ; a(4) ; a(5) ; a(6) ; a(7) ; a(8) ; a(9) ; a(
+    10))
+==========================================
+reduce in SORT-TEST-MSET : v(a(1) ; a(2) ; a(3) ; a(4) ; a(5) ; a(6) ; a(7) ;
+    a(8) ; a(9) ; a(10)) :: TH .
+rewrites: 181
+result Bool: false
+==========================================
+reduce in SORT-TEST-FAILED : f(a) :: T .
+*********** trial #1
+cmb f(X) : T if g(X) = b .
+X --> a
+*********** solving condition fragment
+g(X) = b
+*********** equation
+eq g(a) = c .
+empty substitution
+g(a)
+--->
+c
+*********** failure for condition fragment
+g(X) = b
+*********** failure #1
+*********** equation
+(built-in equation for symbol _::`T)
+f(a) :: T
+--->
+false
+rewrites: 2
+result Bool: false
+Bye.

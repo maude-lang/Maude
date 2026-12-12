@@ -80,7 +80,6 @@ SortTestSymbol::eqRewrite(Symbol* symbol, DagNode* subject, RewritingContext& co
     t->reduce(context);
   else
     t->computeTrueSort(context);
-  t->symbol()->constrainToExactSort(t, context);  // HACK
   FreeSymbol* result = t->leq(s->cmpSort) ? s->leqResult : s->notLeqResult;
   bool trace = RewritingContext::getTraceStatus();
   if (trace)

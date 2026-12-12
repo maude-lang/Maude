@@ -1,3 +1,11 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* sortTestSymbol.cc (SortTestSymbol::eqRewrite): deleted call to
+	constrainToExactSort() since either reduce() or computeTrueSort()
+	will make an equivalent call; not that we should never take the
+	computeTrueSort() path now that we don't support lazy sort test
+	operators
+
 2026-11-28  Saruman the White  <eker@eker10>
 
 	* stringOpSymbol.cc (StringOpSymbol::ropeToNumber): Assert() that

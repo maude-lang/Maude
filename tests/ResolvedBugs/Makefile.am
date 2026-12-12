@@ -130,7 +130,8 @@ TESTS = \
 	missedRenamingWithMultimapDecember2026 \
 	renamingEofHangNovember2026 \
 	showViewUnfinishedCrashNovember2026 \
-	sortIndexInA_ShortNovember2026
+	sortIndexInA_ShortNovember2026 \
+	sortTestRerunsFailedMembershipsNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -264,7 +265,8 @@ MAUDE_FILES = \
 	missedRenamingWithMultimapDecember2026.maude \
 	renamingEofHangNovember2026.maude \
 	showViewUnfinishedCrashNovember2026.maude \
-	sortIndexInA_ShortNovember2026
+	sortIndexInA_ShortNovember2026.maude  \
+	sortTestRerunsFailedMembershipsNovember2026.maude 
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -398,6 +400,7 @@ RESULT_FILES = \
 	missedRenamingWithMultimapDecember2026.expected \
 	renamingEofHangNovember2026.expected \
 	showViewUnfinishedCrashNovember2026.expected \
-	sortIndexInA_ShortNovember2026
+	sortIndexInA_ShortNovember2026.expected \
+	sortTestRerunsFailedMembershipsNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

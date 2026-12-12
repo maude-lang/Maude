@@ -1,5 +1,9 @@
 2026-12-11  Saruman the White  <eker@eker10>
 
+	* sortConstraintTable.hh
+	(SortConstraintTable::constrainToExactSort): deleted - its
+	functionality is already in constrainToSmallerSort()
+
 	* memoryInfo.hh (class MemoryInfo): use std::conditional<> to
 	define HalfWord according to pointer size
 
@@ -5053,7 +5057,7 @@
 1999-10-14  Steven Eker  <eker@goo.csl.sri.com>
 
 	* sortConstraintTable.hh (class SortConstraintTable): added decl
-	for constraintToExactSort()
+	for constrainToExactSort()
 	(constrainToSmallerSort): commented out as temporary measure
 	(constrainToExactSort): added
 
