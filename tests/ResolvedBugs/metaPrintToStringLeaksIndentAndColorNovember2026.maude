@@ -1,0 +1,31 @@
+*** Claude discovered bug: metaprinttostring-leaks-indent-and-color
+
+set show timing off .
+set show advisories off .
+
+*** Run with  maude -ansi-color metaprinttostring-leaks-indent-and-color.maude
+
+fmod F is
+  sort S .
+  op a : -> S [format (i d)] .
+  op c : -> S [format (r d)] .
+  op k : S -> S [format (++ d)] .
+endfm
+
+fmod G is
+  pr META-LEVEL .
+  op m : -> Module .
+  eq m = upModule('F, false) .
+endfm
+
+*** Alone, a prints with no indentation.
+red metaPrintToString(m, none, 'a.S, mixfix format, none) .
+
+*** After a call that printed k, whose format raises the indentation, a is indented.
+red metaPrintToString(m, none, 'k['a.S], mixfix format, none) + "|" + metaPrintToString(m, none, 'a.S, mixfix format, none) .
+
+*** The same two calls in the other order.
+red metaPrintToString(m, none, 'a.S, mixfix format, none) + "|" + metaPrintToString(m, none, 'k['a.S], mixfix format, none) .
+
+*** The format of c turns red with no reset, and a reset is written to the terminal after the result.
+red metaPrintToString(m, none, 'c.S, mixfix format, none) .

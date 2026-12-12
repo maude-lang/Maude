@@ -3,6 +3,8 @@
 	* descentFunctions.cc (MetaLevelOpSymbol::metaPrintToString):
 	decide whether to set PrintSettings::PRINT_WITH_ALIASES before
 	swapping aliasMap
+	(MetaLevelOpSymbol::metaPrintToString): call clearIndent() before
+	prettyPrint() and call clearColor(s) after
 
 2026-12-07  Saruman the White  <eker@eker10>
 

@@ -1,0 +1,19 @@
+==========================================
+reduce in G : metaPrintToString(m, none, 'a.S, mixfix format, none) .
+rewrites: 3
+result Char: "a"
+==========================================
+reduce in G : metaPrintToString(m, none, 'k['a.S], mixfix format, none) + "|" +
+    metaPrintToString(m, none, 'a.S, mixfix format, none) .
+rewrites: 6
+result String: "k(  a)|a"
+==========================================
+reduce in G : metaPrintToString(m, none, 'a.S, mixfix format, none) + "|" +
+    metaPrintToString(m, none, 'k['a.S], mixfix format, none) .
+rewrites: 6
+result String: "a|k(  a)"
+==========================================
+reduce in G : metaPrintToString(m, none, 'c.S, mixfix format, none) .
+rewrites: 3
+result String: "\033[31mc\033[0m"
+Bye.

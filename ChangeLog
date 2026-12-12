@@ -1,5 +1,7 @@
 2026-12-11  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/metaPrintToStringLeaksIndentAndColorNovember2026.maude: added
+
 	* tests/ResolvedBugs/metaPrintToStringIgnoresVariableAliasesNovember2026.maude:
 	added
 

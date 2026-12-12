@@ -605,6 +605,7 @@ MetaLevelOpSymbol::metaPrintToString(FreeDagNode* subject, RewritingContext& con
 		      //
 		      //	Do the pretty print.
 		      //
+		      MixfixModule::clearIndent();
 		      stringstream buffer;
 		      m->prettyPrint(buffer,
 				     printSettings,
@@ -615,6 +616,7 @@ MetaLevelOpSymbol::metaPrintToString(FreeDagNode* subject, RewritingContext& con
 				     UNBOUNDED,
 				     0,
 				     false);
+		      MixfixModule::clearColor(buffer);
 		      //
 		      //	Restore original alias map and parser.
 		      //
