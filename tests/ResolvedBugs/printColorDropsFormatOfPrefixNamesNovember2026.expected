@@ -1,0 +1,33 @@
+==========================================
+reduce in F :  k ( fm
+) .
+rewrites: 0
+result S:  k ( fm
+)
+==========================================
+reduce in F :  k ( fm
+) .
+rewrites: 0
+result S:  k ( fm
+)
+fmod T is
+  including BOOL .
+  sort S .
+  op fm : -> S [format (s n)] .
+  op k : S S -> S [assoc comm format (s s)] .
+  eq  k ( fm
+,  fm
+) =  fm
+ .
+endfm
+fmod T is
+  including BOOL .
+  sort S .
+  op fm : -> S [format (s n)] .
+  op k : S S -> S [assoc comm format (s s)] .
+  eq  k ( fm
+,  fm
+) =  fm
+ .
+endfm
+Bye.

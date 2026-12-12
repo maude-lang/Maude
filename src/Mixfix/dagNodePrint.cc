@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,7 +25,9 @@
 //
 
 const char*
-MixfixModule::computeColor(ColoringInfo& coloringInfo, DagNode* dagNode, const PrintSettings& printSettings)
+MixfixModule::computeColor(ColoringInfo& coloringInfo,
+			   DagNode* dagNode,
+			   const PrintSettings& printSettings)
 {
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
@@ -48,7 +50,7 @@ MixfixModule::computeColor(ColoringInfo& coloringInfo, DagNode* dagNode, const P
 		     Tty::GREEN).ctrlSequence();
 	}
     }
-  return 0;
+  return nullptr;
 }
 
 void
@@ -124,10 +126,7 @@ MixfixModule::handleIter(ostream& s,
 
   string prefixName;
   makeIterName(prefixName, dagNode->symbol()->id(), number);
-  if (color != 0)
-    s << color << prefixName << Tty(Tty::RESET);
-  else
-    printPrefixName(s, prefixName.c_str(), si, printSettings);
+  printPrefixName(s, prefixName.c_str(), si, color, printSettings);
   s << '(';
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
@@ -474,10 +473,7 @@ MixfixModule::prettyPrint(ostream& s,
       //	Prefix case.
       //
       const char* prefixName = Token::name(symbol->id());
-      if (color != 0)
-	s << color << prefixName << Tty(Tty::RESET);
-      else
-	printPrefixName(s, prefixName, si, printSettings);
+      printPrefixName(s, prefixName, si, color, printSettings);
       DagArgumentIterator a(*dagNode);
       if (a.valid())
 	{
@@ -497,10 +493,7 @@ MixfixModule::prettyPrint(ostream& s,
 		      moreArgs)
 		    {
 		      ++nrTails;
-		      if (color != 0)
-			s << color << prefixName << Tty(Tty::RESET);
-		      else
-			printPrefixName(s, prefixName, si, printSettings);
+		      printPrefixName(s, prefixName, si, color, printSettings);
 		      s << '(';
 		    }
 		  prettyPrint(s, coloringInfo, printSettings, d,

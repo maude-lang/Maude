@@ -1,3 +1,24 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* termPrint.cc (MixfixModule::prettyPrint): pass color argument to
+	printPrefixName() (2 places)
+	(MixfixModule::handleIter): pass color = nullptr to
+	printPrefixName()
+
+	* dagNodePrint.cc (MixfixModule::prettyPrint): pass color argument
+	to printPrefixName() (2 places)
+	(MixfixModule::handleIter): ditto
+
+	* mixfixModule.hh (class MixfixModule): updated decl for
+	printPrefixName()
+
+	* prettyPrint.cc (MixfixModule::printPrefixName): take and handle
+	color argument
+
+	* dagNodePrint.cc (MixfixModule::computeColor): use nullptr; formatting
+
+	* termPrint.cc (MixfixModule::computeColor): use nullptr; formatting
+
 2026-12-10  Saruman the White  <eker@eker10>
 
 	* top.yy (top): added catch all error alternative and YYABORT so

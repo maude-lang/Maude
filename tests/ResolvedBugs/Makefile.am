@@ -133,7 +133,8 @@ TESTS = \
 	sortIndexInA_ShortNovember2026 \
 	sortTestRerunsFailedMembershipsNovember2026 \
 	metaPrintToStringIgnoresVariableAliasesNovember2026 \
-	metaPrintToStringLeaksIndentAndColorNovember2026
+	metaPrintToStringLeaksIndentAndColorNovember2026 \
+	printColorDropsFormatOfPrefixNamesNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -270,7 +271,8 @@ MAUDE_FILES = \
 	sortIndexInA_ShortNovember2026.maude  \
 	sortTestRerunsFailedMembershipsNovember2026.maude \
 	metaPrintToStringIgnoresVariableAliasesNovember2026.maude \
-	metaPrintToStringLeaksIndentAndColorNovember2026.maude
+	metaPrintToStringLeaksIndentAndColorNovember2026.maude \
+	printColorDropsFormatOfPrefixNamesNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -407,6 +409,7 @@ RESULT_FILES = \
 	sortIndexInA_ShortNovember2026.expected \
 	sortTestRerunsFailedMembershipsNovember2026.expected \
 	metaPrintToStringIgnoresVariableAliasesNovember2026.expected \
-	metaPrintToStringLeaksIndentAndColorNovember2026.expected
+	metaPrintToStringLeaksIndentAndColorNovember2026.expected \
+	printColorDropsFormatOfPrefixNamesNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

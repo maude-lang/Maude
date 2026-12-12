@@ -663,7 +663,11 @@ private:
   void printVariable(ostream& s, int name, Sort* sort, const PrintSettings& printSettings) const;
   void graphPrint(ostream& s, DagNode* dagNode, const PrintSettings& printSettings);
 
-  static void printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si, const PrintSettings& printSettings);
+  static void printPrefixName(ostream& s,
+			      const char* prefixName,
+			      SymbolInfo& si,
+			      const char* color,
+			      const PrintSettings& printSettings);
   static int printTokens(ostream& s,
 			 const SymbolInfo& si,
 			 int pos,
@@ -719,7 +723,10 @@ private:
 		  int nrTails,
 		  bool needAssocParen,
 		  const PrintSettings& printSettings);
-  void printPrefixName(Vector<int>& buffer, int prefixName, SymbolInfo& si, const PrintSettings& printSettings);
+  void printPrefixName(Vector<int>& buffer,
+		       int prefixName,
+		       SymbolInfo& si,
+		       const PrintSettings& printSettings);
   void handleFormat(Vector<int>& buffer, int spaceToken);
 
   //

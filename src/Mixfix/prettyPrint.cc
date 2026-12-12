@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -221,8 +221,14 @@ MixfixModule::printVariable(ostream& s, int name, Sort* sort, const PrintSetting
 }
 
 void
-MixfixModule::printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si, const PrintSettings& printSettings)
+MixfixModule::printPrefixName(ostream& s,
+			      const char* prefixName,
+			      SymbolInfo& si,
+			      const char* color,
+			      const PrintSettings& printSettings)
 {
+  if (color != nullptr)
+    s << color;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_FORMAT) && (si.format.length() == 2))
     {
       fancySpace(s, si.format[0], printSettings);
@@ -231,6 +237,8 @@ MixfixModule::printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si
     }
   else
     s << prefixName;
+  if (color != nullptr)
+    s << Tty(Tty::RESET);
 }
 
 int
@@ -356,7 +364,7 @@ MixfixModule::fancySpace(ostream& s, int spaceToken, const PrintSettings& printS
 	default:
 	  {
 	    if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
-	      break;
+	      break;  // ignore user's color if we're generating color
 	    switch (c)
 	      {
 #define MACRO(m, t) \
