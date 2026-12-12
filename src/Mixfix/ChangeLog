@@ -1,3 +1,9 @@
+2026-12-12  Saruman the White  <eker@eker10>
+
+	* dagNodePrint.cc (MixfixModule::handleIter): save and restore
+	reduction information in coloringInfo
+	(MixfixModule::prettyPrint): ditto
+
 2026-12-11  Saruman the White  <eker@eker10>
 
 	* termPrint.cc (MixfixModule::prettyPrint): pass color argument to

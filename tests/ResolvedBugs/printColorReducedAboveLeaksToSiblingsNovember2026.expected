@@ -1,0 +1,21 @@
+==========================================
+reduce in T : [32mf[0m([32mg[0m([32ma[0m), [32mg[0m([32mc[0m)) .
+*********** equation
+eq g(a) = b .
+empty substitution
+Old: [32mf[0m([32mg[0m(a), [32mg[0m([32mc[0m))
+[32mg[0m(a)
+--->
+[32mb[0m
+New: [32mf[0m([32mb[0m, [32mg[0m([32mc[0m))
+*********** equation
+eq g(c) = a .
+empty substitution
+Old: [32mf[0m(b, [32mg[0m(c))
+[32mg[0m(c)
+--->
+[32ma[0m
+New: [32mf[0m(b, [32ma[0m)
+rewrites: 2
+result S: f(b, a)
+Bye.

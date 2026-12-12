@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude -no-banner -no-advise -ansi-color \
+  < $srcdir/printColorReducedAboveLeaksToSiblingsNovember2026.maude \
+  > printColorReducedAboveLeaksToSiblingsNovember2026.out 2>&1
+
+diff $srcdir/printColorReducedAboveLeaksToSiblingsNovember2026.expected printColorReducedAboveLeaksToSiblingsNovember2026.out > /dev/null 2>&1

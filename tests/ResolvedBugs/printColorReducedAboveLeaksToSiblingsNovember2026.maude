@@ -1,0 +1,22 @@
+*** Claude discovered bug: print-color-reduced-above-leaks-to-siblings
+
+set show timing off .
+set show advisories off .
+
+*** Run with  maude -ansi-color print-color-reduced-above-leaks-to-siblings.maude
+*** In the first Old: line the second g is magenta and its c cyan, while the
+*** only node above them, f, is unreduced, so both should be green.
+
+fmod T is
+  sort S .
+  ops a b c : -> S [ctor] .
+  op f : S S -> S [ctor] .
+  op g : S -> S .
+  eq g(a) = b .
+  eq g(c) = a .
+endfm
+
+set print color on .
+set trace on .
+set trace whole on .
+red f(g(a), g(c)) .

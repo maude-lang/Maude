@@ -1,3 +1,8 @@
+2026-12-12  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/printColorReducedAboveLeaksToSiblingsNovember2026.maude:
+	added
+
 2026-12-11  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/printColorDropsFormatOfPrefixNamesNovember2026.maude:

@@ -128,8 +128,18 @@ MixfixModule::handleIter(ostream& s,
   makeIterName(prefixName, dagNode->symbol()->id(), number);
   printPrefixName(s, prefixName.c_str(), si, color, printSettings);
   s << '(';
+  bool reducedDirectlyAboveSave = false;;
+  bool reducedAboveSave = false;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
+      //
+      //	Save reduction information.
+      //
+      reducedDirectlyAboveSave = coloringInfo.reducedDirectlyAbove;
+      reducedAboveSave = coloringInfo.reducedAbove;
+      //
+      //	Update reduction information for our subterms.
+      //
       coloringInfo.reducedDirectlyAbove = dagNode->isReduced();
       coloringInfo.reducedAbove = coloringInfo.reducedAbove ||
 	coloringInfo.reducedDirectlyAbove;
@@ -138,6 +148,14 @@ MixfixModule::handleIter(ostream& s,
 	      PREFIX_GATHER, UNBOUNDED, 0, UNBOUNDED, 0, argumentRangeKnown);
   s << ')';
   suffix(s, dagNode, needToDisambiguate, color);
+  if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
+    {
+      //
+      //	Restore reduction information.
+      //
+      coloringInfo.reducedDirectlyAbove = reducedDirectlyAboveSave;
+      coloringInfo.reducedAbove = reducedAboveSave;
+    }
   return true;
 }
 
@@ -385,8 +403,18 @@ MixfixModule::prettyPrint(ostream& s,
   else
     argRangeKnown = rangeOfArgumentsKnown(iflags, rangeKnown, needDisambig);
 
+  bool reducedDirectlyAboveSave = false;;
+  bool reducedAboveSave = false;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
+      //
+      //	Save reduction information.
+      //
+      reducedDirectlyAboveSave = coloringInfo.reducedDirectlyAbove;
+      reducedAboveSave = coloringInfo.reducedAbove;
+      //
+      //	Update reduction information for our subterms.
+      //
       coloringInfo.reducedDirectlyAbove = dagNode->isReduced();
       coloringInfo.reducedAbove = coloringInfo.reducedAbove ||
 	coloringInfo.reducedDirectlyAbove;
@@ -520,5 +548,13 @@ MixfixModule::prettyPrint(ostream& s,
       if (sortIndex <= Sort::ERROR_SORT)
 	sortIndex = chooseDisambiguator(symbol);
       s << ")." << symbol->rangeComponent()->sort(sortIndex);
+    }
+  if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
+    {
+      //
+      //	Restore reduction information.
+      //
+      coloringInfo.reducedDirectlyAbove = reducedDirectlyAboveSave;
+      coloringInfo.reducedAbove = reducedAboveSave;
     }
 }
