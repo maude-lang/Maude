@@ -1,0 +1,13 @@
+#!/bin/sh
+
+if ! grep -q '#define USE_CVC5' "${MAUDE_CONFIG:-../../config.h}"; then
+  echo 'datatype theory needs cvc5'
+  exit 77
+fi
+
+MAUDE_LIB="$srcdir/../../src/Main"
+export MAUDE_LIB
+
+"${MAUDE_BINARY:-../../src/Main/maude}" -no-banner -no-advise \
+  < "$srcdir/smtAlgebraicDataTypeTest.maude" > smtAlgebraicDataTypeTest.out 2>&1 || exit 1
+diff "$srcdir/smtAlgebraicDataTypeTest.expected" smtAlgebraicDataTypeTest.out
