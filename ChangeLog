@@ -14,6 +14,10 @@
 	* tests/ResolvedBugs/compoundCycleNoRestoreBetweenTriesNovember2026.maude:
 	added
 
+2026-12-14  Francisco Durán  <narudocap@ucm.es>
+
+	* tests/Transformer/axCohComplete.maude: added
+
 2026-12-14  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/auShiftFactorSkipsMatchNovember2026.maude:

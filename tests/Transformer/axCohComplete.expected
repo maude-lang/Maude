@@ -1,0 +1,209 @@
+==========================================
+vu-narrow [1, 4] in NARROWING-VM-NOTOP : q q q M:Money =>* a c .
+
+No solution.
+rewrites: 5
+eq true and A:Bool = A:Bool .
+eq false and A:Bool = false .
+eq A:Bool and A:Bool = A:Bool .
+eq false xor A:Bool = A:Bool .
+eq A:Bool xor A:Bool = false .
+eq A:Bool and (B:Bool xor C:Bool) = A:Bool and B:Bool xor A:Bool and C:Bool .
+eq not A:Bool = true xor A:Bool .
+eq A:Bool or B:Bool = A:Bool and B:Bool xor A:Bool xor B:Bool .
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+eq [change] : q q q q X@@@:[State] = $ X@@@:[State] [variant] .
+rl [buy-c] : $ => c [narrowing] .
+rl [buy-a] : $ => a q [narrowing] .
+rl [buy-c] : $ X@@@:[State] => c X@@@:[State] [nonexec narrowing] .
+rl [buy-a] : $ X@@@:[State] => a q X@@@:[State] [nonexec narrowing] .
+==========================================
+vu-narrow [1, 4] in NARROWING-VM-NOTOP-AC : q q q M:Money =>* a c .
+
+Solution 1
+rewrites: 29
+state: a c %1:Money
+accumulated substitution:
+M:Money --> $ %1:Money
+variant unifier:
+%1:Money --> empty
+==========================================
+search in NARROWING-VM-NOTOP-AC : q q $ q =>* a c .
+
+Solution 1 (state 3)
+states: 4  rewrites: 4
+empty substitution
+
+No more solutions.
+states: 5  rewrites: 5
+rl [buy-c] : $ => c [narrowing] .
+rl [buy-a] : $ => a q [narrowing] .
+rl [buy-c] : $ X#:[State] => c X#:[State] [nonexec narrowing] .
+rl [buy-a] : $ X#:[State] => a q X#:[State] [nonexec narrowing] .
+eq true and A:Bool = A:Bool .
+eq false and A:Bool = false .
+eq A:Bool and A:Bool = A:Bool .
+eq false xor A:Bool = A:Bool .
+eq A:Bool xor A:Bool = false .
+eq A:Bool and (B:Bool xor C:Bool) = A:Bool and B:Bool xor A:Bool and C:Bool .
+eq not A:Bool = true xor A:Bool .
+eq A:Bool or B:Bool = A:Bool and B:Bool xor A:Bool xor B:Bool .
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+eq [change] : q q q q X_1:[State] = $ X_1:[State] [variant] .
+==========================================
+variant unify in XOR-LOCK : X * b =? a .
+
+No unifiers.
+rewrites: 2
+eq true and A:Bool = A:Bool .
+eq false and A:Bool = false .
+eq A:Bool and A:Bool = A:Bool .
+eq false xor A:Bool = A:Bool .
+eq A:Bool xor A:Bool = false .
+eq A:Bool and (B:Bool xor C:Bool) = A:Bool and B:Bool xor A:Bool and C:Bool .
+eq not A:Bool = true xor A:Bool .
+eq A:Bool or B:Bool = A:Bool and B:Bool xor A:Bool xor B:Bool .
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+eq [nilp] : X:[XOR] * X:[XOR] = mt [variant] .
+eq [id] : mt * X:[XOR] = X:[XOR] [variant] .
+eq [nilp] : X:[XOR] * X:[XOR] * X@@@:[XOR] = mt * X@@@:[XOR] [variant] .
+eq [id] : mt * X:[XOR] * X@@@:[XOR] = X:[XOR] * X@@@:[XOR] [variant] .
+rl [unlock] : < a > => open [narrowing] .
+==========================================
+variant unify in XOR-LOCK-AC : X:[XOR] * b =? a .
+
+Unifier 1
+rewrites: 4
+X:[XOR] --> a * b
+
+No more unifiers.
+rewrites: 4
+==========================================
+vu-narrow in XOR-LOCK-AC : < b * X:[XOR] > =>1 open .
+
+Solution 1
+rewrites: 5
+state: open
+accumulated substitution:
+X:[XOR] --> a * b
+variant unifier:
+
+No more solutions.
+rewrites: 5
+==========================================
+vu-narrow [1, 10] in RABBIT-HOP : x x free o o =>* o o free x x .
+
+No solution.
+rewrites: 0
+rl [oAdvances] : free o => o free [narrowing] .
+rl [xAdvances] : x free => free x [narrowing] .
+rl [oAdvances] : X@@@:[RabbitList] free o => X@@@:[RabbitList] o free [nonexec
+    narrowing] .
+rl [xAdvances] : X@@@:[RabbitList] x free => X@@@:[RabbitList] free x [nonexec
+    narrowing] .
+rl [oAdvances] : free o Y@@@:[RabbitList] => o free Y@@@:[RabbitList] [nonexec
+    narrowing] .
+rl [oJumps] : free x o => o x free [narrowing] .
+rl [xAdvances] : x free Y@@@:[RabbitList] => free x Y@@@:[RabbitList] [nonexec
+    narrowing] .
+rl [xJumps] : x o free => free o x [narrowing] .
+rl [oAdvances] : X@@@:[RabbitList] free o Y@@@:[RabbitList] => X@@@:[
+    RabbitList] o free Y@@@:[RabbitList] [nonexec narrowing] .
+rl [oJumps] : X@@@:[RabbitList] free x o => X@@@:[RabbitList] o x free [nonexec
+    narrowing] .
+rl [xAdvances] : X@@@:[RabbitList] x free Y@@@:[RabbitList] => X@@@:[
+    RabbitList] free x Y@@@:[RabbitList] [nonexec narrowing] .
+rl [xJumps] : X@@@:[RabbitList] x o free => X@@@:[RabbitList] free o x [nonexec
+    narrowing] .
+rl [oJumps] : free x o Y@@@:[RabbitList] => o x free Y@@@:[RabbitList] [nonexec
+    narrowing] .
+rl [xJumps] : x o free Y@@@:[RabbitList] => free o x Y@@@:[RabbitList] [nonexec
+    narrowing] .
+rl [oJumps] : X@@@:[RabbitList] free x o Y@@@:[RabbitList] => X@@@:[RabbitList]
+    o x free Y@@@:[RabbitList] [nonexec narrowing] .
+rl [xJumps] : X@@@:[RabbitList] x o free Y@@@:[RabbitList] => X@@@:[RabbitList]
+    free o x Y@@@:[RabbitList] [nonexec narrowing] .
+==========================================
+vu-narrow in RABBIT-HOP-AC : x x free o o =>* o o free x x .
+
+Solution 1
+rewrites: 29
+state: o o free x x
+accumulated substitution:
+variant unifier:
+
+Solution 2
+rewrites: 30
+state: o o free x x
+accumulated substitution:
+variant unifier:
+
+No more solutions.
+rewrites: 30
+==========================================
+vu-narrow [, 3] in RABBIT-HOP-AC : x R:RabbitList o =>* o free x .
+
+Solution 1
+rewrites: 1131
+state: o free x
+accumulated substitution:
+R:RabbitList --> free
+variant unifier:
+
+Solution 2
+rewrites: 1712
+state: o free x
+accumulated substitution:
+R:RabbitList --> free
+variant unifier:
+
+No more solutions.
+rewrites: 17186
+rl [buy-c] : $ => c [narrowing] .
+rl [buy-a] : $ => a q [narrowing] .
+rl [buy-c] : $ X#:[State] => c X#:[State] [nonexec narrowing] .
+rl [buy-a] : $ X#:[State] => a q X#:[State] [nonexec narrowing] .
+rl [buy-2c] : $ $ => c c [narrowing] .
+rl [buy-2c] : $ $ X#:[State] => c c X#:[State] [nonexec narrowing] .
+==========================================
+vu-narrow [1, 3] in VM-RULES-AC : q q q q M:Money =>* c c .
+
+Solution 1
+rewrites: 7
+state: c c
+accumulated substitution:
+M:Money --> $
+variant unifier:
+Warning: <standard input>, line 121 (make USES-X@@@-AC): Completion not
+    applied: variable X@@@ or Y@@@ already used in the module.
+Warning: <standard input>, line 121 (make USES-X@@@-AC): this module contains
+    one or more errors that could not be patched up and thus it cannot be used
+    or imported.
+rl [r] : a + X@@@:S => b [narrowing] .
+rl [r] : a + X@@@:S + X$:[S] => b + X$:[S] [nonexec narrowing] .
+Warning: <standard input>, line 125 (make XOR-LOCK-BAD): Wrong option foo
+    discarded.
+eq true and A:Bool = A:Bool .
+eq false and A:Bool = false .
+eq A:Bool and A:Bool = A:Bool .
+eq false xor A:Bool = A:Bool .
+eq A:Bool xor A:Bool = false .
+eq A:Bool and (B:Bool xor C:Bool) = A:Bool and B:Bool xor A:Bool and C:Bool .
+eq not A:Bool = true xor A:Bool .
+eq A:Bool or B:Bool = A:Bool and B:Bool xor A:Bool xor B:Bool .
+eq A:Bool implies B:Bool = not (A:Bool xor A:Bool and B:Bool) .
+eq [nilp] : X:[XOR] * X:[XOR] = mt [variant] .
+eq [id] : mt * X:[XOR] = X:[XOR] [variant] .
+eq [nilp] : X:[XOR] * X:[XOR] * X@@@:[XOR] = mt * X@@@:[XOR] [variant] .
+eq [id] : mt * X:[XOR] * X@@@:[XOR] = X:[XOR] * X@@@:[XOR] [variant] .
+Warning: <standard input>, line 135 (make LEFT-ID-AC): Not completed: variant
+    equations or narrowing rules of the kind of an associative operator with
+    only a left or a right identity (Maude does not support unification modulo
+    these axioms).
+rl [r] : a => b [narrowing] .
+Warning: <standard input>, line 144 (make STRAT-AC): Completion not supported
+    on this module kind.
+Warning: <standard input>, line 144 (make STRAT-AC): this module contains one
+    or more errors that could not be patched up and thus it cannot be used or
+    imported.
+Bye.

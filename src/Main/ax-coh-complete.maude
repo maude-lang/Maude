@@ -1,0 +1,399 @@
+***(
+
+    This file is part of the Maude 3 interpreter.
+
+    Copyright 2026 SRI International, Menlo Park, CA 94025, USA.
+
+    This program is free software; you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation; either version 2 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program; if not, write to the Free Software
+    Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307, USA.
+
+)
+
+***
+*** Axiom-coherence completion transformer
+*** Version 3.6
+***
+
+---- AX-COH-COMPLETE[M](options): axiom-coherence completion of the
+---- variant equations and narrowing rules of M. The completion adds their
+---- extensions, with new variables X and Y of the kind of f:
+----   AC, ACU   f(t1,...,tn,X) -> f(r,X)
+----   A         f(X,t1,...,tn,Y) -> f(X,r,Y), f(X,t1,...,tn) -> f(X,r), and
+----             f(t1,...,tn,Y) -> f(r,Y)
+----   AU        f(X,t1,...,tn,Y) -> f(X,r,Y)
+---- Rules: the rule is kept as it is, and its extensions are added with the
+---- same attributes plus nonexec.
+---- Variant equations: the extensions are executable; with an identity they
+---- replace the equation, otherwise they are added to it.
+----
+---- Option (optional): vbles=S, the new variables are named XS and YS (by
+---- default X@@@ and Y@@@). The tokens of an option, up to the next comma, are
+---- joined, so that vbles=S, vbles = S, vbles= S, vbles =S are the same.
+---- Usage: make N is AX-COH-COMPLETE[M](vbles=#) endm
+---- Imports of M are completed too, with the same option, by meta-recursion,
+---- except BOOL, which has no variant equations or narrowing rules.
+
+fmod AX-COH-COMPLETE is
+  inc MODULE-TRANSFORMER .
+
+  var  V : Variable .
+  var  C : Constant .
+  vars M FM DM : Module .
+  vars T T' LHS RHS L R X Y : Term .
+  var  F : Qid .
+  vars TL TL' : TermList .
+  vars AtS AtS' : AttrSet .
+  vars Tp Tp' Tp'' : Type .
+  var  TpL : TypeList .
+  var  RlS : RuleSet .
+  var  EqS : EquationSet .
+  var  Eq : Equation .
+  var  EOS : ExtOpSet .
+  var  Rl : Rule .
+  var  MbS : MembAxSet .
+  var  ODS : OpDeclSet .
+  vars QIL OPT OPT' : QidList .
+  var  H : Header .
+  var  IL : ImportList .
+  var  SS : SortSet .
+  var  SSDS : SubsortDeclSet .
+  var  ME : ModuleExpression .
+  vars Sfx Str : String .
+  var  Msgs : SystemMsgList .
+  var  Q : Qid .
+
+  ------------------------------------------------------------------------------
+  ---- the transformer
+  ------------------------------------------------------------------------------
+
+  ---- The result keeps the sorts, operators and
+  ---- membership axioms of the input, completes its variant equations and
+  ---- narrowing rules, and transforms its imports (accImports), keeping
+  ---- BOOL.
+  op ax-coh-complete : ModuleList QidList ModuleExpressionList ViewList ParameterList ModuleList
+    -> ModuleResult .
+  eq ax-coh-complete(nil, _, _, _, _, _) = {nil, nil} .
+ ceq ax-coh-complete(M, _, _, _, _, _)
+    = {nil, warning("Completion not supported on this module kind.")}
+    if not (M :: SModule or M :: STheory) .
+ ceq ax-coh-complete(M, OPT, _, _, _, _)
+    = {nil, Msgs warning("Completion not applied: variable X" + Sfx + " or Y"
+                          + Sfx + " already used in the module.")}
+    if M :: SModule or M :: STheory
+   /\ parsed(Sfx, Msgs, _) := parseOptions(OPT)
+   /\ extVarsUsed(M, Sfx) [owise] .
+ ceq ax-coh-complete(M, OPT, _, _, _, FM)
+    = {setStmts(M, accImports(OPT', getImports(M)),
+         complEqs(DM, Sfx, getOps(FM), getEqs(M)),
+         complRls(DM, Sfx, getOps(FM), getRls(M))),
+       Msgs oneSidedMsg(DM, M, getOps(FM))}
+    if M :: SModule or M :: STheory
+   /\ parsed(Sfx, Msgs, OPT') := parseOptions(OPT)
+   /\ DM := descentModule(FM)
+   [owise] .
+
+  ---- The imports: each one is completed by
+  ---- AX-COH-COMPLETE(OPT)[_], with the option OPT, except BOOL, which
+  ---- has no variant equations or narrowing rules.
+  op accImports : QidList ImportList -> ImportList .
+  eq accImports(_, nil) = nil .
+  eq accImports(OPT, I:Import IL)
+    = (if I == (protecting 'BOOL .) or I == (extending 'BOOL .)
+          or I == (including 'BOOL .) or I == (generated-by 'BOOL .)
+       then I else 'AX-COH-COMPLETE(OPT)[I] fi) accImports(OPT, IL) .
+
+  ---- The flattened module of a parameterized module, for the descent
+  ---- functions.
+  op descentModule : Module -> Module .
+  eq descentModule(fmod F{PDL:ParameterDeclList} is IL sorts SS . SSDS ODS MbS EqS endfm)
+    = fmod F is IL sorts SS . SSDS ODS MbS EqS endfm .
+  eq descentModule(mod F{PDL:ParameterDeclList} is IL sorts SS . SSDS ODS MbS EqS RlS endm)
+    = mod F is IL sorts SS . SSDS ODS MbS EqS RlS endm .
+  eq descentModule(M) = M [owise] .
+
+  ---- setStmts(M, IL, EqS, RlS): M with imports IL, equations EqS, and rules
+  ---- RlS (ignored for a functional module)
+  op setStmts : Module ImportList EquationSet RuleSet -> Module .
+  eq setStmts(fmod H is _ sorts SS . SSDS ODS MbS _ endfm, IL, EqS, _)
+    = fmod H is IL sorts SS . SSDS ODS MbS EqS endfm .
+  eq setStmts(mod H is _ sorts SS . SSDS ODS MbS _ _ endm, IL, EqS, RlS)
+    = mod H is IL sorts SS . SSDS ODS MbS EqS RlS endm .
+  eq setStmts(fth H is _ sorts SS . SSDS ODS MbS _ endfth, IL, EqS, _)
+    = fth H is IL sorts SS . SSDS ODS MbS EqS endfth .
+  eq setStmts(th H is _ sorts SS . SSDS ODS MbS _ _ endth, IL, EqS, RlS)
+    = th H is IL sorts SS . SSDS ODS MbS EqS RlS endth .
+
+  ------------------------------------------------------------------------------
+  ---- option parsing
+  ------------------------------------------------------------------------------
+
+  ---- parsed(Sfx, Msgs, OPT): the suffix of the names of the extension
+  ---- variables, the warnings about wrong options, and the valid option as
+  ---- tokens (to be passed down to the imports)
+  sort OptParseResult .
+  op parsed : String SystemMsgList QidList -> OptParseResult [ctor] .
+
+  ---- Options arrive as the tokens of the text between parentheses in the
+  ---- module expression: (vbles=#) arrives as 'vbles=#, (vbles = #) as
+  ---- 'vbles '= '#, and (vbles=#, foo) as 'vbles=# '`, 'foo. The tokens are
+  ---- collected and then joined: vbles=S gives the suffix S; any other option
+  ---- is discarded with a warning.
+  op parseOptions : QidList -> OptParseResult .
+  op parseOptions : QidList QidList String SystemMsgList -> OptParseResult .
+  eq parseOptions(QIL) = parseOptions(QIL, nil, "@@@", nil) .
+  eq parseOptions('`, QIL, OPT, Sfx, Msgs)
+    = parseOptions(QIL, nil, suffix(OPT, Sfx), Msgs optionMsg(OPT)) .
+  eq parseOptions(nil, OPT, Sfx, Msgs)
+    = parsed(suffix(OPT, Sfx), Msgs optionMsg(OPT), passedOption(suffix(OPT, Sfx))) .
+  eq parseOptions(Q QIL, OPT, Sfx, Msgs) = parseOptions(QIL, OPT Q, Sfx, Msgs) [owise] .
+
+  ---- suffix(OPT, Sfx): S if the option OPT is vbles=S, Sfx otherwise
+  op suffix : QidList String -> String .
+  ceq suffix(OPT, _) = substr(Str, 6, length(Str))
+    if Str := join(OPT) /\ isVbles(Str) .
+  eq suffix(_, Sfx) = Sfx [owise] .
+
+  ---- isVbles(Str): whether Str is vbles=S, with S a valid part of a variable
+  ---- name (no colon)
+  op isVbles : String -> Bool .
+  eq isVbles(Str)
+    = substr(Str, 0, 6) == "vbles=" and find(Str, ":", 0) == notFound .
+
+  op optionMsg : QidList -> SystemMsgList .
+  eq optionMsg(nil) = nil .
+  eq optionMsg(OPT)
+    = if isVbles(join(OPT)) then nil
+      else warning("Wrong option " + tokens(OPT) + " discarded.") fi [owise] .
+
+  ---- the option passed down to the imports: none for the default suffix
+  op passedOption : String -> QidList .
+  eq passedOption(Sfx) = if Sfx == "@@@" then nil else qid("vbles=" + Sfx) fi .
+
+  ---- the tokens of a list, joined, and separated by spaces
+  op join : QidList -> String .
+  eq join(Q QIL) = string(Q) + join(QIL) .
+  eq join(nil) = "" .
+
+  op tokens : QidList -> String .
+  eq tokens(Q) = string(Q) .
+  eq tokens(Q QIL) = string(Q) + " " + tokens(QIL) [owise] .
+
+  ------------------------------------------------------------------------------
+  ---- extension variables
+  ------------------------------------------------------------------------------
+
+  ---- extVar(S, M, Tp): the extension variable named S, of the kind of Tp
+  op extVar : String Module Type -> Term .
+  eq extVar(Str, M, Tp) = qid(Str + ":" + string(getKind(M, Tp))) .
+
+  ---- whether X + Sfx or Y + Sfx is the name of a variable in a variant
+  ---- equation or a narrowing rule of M (the statements that are completed)
+  op extVarsUsed : Module String -> Bool .
+  eq extVarsUsed(M, Sfx)
+    = hasExtVar(vNames(getEqs(M)) vNames(getRls(M)), qid("X" + Sfx), qid("Y" + Sfx)) .
+
+  op hasExtVar : QidList Qid Qid -> Bool .
+  eq hasExtVar(_ Q _, Q, _) = true .
+  eq hasExtVar(_ Q _, _, Q) = true .
+  eq hasExtVar(_, _, _) = false [owise] .
+
+  ---- names of the variables of terms, of variant equations, and of narrowing
+  ---- rules
+  op vNames : TermList -> QidList .
+  eq vNames(V) = getName(V) .
+  eq vNames(C) = nil .
+  eq vNames(F[TL]) = vNames(TL) .
+  eq vNames((T, NTL:NeTermList)) = vNames(T) vNames(NTL) .
+  eq vNames(empty) = nil .
+
+  op vNames : EquationSet -> QidList .
+  eq vNames((eq T = T' [variant _] .) EqS) = vNames(T) vNames(T') vNames(EqS) .
+  eq vNames(EqS) = nil [owise] .
+
+  op vNames : RuleSet -> QidList .
+  eq vNames((rl T => T' [narrowing _] .) RlS) = vNames(T) vNames(T') vNames(RlS) .
+  eq vNames(RlS) = nil [owise] .
+
+  ------------------------------------------------------------------------------
+  ---- completion
+  ------------------------------------------------------------------------------
+
+  ---- complEqs(M, Sfx, ODS, EqS): the variant equations of EqS completed;
+  ---- complRls, the same for the narrowing rules.
+  op complEqs : Module String OpDeclSet EquationSet -> EquationSet .
+  eq complEqs(M, Sfx, ODS, (eq T = T' [variant AtS] .) EqS)
+    = complete(M, Sfx, ODS, eq T = T' [variant AtS] .) complEqs(M, Sfx, ODS, EqS) .
+  eq complEqs(_, _, _, EqS) = EqS [owise] .
+
+  op complRls : Module String OpDeclSet RuleSet -> RuleSet .
+  eq complRls(M, Sfx, ODS, (rl T => T' [narrowing AtS] .) RlS)
+    = complete(M, Sfx, ODS, rl T => T' [narrowing AtS] .) complRls(M, Sfx, ODS, RlS) .
+  eq complRls(_, _, _, RlS) = RlS [owise] .
+
+  ---- complete(M, Sfx, ODS, St): the completion of the statement St with
+  ---- respect to the associative operators of ODS it concerns (extOps): the
+  ---- operator F at the top of its left side, if F is associative and its
+  ---- arguments have its kind, and every associative operator G with identity
+  ---- of the kind of the left side, for which the left side is seen as
+  ---- G(left side). If there are none, St is kept.
+  ---- An equation is replaced by its extensions, executable, if one of the
+  ---- operators has an identity (the extension variables can be the
+  ---- identity), and kept with them otherwise. A rule is kept as it is, and
+  ---- its extensions are added with the nonexec attribute.
+  op complete : Module String OpDeclSet Equation -> EquationSet .
+  ceq complete(M, Sfx, ODS, eq LHS = RHS [AtS] .)
+    = (if anyId(EOS) then none else (eq LHS = RHS [AtS] .) fi)
+      extEqs(M, extensions(M, Sfx, EOS, RHS), AtS)
+    if EOS := extOps(M, ODS, LHS) /\ EOS =/= noExtOps .
+  eq complete(_, _, _, Eq) = Eq [owise] .
+
+  op complete : Module String OpDeclSet Rule -> RuleSet .
+  ceq complete(M, Sfx, ODS, rl LHS => RHS [AtS] .)
+    = (rl LHS => RHS [AtS] .)
+      extRls(M, extensions(M, Sfx, EOS, RHS), addNonexec(AtS))
+    if EOS := extOps(M, ODS, LHS) /\ EOS =/= noExtOps .
+  eq complete(_, _, _, Rl) = Rl [owise] .
+
+  ---- ext(F, K, AtS, TL): the left side is to be extended with respect to the
+  ---- operator F, of kind K and attributes AtS, as F(TL): TL are the arguments
+  ---- of F at its top, or the left side itself. The same operator appears
+  ---- once (subsort overloads have the same kind; their attributes may differ
+  ---- in ctor, for instance), and the left side F(TL) with F at the top is not
+  ---- also seen as F(F(TL)).
+  sorts ExtOp ExtOpSet .
+  subsort ExtOp < ExtOpSet .
+  op ext : Qid Type AttrSet TermList -> ExtOp [ctor] .
+  op noExtOps : -> ExtOpSet [ctor] .
+  op _;_ : ExtOpSet ExtOpSet -> ExtOpSet [ctor assoc comm id: noExtOps] .
+  eq ext(F, Tp, AtS, TL) ; ext(F, Tp, AtS', TL) = ext(F, Tp, AtS, TL) .
+  eq ext(F, Tp, AtS, TL) ; ext(F, Tp, AtS', F[TL]) = ext(F, Tp, AtS, TL) .
+
+  op extOps : Module OpDeclSet Term -> ExtOpSet .
+  eq extOps(M, ODS, LHS) = topOp(M, ODS, LHS) ; idOps(M, ODS, LHS) .
+
+  op topOp : Module OpDeclSet Term -> ExtOpSet .
+  ceq topOp(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, F[TL])
+    = ext(F, getKind(M, Tp), assoc AtS, TL)
+    if not oneSided(AtS) /\ sameKindAll(M, Tp, eLeastSort(M, TL)) .
+  eq topOp(_, _, _) = noExtOps [owise] .
+
+  op idOps : Module OpDeclSet Term -> ExtOpSet .
+  ceq idOps(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, LHS)
+    = ext(F, getKind(M, Tp), assoc AtS, LHS) ; idOps(M, ODS, LHS)
+    if hasId(AtS) /\ not oneSided(AtS) /\ sameKind(M, Tp, leastSort(M, LHS)) .
+  eq idOps(_, _, _) = noExtOps [owise] .
+
+  op anyId : ExtOpSet -> Bool .
+  eq anyId(ext(_, _, AtS, _) ; EOS) = hasId(AtS) or-else anyId(EOS) .
+  eq anyId(noExtOps) = false .
+
+  ---- extensions(M, Sfx, EOS, RHS): the pairs L |-> R of left and right sides
+  ---- of the extensions of the statement with right side RHS, for each
+  ---- ext(F, K, AtS, TL) of EOS, with X and Y the extension variables of kind
+  ---- K (with RHS of the kind of F, it is the right side of F(TL)):
+  ----   F comm (AC, ACU):   F(TL,X) |-> F(RHS,X)
+  ----   otherwise (A, AU):  F(X,TL,Y) |-> F(X,RHS,Y), and, unless F has an
+  ----                       identity, F(X,TL) |-> F(X,RHS) and
+  ----                       F(TL,Y) |-> F(RHS,Y)
+  sorts ExtPair ExtPairSet .
+  subsort ExtPair < ExtPairSet .
+  op _|->_ : Term Term -> ExtPair [ctor] .
+  op noPairs : -> ExtPairSet [ctor] .
+  op _;;_ : ExtPairSet ExtPairSet -> ExtPairSet [ctor assoc comm id: noPairs] .
+  eq P:ExtPair ;; P:ExtPair = P:ExtPair .
+
+  op extensions : Module String ExtOpSet Term -> ExtPairSet .
+  eq extensions(M, Sfx, E:ExtOp ; E':ExtOp ; EOS, RHS)
+    = extensions(M, Sfx, E, RHS) ;; extensions(M, Sfx, E' ; EOS, RHS) .
+  ceq extensions(M, Sfx, ext(F, Tp, comm AtS, TL), RHS) = F[TL, X] |-> F[RHS, X]
+    if X := extVar("X" + Sfx, M, Tp) .
+  ceq extensions(M, Sfx, ext(F, Tp, AtS, TL), RHS)
+    = (F[X, TL, Y] |-> F[X, RHS, Y])
+      ;; (if hasId(AtS) then noPairs
+          else (F[X, TL] |-> F[X, RHS]) ;; (F[TL, Y] |-> F[RHS, Y]) fi)
+    if X := extVar("X" + Sfx, M, Tp) /\ Y := extVar("Y" + Sfx, M, Tp)
+    [owise] .
+  eq extensions(_, _, noExtOps, _) = noPairs .
+
+  ---- the statements of a set of pairs, with right sides normalized modulo the
+  ---- axioms
+  op extEqs : Module ExtPairSet AttrSet -> EquationSet .
+  eq extEqs(M, (L |-> R) ;; P:ExtPairSet, AtS)
+    = (eq L = getTerm(metaNormalize(M, R)) [AtS] .) extEqs(M, P, AtS) .
+  eq extEqs(_, noPairs, _) = none .
+
+  op extRls : Module ExtPairSet AttrSet -> RuleSet .
+  eq extRls(M, (L |-> R) ;; P:ExtPairSet, AtS)
+    = (rl L => getTerm(metaNormalize(M, R)) [AtS] .) extRls(M, P, AtS) .
+  eq extRls(_, noPairs, _) = none .
+
+  ---- oneSidedMsg(DM, M, ODS): a warning if a variant equation or narrowing
+  ---- rule of M (DM its descent module) has the kind of an associative operator
+  ---- of ODS with only a left or only a right identity: it is not completed
+  op oneSidedMsg : Module Module OpDeclSet -> SystemMsgList .
+  eq oneSidedMsg(FM, M, ODS)
+    = if oneSidedKind(FM, ODS, (vLhss(getEqs(M)), vLhss(getRls(M))))
+      then warning("Not completed: variant equations or narrowing rules of the "
+                   + "kind of an associative operator with only a left or a "
+                   + "right identity (Maude does not support unification "
+                   + "modulo these axioms).")
+      else nil fi .
+
+  op oneSidedKind : Module OpDeclSet TermList -> Bool .
+  ceq oneSidedKind(M, op F : Tp Tp' -> Tp'' [assoc AtS] . ODS, (TL, T, TL'))
+    = true
+    if oneSided(AtS) /\ sameKind(M, Tp, leastSort(M, T)) .
+  eq oneSidedKind(_, _, _) = false [owise] .
+
+  ---- the left sides of the variant equations and of the narrowing rules
+  op vLhss : EquationSet -> TermList .
+  eq vLhss((eq T = _ [variant _] .) EqS) = T, vLhss(EqS) .
+  eq vLhss(EqS) = empty [owise] .
+
+  op vLhss : RuleSet -> TermList .
+  eq vLhss((rl T => _ [narrowing _] .) RlS) = T, vLhss(RlS) .
+  eq vLhss(RlS) = empty [owise] .
+
+  ------------------------------------------------------------------------------
+  ---- auxiliary functions
+  ------------------------------------------------------------------------------
+
+  ---- whether an operator with attributes AtS has a left, a right, any, or
+  ---- only a one-sided identity
+  ops leftId rightId hasId oneSided : AttrSet -> Bool .
+  eq leftId(id(_) _) = true .
+  eq leftId(left-id(_) _) = true .
+  eq leftId(_) = false [owise] .
+  eq rightId(id(_) _) = true .
+  eq rightId(right-id(_) _) = true .
+  eq rightId(_) = false [owise] .
+  eq hasId(AtS) = leftId(AtS) or rightId(AtS) .
+  eq oneSided(comm AtS) = false .
+  eq oneSided(AtS) = leftId(AtS) xor rightId(AtS) [owise] .
+
+  ---- addNonexec(AtS): AtS with the nonexec attribute
+  op addNonexec : AttrSet -> AttrSet .
+  eq addNonexec(nonexec AtS) = nonexec AtS .
+  eq addNonexec(AtS) = nonexec AtS [owise] .
+
+  ---- the least sorts of a list of terms, and whether they all have the kind
+  ---- of a type
+  op eLeastSort : Module TermList ~> TypeList .
+  eq eLeastSort(M, (T, TL)) = leastSort(M, T) eLeastSort(M, TL) .
+  eq eLeastSort(_, empty) = nil .
+
+  op sameKindAll : Module Type TypeList -> Bool .
+  eq sameKindAll(M, Tp, Tp' TpL) = sameKind(M, Tp, Tp') and-then sameKindAll(M, Tp, TpL) .
+  eq sameKindAll(_, _, nil) = true .
+endfm

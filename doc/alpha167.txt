@@ -73,7 +73,90 @@ in the MODEL-CHECK+ module:
 
   op modelCheck+ : State Formula+ ModelCheckOptionSet ~> ModelCheck+Result .
 
+(5) A new module transformer AX-COH-COMPLETE, in the file ax-coh-complete.maude, that makes the variant equations and narrowing rules of a module
+explicitly coherent with respect to the associativity, commutativity, and identity axioms of its operators.
+
+Rewriting is extension aware, so a statement whose lefthand side has an associative operator f at the top also applies to any part of a longer f-term.
+Narrowing, variant generation, and variant unification are not: the narrowing rules and variant equations must be explicitly Ax-coherent, that is,
+they must include their extensions, in which new variables X and Y of the kind of f stand for the rest of the f-term:
+
+  AC, ACU   f(t1,...,tn,X) -> f(r,X)
+  A         f(X,t1,...,tn,Y) -> f(X,r,Y), f(X,t1,...,tn) -> f(X,r), and f(t1,...,tn,Y) -> f(r,Y)
+  AU        f(X,t1,...,tn,Y) -> f(X,r,Y)
+
+A statement is extended with respect to the associative operator at the top of its lefthand side, and with respect to each associative operator with
+identity of the kind of its lefthand side (with an ACU multiset operator __, the rule $ => c also needs the extension $ X => c X). Writing the extensions
+by hand is tedious and error-prone, since a statement may need extensions with respect to several operators, some of them declared in other modules.
+The transformer computes them.
+
+Rules and equations are completed differently. A narrowing rule is kept, and its extensions are added with the nonexec attribute, so that rewriting is
+not affected. A variant equation gets executable extensions; if an operator it is extended with has an identity, the extensions replace the equation,
+which is an instance of them, and otherwise they are added. The extensions keep the label and the other attributes of the original statement. The
+other statements are left as they are.
+
+For example, consider a vending machine without a top operator, so that the rules and the equation apply to parts of the multiset of coins and items:
+
+  mod NARROWING-VM-NOTOP is
+    sorts Coin Item Marking Money State .
+    subsort Coin < Money .
+    op empty : -> Money .
+    op __ : Money Money -> Money [assoc comm id: empty] .
+    subsort Money Item < Marking .
+    op __ : Marking Marking -> Marking [assoc comm id: empty] .
+    subsort Marking < State .
+    ops $ q : -> Coin .
+    ops a c : -> Item .
+    rl [buy-c] : $ => c [narrowing] .
+    rl [buy-a] : $ => a q [narrowing] .
+    eq [change] : q q q q = $ [variant] .
+  endm
+
+With three quarters, the money $ gives exactly an apple and a cake: q q q $ becomes a q q q q by buy-a, which is a $ by change, which becomes a c
+by buy-c. However, narrowing does not find it, because the lefthand side $ of buy-a does not unify with q q q M modulo ACU:
+
+  Maude> vu-narrow [1, 4] in NARROWING-VM-NOTOP : q q q M:Money =>* a c .
+  No solution.
+
+In the completed module, the rules are kept, and their extensions are added as non-executable narrowing rules; the variant equation is replaced by its
+extension:
+
+  Maude> make NARROWING-VM-NOTOP-AC is AX-COH-COMPLETE[NARROWING-VM-NOTOP] endm
+  Maude> show eqs NARROWING-VM-NOTOP-AC .
+  eq [change] : q q q q X@@@:[State] = $ X@@@:[State] [variant] .
+  Maude> show rls NARROWING-VM-NOTOP-AC .
+  rl [buy-c] : $ => c [narrowing] .
+  rl [buy-a] : $ => a q [narrowing] .
+  rl [buy-c] : $ X@@@:[State] => c X@@@:[State] [nonexec narrowing] .
+  rl [buy-a] : $ X@@@:[State] => a q X@@@:[State] [nonexec narrowing] .
+
+(show eqs also shows the equations of BOOL, omitted here.) Narrowing in the completed module finds the solution:
+
+  Maude> vu-narrow [1, 4] in NARROWING-VM-NOTOP-AC : q q q M:Money =>* a c .
+  Solution 1
+  state: a c %1:Money
+  accumulated substitution:
+  M:Money --> $ %1:Money
+  variant unifier:
+  %1:Money --> empty
+
+The only option, vbles=S, names the new variables XS and YS instead of the default X@@@ and Y@@@:
+
+  Maude> make NARROWING-VM-NOTOP-AC2 is AX-COH-COMPLETE[NARROWING-VM-NOTOP](vbles=#) endm
+  Maude> show rls NARROWING-VM-NOTOP-AC2 .
+  rl [buy-c] : $ => c [narrowing] .
+  rl [buy-a] : $ => a q [narrowing] .
+  rl [buy-c] : $ X#:[State] => c X#:[State] [nonexec narrowing] .
+  rl [buy-a] : $ X#:[State] => a q X#:[State] [nonexec narrowing] .
+
+The imports of the module are completed too, recursively and with the same option, except BOOL, which has no variant equations or narrowing rules and
+is kept as it is, so that it can be included automatically. The transformer does not handle bound parameters, since narrowing and variant computations
+are used on modules whose parameters are all instantiated: a module that imports an instantiation with a parameter of the module among its arguments,
+such as LIST{X} in BIN{X :: TRIV}, cannot be completed, but its instances, such as BIN{Nat}, can. Since Maude does not support unification modulo
+associativity with only a left or only a right identity, statements are not extended with respect to such operators, and a warning is given when a
+variant equation or narrowing rule has their kind.
+
+
 Bug fixes
 =========
 
-Fixes for several bugs reported by Julia Sapiña with Claude assistance.
+Fixes for several bugs, many of them reported by Julia Sapiña with Claude assistance. They include parsing issues, the nondeterministic order of ambiguous parses, ignored renamings, memory leaks, typos in message, etc.
