@@ -1,3 +1,7 @@
+2026-12-14  Francisco Durán  <narudocap@gmail.com>
+
+	* ax-coh-complete.maude: added
+
 2026-11-24  Saruman the White  <eker@eker10>
 
 	* prelude.maude: added extension attribute to metalevel

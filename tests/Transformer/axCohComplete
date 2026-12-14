@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude \
+  < $srcdir/axCohComplete.maude -no-banner \
+  > axCohComplete.out 2>&1
+
+diff $srcdir/axCohComplete.expected axCohComplete.out > /dev/null 2>&1
