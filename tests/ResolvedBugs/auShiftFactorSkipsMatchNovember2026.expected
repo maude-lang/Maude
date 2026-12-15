@@ -1,0 +1,59 @@
+==========================================
+rewrite in R : a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+rewrites: 1
+result S: a + d
+==========================================
+search in R : a + f(f(b)) + f(f(b)) + f(f(f(b))) =>1 Y:S .
+
+Solution 1 (state 1)
+states: 2  rewrites: 1
+Y:S --> a + d
+
+No more solutions.
+states: 2  rewrites: 1
+==========================================
+xmatch in R : f(X) + f(X) + f(f(X)) <=? a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+
+Matcher 1
+Matched portion = f(f(b)) + f(f(b)) + f(f(f(b)))
+X --> f(b)
+==========================================
+reduce in META-LEVEL : metaXmatch(upModule('R, false), '_+_['f['X:S], 'f['X:S],
+    'f['f['X:S]]], '_+_['a.S, 'f['f['b.S]], 'f['f['b.S]], 'f['f['f['b.S]]]],
+    nil, 0, unbounded, 0) .
+rewrites: 2
+result MatchPair: {
+  'X:S <- 'f['b.S], '_+_['a.S, []]}
+==========================================
+xmatch in R : f(X) + f(X) + f(f(X)) <=? f(f(b)) + f(f(b)) + f(f(f(b))) .
+
+Matcher 1
+Matched portion = (whole)
+X --> f(b)
+==========================================
+xmatch in R : f(X) + f(X) + f(f(X)) <=? a + a + f(f(b)) + f(f(b)) + f(f(f(b)))
+    .
+
+Matcher 1
+Matched portion = f(f(b)) + f(f(b)) + f(f(f(b)))
+X --> f(b)
+==========================================
+xmatch in R : f(X) + f(X) + f(X) + f(f(X)) <=? a + a + f(f(b)) + f(f(b)) + f(f(
+    b)) + f(f(f(b))) .
+
+Matcher 1
+Matched portion = f(f(b)) + f(f(b)) + f(f(b)) + f(f(f(b)))
+X --> f(b)
+==========================================
+rewrite in RC : a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+rewrites: 1
+result S: a + d
+==========================================
+reduce in E : a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+rewrites: 1
+result S: a + d
+==========================================
+reduce in E : ((a + f(f(b))) + f(f(b))) + f(f(f(b))) .
+rewrites: 1
+result S: a + d
+Bye.

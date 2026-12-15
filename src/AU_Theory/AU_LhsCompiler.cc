@@ -298,6 +298,31 @@ AU_Term::addFixedLengthBlock(AU_LhsAutomaton* a,
 	}
     }
   //
+  //	Normally a nonlinear variable subsumes itself and nothing else.
+  //	But for computing shifts, even this is too generous. Consider
+  //	a fixed length block:
+  //	  f(X) f(X) ... t(X)
+  //	Just because the second f(X) failed to match some subject does not
+  //	imply that the first will fail to match the same subject. This is
+  //	because, with a different shift, t(X) will match a different subject
+  //	and X can be bound to something different, allowing the match to
+  //	succeed.
+  //
+  //	To subsume, in this context, a pattern may not share a variable
+  //	with a pattern to its right in the same block.
+  //
+  //	For each pattern in the block, except the first, we compute the
+  //	set of variables in patterns to its right. For the ith pattern
+  //	we store this set in shiftDependentVariables[i - 1]
+  //
+  Vector<NatSet> shiftDependentVariables(blockLength - 1);
+  NatSet accumulator;
+  for (Index i = blockLength - 2; i > 0; --i)
+    {
+      shiftDependentVariables[i - 1] = shiftDependentVariables[i];
+      shiftDependentVariables[i - 1].insert(argArray[blockStart + i + 1].term->occursBelow());
+    }		 
+  //
   //	For each pattern p we find the smallest shift that is not ruled out
   //	when a match for that pattern fails and matches for all the patterns
   //	to the right of it succeed (modulo a possible subproblem).
@@ -318,13 +343,16 @@ AU_Term::addFixedLengthBlock(AU_LhsAutomaton* a,
 	    continue;
 	  //
 	  //	Or because the p is more general than the pattern
-	  //	that will get it's subject after the shift. Here we need
+	  //	that will get its subject after the shift. Here we need
 	  //	to be careful because variables bound by an external agency
-	  //	can invalidate subsumption. We rely on the convention that
-	  //	the external agency adds any variables that it might bind
-	  //	to the set of condition variables.
+	  //	(not matching above or in siblings terms because subsumes() already
+	  //	takes context variables into account) can invalidate subsumption.
 	  //
-	  if (i >= shift &&
+	  //	We rely on the convention that the external agency adds any
+	  //	variables that it might bind to the set of condition variables.
+	  //
+	  if (i >= shift &&  // i will be greater than 1
+	      p->occursBelow().disjoint(shiftDependentVariables[i - 1]) &&
 	      p->occursBelow().disjoint(variableInfo.getConditionVariables()) &&
 	      p->subsumes(argArray[b - shift].term, true))
 	    continue;
