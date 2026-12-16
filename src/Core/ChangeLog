@@ -1,3 +1,9 @@
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* compoundCycleSubproblem.cc (CompoundCycleSubproblem::solve):
+	restore substitution and pending stack after a failed call to
+	computeSolvedForm()
+
 2026-12-11  Saruman the White  <eker@eker10>
 
 	* sortConstraintTable.hh

@@ -1,0 +1,43 @@
+*** Claude discovered bug: compound-cycle-no-restore-between-tries
+
+set show timing off .
+set show advisories off .
+
+*** A compound cycle that only a cyclic identity can break. The first try fails halfway and
+*** the second one starts from what it left, so the only unifier is missed.
+*** In CYCLE the problem has exactly one unifier,
+***   X --> f(c1, d1, h(m, h2(g(a2, b2))))   Y --> h(m, h2(g(a2, b2)))
+***   Z --> g(a2, b2)                       W --> m
+*** The two reductions check it: X is the identity of g, so g(a2, b2, X) is g(a2, b2).
+*** Expected for its unify: that unifier. Maude answers "No unifier."
+*** CYCLE2, for contrast, is the same with the arguments of h swapped, so that the failing try
+*** clashes before binding anything. Maude finds the unifier there.
+
+set include BOOL off .
+
+fmod CYCLE2 is
+  sort Foo .
+  ops a b c c1 d1 a2 b2 m : -> Foo .
+  op h : Foo Foo -> Foo .
+  op h2 : Foo -> Foo .
+  op f : Foo Foo -> Foo [assoc comm id: h(c, g(a, b))] .
+  op g : Foo Foo -> Foo [assoc comm id: f(c1, d1, h(h2(g(a2, b2)), m))] .
+  vars W X Y Z : Foo .
+endfm
+
+unify X =? f(c1, d1, Y) /\ Y =? h(h2(Z), W) /\ Z =? g(a2, b2, X) .
+
+fmod CYCLE is
+  sort Foo .
+  ops a b c c1 d1 a2 b2 m : -> Foo .
+  op h : Foo Foo -> Foo .
+  op h2 : Foo -> Foo .
+  op f : Foo Foo -> Foo [assoc comm id: h(g(a, b), c)] .
+  op g : Foo Foo -> Foo [assoc comm id: f(c1, d1, h(m, h2(g(a2, b2))))] .
+  vars W X Y Z : Foo .
+endfm
+
+red f(c1, d1, h(m, h2(g(a2, b2)))) .
+red g(a2, b2, f(c1, d1, h(m, h2(g(a2, b2))))) .
+
+unify X =? f(c1, d1, Y) /\ Y =? h(W, h2(Z)) /\ Z =? g(a2, b2, X) .

@@ -1,3 +1,8 @@
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/compoundCycleNoRestoreBetweenTriesNovember2026.maude:
+	added
+
 2026-12-14  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/auShiftFactorSkipsMatchNovember2026.maude:

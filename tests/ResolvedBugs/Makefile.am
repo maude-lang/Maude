@@ -136,7 +136,8 @@ TESTS = \
 	metaPrintToStringLeaksIndentAndColorNovember2026 \
 	printColorDropsFormatOfPrefixNamesNovember2026 \
 	printColorReducedAboveLeaksToSiblingsNovember2026 \
-	auShiftFactorSkipsMatchNovember2026
+	auShiftFactorSkipsMatchNovember2026 \
+	compoundCycleNoRestoreBetweenTriesNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -276,7 +277,8 @@ MAUDE_FILES = \
 	metaPrintToStringLeaksIndentAndColorNovember2026.maude \
 	printColorDropsFormatOfPrefixNamesNovember2026.maude \
 	printColorReducedAboveLeaksToSiblingsNovember2026.maude \
-	auShiftFactorSkipsMatchNovember2026.maude
+	auShiftFactorSkipsMatchNovember2026.maude \
+	compoundCycleNoRestoreBetweenTriesNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -416,6 +418,7 @@ RESULT_FILES = \
 	metaPrintToStringLeaksIndentAndColorNovember2026.expected \
 	printColorDropsFormatOfPrefixNamesNovember2026.expected \
 	printColorReducedAboveLeaksToSiblingsNovember2026.expected \
-	auShiftFactorSkipsMatchNovember2026.expected
+	auShiftFactorSkipsMatchNovember2026.expected \
+	compoundCycleNoRestoreBetweenTriesNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)
