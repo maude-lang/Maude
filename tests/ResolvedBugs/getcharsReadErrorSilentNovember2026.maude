@@ -1,0 +1,35 @@
+*** Claude discovered bug: getchars-read-error-silent
+
+set show timing off .
+set show advisories off .
+
+*** getChars answers a read error as if it were a short read at end of file, where getLine
+*** answers fileError.
+*** Run with: maude -allow-files getchars-read-error-silent.maude
+*** The current directory is opened as a file (fopen accepts it), then getChars of 10
+*** characters and getLine are sent in turn.
+*** Expected: fileError(me, file(N), "Is a directory") for both.
+*** Maude answers gotChars(me, file(N), "") to getChars, which is also its answer for an empty
+*** file, and fileError(me, file(N), "Is a directory") to getLine.
+*** The primed messages only record each answer before the next request is sent.
+
+load file
+
+mod GCE is
+  pr FILE .
+  op myClass : -> Cid .
+  op me : -> Oid .
+  vars O M F : Oid .
+  var S : String .
+  op run : -> Configuration .
+  eq run = <> < me : myClass | none > openFile(fileManager, me, ".", "r") .
+  rl openedFile(O, M, F) => getChars(F, O, 10) .
+  rl gotChars(O, F, S) => gotChars'(O, F, S) getLine(F, O) .
+  op gotChars' : Oid Oid String -> Msg [ctor] .
+  rl gotLine(O, F, S) => gotLine'(O, F, S) closeFile(F, O) .
+  op gotLine' : Oid Oid String -> Msg [ctor] .
+  rl fileError(O, F, S) => fileError'(O, F, S) closeFile(F, O) .
+  op fileError' : Oid Oid String -> Msg [ctor] .
+endm
+
+erew run .

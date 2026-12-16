@@ -304,15 +304,16 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
 	  fseek(ofp->fp, 0, SEEK_CUR);  // required by ANSI C for write followed by read
 	  ofp->lastOpWasWrite = false;
 	}
-      char* line = 0;
+      char* line = nullptr;
       size_t n = 0;
       errno = 0;
       ssize_t nrRead = getline(&line, &n, ofp->fp);  // might included embedded null chars
       if (nrRead == -1)
 	{
-	  if (errno != 0)
+	  if (ferror(ofp->fp))
 	    {
 	      const char* errText = strerror(errno);
+	      clearerr(ofp->fp);
 	      DebugAdvisory("unexpected getline() error : " << errText);
 	      errorReply(errText, message, context);
 	    }
@@ -322,7 +323,7 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
 	      //	Must be end-of-file; handle it by returning an empty line.
 	      //
 	      Rope empty;
-	      gotLineReply(empty, message,context);
+	      gotLineReply(empty, message, context);
 	    }
 	}
       else
@@ -333,7 +334,7 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
       //
       //	Even in the EOF/error case, getline() may have realloc()'d memory.
       //
-      if (line != 0)
+      if (line != nullptr)
 	free(line);
     }
   else
@@ -372,7 +373,19 @@ FileManagerSymbol::getChars(FreeDagNode* message, ObjectSystemRewritingContext& 
 		  text += t;
 		}
 	      if (nrCharsRead != nrWanted)
-		break;  // maybe check feof() to see if was EOF or an error?
+		{
+		  //
+		  //	Could be an EOF or an error.
+		  //
+		  if (ferror(fp))
+		    {
+		      const char* errText = strerror(errno);
+		      clearerr(fp);
+		      errorReply(errText, message, context);
+		      return;
+		    }
+		  break;  // maybe check feof() to see if was EOF or an error?
+		}
 	      nrCharsToRead -= nrCharsRead;
 	    }
 	  while (nrCharsToRead > 0);

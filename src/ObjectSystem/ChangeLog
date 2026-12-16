@@ -1,3 +1,9 @@
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::getChars): check for file
+	error after fread returns fewer characters than requested
+	(FileManagerSymbol::getLine): use ferror()/clearerr()
+
 2026-11-28  Saruman the White  <eker@eker10>
 
 	* processActions.cc (ProcessManagerSymbol::makeStringArray): use

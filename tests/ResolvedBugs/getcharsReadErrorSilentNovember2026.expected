@@ -1,0 +1,6 @@
+==========================================
+erewrite in GCE : run .
+rewrites: 3
+result Configuration: <> closedFile(me, file(3)) < me : myClass | none >
+    fileError'(me, file(3), "Is a directory")
+Bye.
