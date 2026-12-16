@@ -1,3 +1,10 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* module.cc (Module::stackMachineCompile): don't call
+	stackMachineCompile() on nonexec equations because their rhs has
+	not been compiled which is a prerequisite for
+	stackMachineCompile()
+
 2026-12-15  Saruman the White  <eker@eker10>
 
 	* compoundCycleSubproblem.cc (CompoundCycleSubproblem::solve):

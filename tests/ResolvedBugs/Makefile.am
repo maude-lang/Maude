@@ -139,7 +139,8 @@ TESTS = \
 	auShiftFactorSkipsMatchNovember2026 \
 	compoundCycleNoRestoreBetweenTriesNovember2026 \
 	getcharsReadErrorSilentNovember2026 \
-	fileWriteAfterReadWrongPlaceNovember2026
+	fileWriteAfterReadWrongPlaceNovember2026 \
+	sreduceNonexecEquationCrashNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -282,7 +283,8 @@ MAUDE_FILES = \
 	auShiftFactorSkipsMatchNovember2026.maude \
 	compoundCycleNoRestoreBetweenTriesNovember2026.maude \
 	getcharsReadErrorSilentNovember2026.maude \
-	fileWriteAfterReadWrongPlaceNovember2026.maude
+	fileWriteAfterReadWrongPlaceNovember2026.maude \
+	sreduceNonexecEquationCrashNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -425,6 +427,7 @@ RESULT_FILES = \
 	auShiftFactorSkipsMatchNovember2026.expected \
 	compoundCycleNoRestoreBetweenTriesNovember2026.expected \
 	getcharsReadErrorSilentNovember2026.expected \
-	fileWriteAfterReadWrongPlaceNovember2026.expected
+	fileWriteAfterReadWrongPlaceNovember2026.expected \
+	sreduceNonexecEquationCrashNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

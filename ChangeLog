@@ -1,5 +1,8 @@
 2026-12-16  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/sreduceNonexecEquationCrashNovember2026.maude:
+	added
+
 	* tests/ResolvedBugs/fileWriteAfterReadWrongPlaceNovember2026.maude:
 	added
 

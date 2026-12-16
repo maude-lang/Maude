@@ -1,0 +1,13 @@
+==========================================
+sreduce in N1 : a .
+rewrites: 0
+result S: a
+==========================================
+reduce in N3 : b .
+rewrites: 1
+result S: a
+==========================================
+sreduce in N3 : b .
+rewrites: 1
+result S: a
+Bye.
