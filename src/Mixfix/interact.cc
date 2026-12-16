@@ -523,7 +523,15 @@ UserLevelRewritingContext::printStatusReport(DagNode* subject, const PreEquation
   printStatusReportCommon();
 
   cerr << "About to apply ";
-  if (const SortConstraint* mb = dynamic_cast<const SortConstraint*>(pe))
+  if (pe == nullptr)
+    {
+      //
+      //	In future we might pass more information through handleDebug()
+      //	to be more specific in this edge case.
+      //
+      cerr << "built-in operation ";
+    }
+  else if (const SortConstraint* mb = dynamic_cast<const SortConstraint*>(pe))
     cerr << "membership axiom:\n  " << mb << '\n';
   else if (const Equation* eq = dynamic_cast<const Equation*>(pe))
     cerr << "equation:\n  " << eq << '\n';
@@ -564,7 +572,7 @@ UserLevelRewritingContext::handleDebug(DagNode* subject, const PreEquation* pe)
       setTraceStatus(interpreter.getFlag(Interpreter::EXCEPTION_FLAGS));
     }
   bool broken = 0;
-  Symbol* brokenSymbol = 0;
+  Symbol* brokenSymbol = nullptr;
   if (interpreter.getFlag(Interpreter::BREAK))
     {
       Symbol* s = subject->symbol();
@@ -575,7 +583,7 @@ UserLevelRewritingContext::handleDebug(DagNode* subject, const PreEquation* pe)
 	}
       else
 	{
-	  if (pe != 0 && interpreter.breakId(pe->getLabel().id()))
+	  if (pe != nullptr && interpreter.breakId(pe->getLabel().id()))
 	    broken = true;
 	}
     }
@@ -594,10 +602,13 @@ UserLevelRewritingContext::handleDebug(DagNode* subject, const PreEquation* pe)
     }
   else if (broken)
     {
-      if (brokenSymbol != 0)
+      if (brokenSymbol != nullptr)
 	cout << "break on symbol: " << brokenSymbol << '\n';
       else
 	{
+	  //
+	  //	pe can't be nullptr
+	  //
 	  if (const SortConstraint* mb = dynamic_cast<const SortConstraint*>(pe))
 	    cout << "break on labeled membership axiom:\n" << mb << '\n';
 	  else if (const Equation* eq = dynamic_cast<const Equation*>(pe))

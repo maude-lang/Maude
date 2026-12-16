@@ -1,3 +1,10 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* interact.cc (UserLevelRewritingContext::printStatusReport):
+	handle the pe == nullptr case
+	(UserLevelRewritingContext::handleDebug): use nullptr; added
+	comment
+
 2026-12-12  Saruman the White  <eker@eker10>
 
 	* dagNodePrint.cc (MixfixModule::handleIter): save and restore
