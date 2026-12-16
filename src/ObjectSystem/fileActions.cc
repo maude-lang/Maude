@@ -208,6 +208,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 		  of.okToRead = okToRead;
 		  of.okToWrite = okToWrite;
 		  of.lastOpWasWrite = false;
+		  of.lastOpWasRead = false;
 		}
 	      else
 		{
@@ -246,6 +247,11 @@ FileManagerSymbol::write(FreeDagNode* message, ObjectSystemRewritingContext& con
     {
       if (getText(message->getArgument(2), text) && !(text.empty()))
 	{
+	  if (ofp->lastOpWasRead)
+	    {
+	      fseek(ofp->fp, 0, SEEK_CUR);  // required by ANSI C for read followed by write
+	      ofp->lastOpWasRead = false;
+	    }
 	  //
 	  //	text may contain nul characters so we can't use makeZeroTerminatedString()
 	  //
@@ -253,8 +259,8 @@ FileManagerSymbol::write(FreeDagNode* message, ObjectSystemRewritingContext& con
 	  char* textArray = new char[charsToWrite];
 	  text.copy(textArray);
 	  
-	  size_t charsWritten = fwrite(textArray, 1, text.length(), ofp->fp);
 	  ofp->lastOpWasWrite = true;
+	  size_t charsWritten = fwrite(textArray, 1, text.length(), ofp->fp);
 	  delete [] textArray;
 
 	  if (charsWritten == charsToWrite)
@@ -307,6 +313,7 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
       char* line = nullptr;
       size_t n = 0;
       errno = 0;
+      ofp->lastOpWasRead = true;
       ssize_t nrRead = getline(&line, &n, ofp->fp);  // might included embedded null chars
       if (nrRead == -1)
 	{
@@ -362,6 +369,7 @@ FileManagerSymbol::getChars(FreeDagNode* message, ObjectSystemRewritingContext& 
 	    }
 	  Rope text;
 	  FILE* fp = ofp->fp;
+	  ofp->lastOpWasRead = true;
 	  do
 	    {
 	      char buffer[BUFFER_SIZE];
@@ -445,6 +453,7 @@ FileManagerSymbol::setPosition(FreeDagNode* message, ObjectSystemRewritingContex
       if (minusSymbol->getSignedInt64(message->getArgument(2), offset))
 	{
 	  ofp->lastOpWasWrite = false;
+	  ofp->lastOpWasRead = false;
 	  int ok = fseek(ofp->fp, offset, base);
 	  if (ok == 0)
 	    trivialReply(positionSetMsg, message, context);

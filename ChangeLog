@@ -1,3 +1,8 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/fileWriteAfterReadWrongPlaceNovember2026.maude:
+	added
+
 2026-12-15  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/getcharsReadErrorSilentNovember2026.maude:

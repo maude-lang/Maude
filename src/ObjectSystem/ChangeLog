@@ -1,3 +1,19 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::openFile): set lastOpWasRead
+	= false
+	(FileManagerSymbol::getLine): set lastOpWasRead = true before
+	getline() call
+	(FileManagerSymbol::getChars): set lastOpWasRead = true before
+	read loop
+	(FileManagerSymbol::setPosition): set lastOpWasRead = false before
+	fseek() call
+	(FileManagerSymbol::write): check lastOpWasRead and do an fseek()
+	as required by ANSI C for a read followed by a write
+
+	* fileManagerSymbol.hh (struct OpenFile): added lastOpWasRead data
+	member to struct OpenFile
+
 2026-12-15  Saruman the White  <eker@eker10>
 
 	* fileActions.cc (FileManagerSymbol::getChars): check for file

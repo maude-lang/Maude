@@ -67,6 +67,7 @@ private:
     bool okToRead;
     bool okToWrite;
     bool lastOpWasWrite;  // for read after write issue
+    bool lastOpWasRead;  // for write after read issue
   };
 
   typedef map<int, OpenFile> FileMap;

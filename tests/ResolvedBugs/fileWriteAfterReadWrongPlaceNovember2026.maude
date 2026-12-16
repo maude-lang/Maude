@@ -1,0 +1,74 @@
+*** Claude discovered bug: file-write-after-read-wrong-place
+*** This bug isn't observed under Linux.
+
+set show timing off .
+set show advisories off .
+
+*** A write right after a getLine or getChars on a file opened for update lands after
+*** what stdio has read ahead, not at the position the program has reached.
+*** Run with: maude -allow-files file-write-after-read-wrong-place.maude
+*** Each run writes "abc\ndef\n" to war-f (next to this file), reopens it with "r+", reads,
+*** writes "X", and reads the file back into contents(...); the file is removed at the end.
+***   run(0): getLine, then write. Expected "abc\nXef\n". Maude gives "abc\ndef\nX".
+***   run(1): getLine, setPosition(F, O, 0, current), then write. "abc\nXef\n" (control).
+***   run(2): getLine, flush, then write. "abc\nXef\n" on macOS; fflush after input is
+***           not defined by C, so this is not a portable way around it.
+***   run(3): getChars of 4 characters, then write. Expected "abc\nXef\n". Maude gives
+***           "abc\ndef\nX".
+
+load file
+
+mod WAR is
+  pr FILE .
+  op myClass : -> Cid .
+  op me : -> Oid .
+  op stage :_ : Nat -> Attribute [ctor gather (&)] .
+  op variant :_ : Nat -> Attribute [ctor gather (&)] .
+  op handle :_ : Oid -> Attribute [ctor gather (&)] .
+  op contents : String -> Msg [ctor] .
+  op name : -> String .
+  eq name = "war-f" .
+  vars O M F : Oid .
+  var V : Nat .
+  var S : String .
+
+  op run : Nat -> Configuration .
+  eq run(V) = <> < me : myClass | stage : 0, variant : V, handle : me > openFile(fileManager, me, name, "w") .
+
+  rl < O : myClass | stage : 0, variant : V, handle : M > openedFile(O, fileManager, F)
+  => < O : myClass | stage : 1, variant : V, handle : F > write(F, O, "abc\ndef\n") .
+  rl < O : myClass | stage : 1, variant : V, handle : F > wrote(O, F)
+  => < O : myClass | stage : 2, variant : V, handle : F > closeFile(F, O) .
+  rl < O : myClass | stage : 2, variant : V, handle : F > closedFile(O, F)
+  => < O : myClass | stage : 3, variant : V, handle : F > openFile(fileManager, O, name, "r+") .
+  rl < O : myClass | stage : 3, variant : V, handle : M > openedFile(O, fileManager, F)
+  => < O : myClass | stage : 4, variant : V, handle : F >
+     (if V == 3 then getChars(F, O, 4) else getLine(F, O) fi) .
+  rl < O : myClass | stage : 4, variant : V, handle : F > gotLine(O, F, S)
+  => < O : myClass | stage : 5, variant : V, handle : F >
+     (if V == 1 then setPosition(F, O, 0, current) else
+      if V == 2 then flush(F, O) else write(F, O, "X") fi fi) .
+  rl < O : myClass | stage : 4, variant : V, handle : F > gotChars(O, F, S)
+  => < O : myClass | stage : 5, variant : V, handle : F > write(F, O, "X") .
+  rl < O : myClass | stage : 5, variant : V, handle : F > positionSet(O, F)
+  => < O : myClass | stage : 5, variant : V, handle : F > write(F, O, "X") .
+  rl < O : myClass | stage : 5, variant : V, handle : F > flushed(O, F)
+  => < O : myClass | stage : 5, variant : V, handle : F > write(F, O, "X") .
+  rl < O : myClass | stage : 5, variant : V, handle : F > wrote(O, F)
+  => < O : myClass | stage : 6, variant : V, handle : F > closeFile(F, O) .
+  rl < O : myClass | stage : 6, variant : V, handle : F > closedFile(O, F)
+  => < O : myClass | stage : 7, variant : V, handle : F > openFile(fileManager, O, name, "r") .
+  rl < O : myClass | stage : 7, variant : V, handle : M > openedFile(O, fileManager, F)
+  => < O : myClass | stage : 8, variant : V, handle : F > getChars(F, O, 100) .
+  rl < O : myClass | stage : 8, variant : V, handle : F > gotChars(O, F, S)
+  => < O : myClass | stage : 9, variant : V, handle : F > contents(S) closeFile(F, O) .
+  rl < O : myClass | stage : 9, variant : V, handle : F > closedFile(O, F)
+  => < O : myClass | stage : 10, variant : V, handle : F > removeFile(fileManager, O, name) .
+  rl < O : myClass | stage : 10, variant : V, handle : F > removedFile(O, fileManager)
+  => < O : myClass | stage : 11, variant : V, handle : F > .
+endm
+
+erew run(0) .
+erew run(1) .
+*** erew run(2) .  *** don't want undefined behavior in test suite
+erew run(3) .
