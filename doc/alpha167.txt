@@ -156,6 +156,15 @@ associativity with only a left or only a right identity, statements are not exte
 variant equation or narrowing rule has their kind.
 
 
+Other changes
+=============
+
+(1) Strategy definitions can now be specified a label after the initial keyword, like in equations and rules.
+
+  sd [label] : A := S .
+  csd [label] : A := S if C .
+
+
 Bug fixes
 =========
 
