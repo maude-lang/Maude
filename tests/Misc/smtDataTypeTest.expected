@@ -1,0 +1,193 @@
+==========================================
+check in TEST-ACCOUNT : sel-Account-id(mk-Account(I, V, Active)) =/== I .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-balance(mk-Account(I, V, Active)) =/== V .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-active(mk-Account(I, V, Active)) =/==
+    Active .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : mk-Account(I, V, Active) === mk-Account(J, W, Active)
+    and (I =/== J or V =/== W) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-id(A) === sel-Account-id(B) and
+    sel-Account-balance(A) === sel-Account-balance(B) and sel-Account-active(A)
+    === sel-Account-active(B) and A =/== B .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : mk-Account(I, V, true) =/== mk-Account(I, V, false) .
+Result from sat solver is: sat
+==========================================
+check in TEST-ACCOUNT : A =/== mk-Account(sel-Account-id(A),
+    sel-Account-balance(A), sel-Account-active(A)) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-balance(update-Account-balance(A, V)) =/==
+    V .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-id(update-Account-balance(A, V)) =/==
+    sel-Account-id(A) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-active(update-Account-balance(A, V)) =/==
+    sel-Account-active(A) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : update-Account-balance(A, sel-Account-balance(A)) =/==
+    A .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : update-Account-balance(update-Account-balance(A, V), W)
+    =/== update-Account-balance(A, W) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : update-Account-active(update-Account-balance(A, V),
+    Active) =/== update-Account-balance(update-Account-active(A, Active), V) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-balance(Active ? A : B) =/== (Active ?
+    sel-Account-balance(A) : sel-Account-balance(B)) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-ACCOUNT : sel-Account-id(A) === (42).Integer and
+    sel-Account-balance(A) > (100).Integer and sel-Account-active(A) .
+Result from sat solver is: sat
+==========================================
+check in TEST-TRANSFER : Amount > 0 and SourceAfter === update-Account-balance(
+    sel-Bank-source(Before), sel-Account-balance(sel-Bank-source(Before)) -
+    Amount) and DestinationAfter === update-Account-balance(
+    sel-Bank-destination(Before), sel-Account-balance(sel-Bank-destination(
+    Before)) + Amount) and After === mk-Bank(SourceAfter, DestinationAfter) and
+    sel-Account-balance(sel-Bank-source(After)) + sel-Account-balance(
+    sel-Bank-destination(After)) =/== sel-Account-balance(sel-Bank-source(
+    Before)) + sel-Account-balance(sel-Bank-destination(Before)) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-TRANSFER : Amount > 0 and SourceAfter === update-Account-balance(
+    sel-Bank-source(Before), sel-Account-balance(sel-Bank-source(Before)) -
+    Amount) and DestinationAfter === update-Account-balance(
+    sel-Bank-destination(Before), sel-Account-balance(sel-Bank-destination(
+    Before)) + Amount + 1) and After === mk-Bank(SourceAfter, DestinationAfter)
+    and sel-Account-balance(sel-Bank-source(After)) + sel-Account-balance(
+    sel-Bank-destination(After)) =/== sel-Account-balance(sel-Bank-source(
+    Before)) + sel-Account-balance(sel-Bank-destination(Before)) .
+Result from sat solver is: sat
+==========================================
+check in TEST-TRANSFER : Amount > 0 and sel-Account-balance(sel-Bank-source(
+    Before)) >= Amount and SourceAfter === update-Account-balance(
+    sel-Bank-source(Before), sel-Account-balance(sel-Bank-source(Before)) -
+    Amount) and sel-Account-balance(SourceAfter) < 0 .
+Result from sat solver is: unsat
+==========================================
+check in TEST-TRANSFER : Amount > 0 and sel-Account-balance(sel-Bank-source(
+    Before)) >= 0 and SourceAfter === update-Account-balance(sel-Bank-source(
+    Before), sel-Account-balance(sel-Bank-source(Before)) - Amount) and
+    sel-Account-balance(SourceAfter) < 0 .
+Result from sat solver is: sat
+==========================================
+check in TEST-LEDGER : L1 === update-Ledger-accounts(L, seqConcat(
+    sel-Ledger-accounts(L), seqUnit(A))) and seqNth(sel-Ledger-accounts(L1),
+    seqLength(sel-Ledger-accounts(L))) =/== A .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : L1 === update-Ledger-accounts(L, seqConcat(
+    sel-Ledger-accounts(L), seqUnit(A))) and sel-Ledger-revision(L1) =/==
+    sel-Ledger-revision(L) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : seqNth(seqUnit(A), 0) =/== A .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : arraySelect(arrayStore(Table, I, A), I) =/== A .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : I =/== J and arraySelect(arrayStore(Table, I, A), J)
+    =/== arraySelect(Table, J) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : sel-Account-id(arraySelect(arrayStore(Table, I,
+    update-Account-balance(arraySelect(Table, I), 0)), I)) =/== sel-Account-id(
+    arraySelect(Table, I)) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : not setMembership(A, setSingleton(A)) .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : sel-Account-id(A) =/== sel-Account-id(B) and
+    setCardinality(setInsert(A, setSingleton(B))) === 1 .
+Result from sat solver is: unsat
+==========================================
+check in TEST-LEDGER : setCardinality(setInsert(mk-Account(1, 100, true),
+    setSingleton(mk-Account(2, 100, true)))) === 2 .
+Result from sat solver is: sat
+==========================================
+reduce in TEST-ACCOUNT : metaCheck(upModule('SMT-ACCOUNT, false), upTerm(
+    sel-Account-id(update-Account-balance(A, V)) =/== sel-Account-id(A))) .
+rewrites: 3
+result Bool: (false).Bool
+==========================================
+reduce in TEST-ACCOUNT : metaCheck(upModule('SMT-ACCOUNT, false), upTerm(
+    sel-Account-balance(A) > (100).Integer and sel-Account-active(A))) .
+rewrites: 3
+result Bool: (true).Bool
+==========================================
+reduce in TEST-ACCOUNT : metaCheck(upModule('SMT-ACCOUNT, false), upTerm(
+    sel-Account-id(mk-Account(I, V, Active)) =/== I)) .
+rewrites: 3
+result Bool: (false).Bool
+==========================================
+reduce in TEST-ACCOUNT : metaCheck(upModule('SMT-ACCOUNT, false), upTerm(
+    sel-Account-balance(mk-Account(I, V, Active)) =/== V)) .
+rewrites: 3
+result Bool: (false).Bool
+==========================================
+smt-search in ACCOUNT-SEARCH : pending(mk-Account(1, 20, true)) =>+ completed(
+    B) .
+
+Solution 1
+rewrites: 1
+state: completed(update-Account-balance(mk-Account(1, 20, true),
+    sel-Account-balance(mk-Account(1, 20, true)) - 10))
+empty substitution
+where sel-Account-balance(mk-Account(1, 20, true)) >= 10 and B ===
+    update-Account-balance(mk-Account(1, 20, true), sel-Account-balance(
+    mk-Account(1, 20, true)) - 10)
+
+No more solutions.
+rewrites: 1
+==========================================
+smt-search in ACCOUNT-SEARCH : pending(mk-Account(1, 5, true)) =>+ completed(B)
+    .
+
+No solution.
+rewrites: 0
+==========================================
+smt-search in ACCOUNT-SEARCH : pending(A) =>+ completed(B) such that
+    sel-Account-balance(B) < 0 = true .
+
+No solution.
+rewrites: 1
+==========================================
+smt-search in UNGUARDED-ACCOUNT-SEARCH : pending(A) =>+ completed(B) such that
+    sel-Account-balance(B) < 0 = true .
+
+Solution 1
+rewrites: 1
+state: completed(update-Account-balance(A, sel-Account-balance(A) - 10))
+empty substitution
+where sel-Account-balance(B) < 0 and B === update-Account-balance(A,
+    sel-Account-balance(A) - 10)
+
+No more solutions.
+rewrites: 2
+==========================================
+check in TEST-CHOICE : first === second .
+Result from sat solver is: unsat
+==========================================
+check in TEST-CHOICE : 1 === 1 .
+Result from sat solver is: sat
+Bye.
