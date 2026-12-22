@@ -1,0 +1,20 @@
+*** bug where lone extension attribute wasn't printed
+
+set show advisories off .
+
+mod PRINTING is
+  sort S .
+  ops a b c d e : -> S .
+  op f : S -> S .
+  eq f(a) = b [extension] .
+  eq [l1] : f(b) = c [extension] .
+  eq f(c) = d [variant extension] .
+  rl f(a) => b [extension] .
+  rl [l2] : f(b) => c [extension] .
+  rl f(c) => d [narrowing extension] .
+  rl f(d) => e [nonexec extension] .
+  ceq f(e) = a if a = a [extension] .
+  crl f(d) => e if e = e [extension] .
+endm
+
+show desugared .

@@ -69,15 +69,16 @@ MixfixModule::printAttributes(ostream& s, const PreEquation* pe, ItemType itemTy
   int id = printSettings.getPrintFlag(PrintSettings::PRINT_LABEL_ATTRIBUTE) ? l.id() : NONE;
   const Equation* eq = dynamic_cast<const Equation*>(pe);
   const Rule* rl = dynamic_cast<const Rule*>(pe);
-  bool owise = eq != 0 && eq->isOwise();
-  bool variant = eq != 0 && eq->isVariant();
-  bool narrowing = rl != 0 && rl->isNarrowing();
+  bool owise = eq != nullptr && eq->isOwise();
+  bool variant = eq != nullptr && eq->isVariant();
+  bool narrowing = rl != nullptr && rl->isNarrowing();
   bool extension = pe->isExtension();
   bool nonexec = pe->isNonexec();
   int metadata = getMetadata(itemType, pe);
   const PrintAttribute* printAttribute = getPrintAttribute(itemType, pe);
 
-  if (!nonexec && !owise && !variant && !narrowing && id == NONE && metadata == NONE && printAttribute == 0)
+  if (!nonexec && !extension && !owise && !variant && !narrowing &&
+      id == NONE && metadata == NONE && printAttribute == nullptr)
     return;
   s << " [";
   const char* space = "";

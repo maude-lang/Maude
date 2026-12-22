@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude -no-banner -no-advise \
+  < $srcdir/extensionAttributePrintDecember2026.maude \
+  > extensionAttributePrintDecember2026.out 2>&1
+
+diff $srcdir/extensionAttributePrintDecember2026.expected extensionAttributePrintDecember2026.out > /dev/null 2>&1
