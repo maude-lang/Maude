@@ -89,9 +89,11 @@ identity of the kind of its lefthand side (with an ACU multiset operator __, the
 by hand is tedious and error-prone, since a statement may need extensions with respect to several operators, some of them declared in other modules.
 The transformer computes them.
 
-Rules and equations are completed differently. A narrowing rule is kept, and its extensions are added with the nonexec attribute, so that rewriting is
-not affected. A variant equation gets executable extensions; if an operator it is extended with has an identity, the extensions replace the equation,
-which is an instance of them, and otherwise they are added. The extensions keep the label and the other attributes of the original statement. The
+Only unconditional variant equations and unconditional narrowing rules are completed. Each of them is kept as it is, and its extensions are added
+with the new statement attribute extension, allowed only on unconditional equations and rules. Statements with this attribute are not used by reduce,
+rewrite, search, and the other commands that rewrite, so that rewriting is not affected, but variant generation and variant unification use the
+equations with the variant attribute, and narrowing the rules with the narrowing attribute. (The nonexec attribute would not do for equations, since
+variant generation ignores nonexec equations.) The extensions keep the label and the other attributes of the original statement, plus extension. The
 other statements are left as they are.
 
 For example, consider a vending machine without a top operator, so that the rules and the equation apply to parts of the multiset of coins and items:
@@ -117,17 +119,17 @@ by buy-c. However, narrowing does not find it, because the lefthand side $ of bu
   Maude> vu-narrow [1, 4] in NARROWING-VM-NOTOP : q q q M:Money =>* a c .
   No solution.
 
-In the completed module, the rules are kept, and their extensions are added as non-executable narrowing rules; the variant equation is replaced by its
-extension:
+In the completed module, the rules and the variant equation are kept, and their extensions are added with the extension attribute:
 
   Maude> make NARROWING-VM-NOTOP-AC is AX-COH-COMPLETE[NARROWING-VM-NOTOP] endm
   Maude> show eqs NARROWING-VM-NOTOP-AC .
-  eq [change] : q q q q X@@@:[State] = $ X@@@:[State] [variant] .
+  eq [change] : q q q q = $ [variant] .
+  eq [change] : q q q q X@@@:[State] = $ X@@@:[State] [variant extension] .
   Maude> show rls NARROWING-VM-NOTOP-AC .
   rl [buy-c] : $ => c [narrowing] .
   rl [buy-a] : $ => a q [narrowing] .
-  rl [buy-c] : $ X@@@:[State] => c X@@@:[State] [nonexec narrowing] .
-  rl [buy-a] : $ X@@@:[State] => a q X@@@:[State] [nonexec narrowing] .
+  rl [buy-c] : $ X@@@:[State] => c X@@@:[State] [narrowing extension] .
+  rl [buy-a] : $ X@@@:[State] => a q X@@@:[State] [narrowing extension] .
 
 (show eqs also shows the equations of BOOL, omitted here.) Narrowing in the completed module finds the solution:
 
@@ -145,8 +147,8 @@ The only option, vbles=S, names the new variables XS and YS instead of the defau
   Maude> show rls NARROWING-VM-NOTOP-AC2 .
   rl [buy-c] : $ => c [narrowing] .
   rl [buy-a] : $ => a q [narrowing] .
-  rl [buy-c] : $ X#:[State] => c X#:[State] [nonexec narrowing] .
-  rl [buy-a] : $ X#:[State] => a q X#:[State] [nonexec narrowing] .
+  rl [buy-c] : $ X#:[State] => c X#:[State] [narrowing extension] .
+  rl [buy-a] : $ X#:[State] => a q X#:[State] [narrowing extension] .
 
 The imports of the module are completed too, recursively and with the same option, except BOOL, which has no variant equations or narrowing rules and
 is kept as it is, so that it can be included automatically. The transformer does not handle bound parameters, since narrowing and variant computations

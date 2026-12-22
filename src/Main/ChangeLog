@@ -1,3 +1,10 @@
+2026-12-23  Francisco Durán  <narudocap@gmail.com>
+
+	* ax-coh-complete.maude: extensions of variant equations and
+	narrowing rules added with the extension attribute instead of
+	nonexec; variant equations kept, as narrowing rules (addNonexec
+	renamed addExtension, anyId removed); version line removed
+
 2026-12-14  Francisco Durán  <narudocap@gmail.com>
 
 	* ax-coh-complete.maude: added

@@ -22,7 +22,6 @@
 
 ***
 *** Axiom-coherence completion transformer
-*** Version 3.6
 ***
 
 ---- AX-COH-COMPLETE[M](options): axiom-coherence completion of the
@@ -32,10 +31,12 @@
 ----   A         f(X,t1,...,tn,Y) -> f(X,r,Y), f(X,t1,...,tn) -> f(X,r), and
 ----             f(t1,...,tn,Y) -> f(r,Y)
 ----   AU        f(X,t1,...,tn,Y) -> f(X,r,Y)
----- Rules: the rule is kept as it is, and its extensions are added with the
----- same attributes plus nonexec.
----- Variant equations: the extensions are executable; with an identity they
----- replace the equation, otherwise they are added to it.
+---- Only unconditional variant equations and unconditional narrowing rules
+---- are completed: the statement is kept as it is, and its extensions are
+---- added with the same attributes plus extension, so that reduce, rewrite
+---- and search do not use them (they are already extension aware), while
+---- variant generation and variant unification use the extensions of the
+---- equations, and narrowing those of the rules.
 ----
 ---- Option (optional): vbles=S, the new variables are named XS and YS (by
 ---- default X@@@ and Y@@@). The tokens of an option, up to the next comma, are
@@ -247,21 +248,19 @@ fmod AX-COH-COMPLETE is
   ---- arguments have its kind, and every associative operator G with identity
   ---- of the kind of the left side, for which the left side is seen as
   ---- G(left side). If there are none, St is kept.
-  ---- An equation is replaced by its extensions, executable, if one of the
-  ---- operators has an identity (the extension variables can be the
-  ---- identity), and kept with them otherwise. A rule is kept as it is, and
-  ---- its extensions are added with the nonexec attribute.
+  ---- The statement is kept as it is, and its extensions are added with the
+  ---- extension attribute.
   op complete : Module String OpDeclSet Equation -> EquationSet .
   ceq complete(M, Sfx, ODS, eq LHS = RHS [AtS] .)
-    = (if anyId(EOS) then none else (eq LHS = RHS [AtS] .) fi)
-      extEqs(M, extensions(M, Sfx, EOS, RHS), AtS)
+    = (eq LHS = RHS [AtS] .)
+      extEqs(M, extensions(M, Sfx, EOS, RHS), addExtension(AtS))
     if EOS := extOps(M, ODS, LHS) /\ EOS =/= noExtOps .
   eq complete(_, _, _, Eq) = Eq [owise] .
 
   op complete : Module String OpDeclSet Rule -> RuleSet .
   ceq complete(M, Sfx, ODS, rl LHS => RHS [AtS] .)
     = (rl LHS => RHS [AtS] .)
-      extRls(M, extensions(M, Sfx, EOS, RHS), addNonexec(AtS))
+      extRls(M, extensions(M, Sfx, EOS, RHS), addExtension(AtS))
     if EOS := extOps(M, ODS, LHS) /\ EOS =/= noExtOps .
   eq complete(_, _, _, Rl) = Rl [owise] .
 
@@ -293,10 +292,6 @@ fmod AX-COH-COMPLETE is
     = ext(F, getKind(M, Tp), assoc AtS, LHS) ; idOps(M, ODS, LHS)
     if hasId(AtS) /\ not oneSided(AtS) /\ sameKind(M, Tp, leastSort(M, LHS)) .
   eq idOps(_, _, _) = noExtOps [owise] .
-
-  op anyId : ExtOpSet -> Bool .
-  eq anyId(ext(_, _, AtS, _) ; EOS) = hasId(AtS) or-else anyId(EOS) .
-  eq anyId(noExtOps) = false .
 
   ---- extensions(M, Sfx, EOS, RHS): the pairs L |-> R of left and right sides
   ---- of the extensions of the statement with right side RHS, for each
@@ -382,10 +377,10 @@ fmod AX-COH-COMPLETE is
   eq oneSided(comm AtS) = false .
   eq oneSided(AtS) = leftId(AtS) xor rightId(AtS) [owise] .
 
-  ---- addNonexec(AtS): AtS with the nonexec attribute
-  op addNonexec : AttrSet -> AttrSet .
-  eq addNonexec(nonexec AtS) = nonexec AtS .
-  eq addNonexec(AtS) = nonexec AtS [owise] .
+  ---- addExtension(AtS): AtS with the extension attribute
+  op addExtension : AttrSet -> AttrSet .
+  eq addExtension(extension AtS) = extension AtS .
+  eq addExtension(AtS) = extension AtS [owise] .
 
   ---- the least sorts of a list of terms, and whether they all have the kind
   ---- of a type
