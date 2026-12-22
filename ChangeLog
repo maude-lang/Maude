@@ -1,3 +1,11 @@
+2026-12-23  Francisco Durán  <narudocap@ucm.es>
+
+	* tests/Transformer/axCohComplete.maude: comments updated for the
+	extension attribute
+
+	* tests/Transformer/axCohComplete.expected: updated for the
+	extension attribute in ax-coh-complete.maude
+
 2026-12-22  Saruman the White  <eker@eker10>
 
 	* tests/ResolvedBugs/viewVarsUnprocessedWithoutTermMappingsNovember2026.maude:

@@ -9,8 +9,9 @@ set show advisories off .
 load ax-coh-complete
 
 ***
-***	ACU without a top operator: narrowing rules get nonexec extensions,
-***	the variant equation is replaced by its extension.
+***	ACU without a top operator: the narrowing rules and the variant
+***	equation are kept, and their extensions are added with the extension
+***	attribute.
 ***
 
 mod NARROWING-VM-NOTOP is
@@ -48,7 +49,8 @@ show eqs NARROWING-VM-NOTOP-AC3 .
 
 ***
 ***	AC without identity: the extensions of the variant equations are
-***	added; a rule with a top operator is left as it is.
+***	added with the extension attribute; a rule with a top operator is left
+***	as it is.
 ***
 
 mod XOR-LOCK is
