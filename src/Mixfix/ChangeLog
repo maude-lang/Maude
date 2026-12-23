@@ -1,5 +1,9 @@
 2026-12-22  Saruman the White  <eker@eker10>
 
+	* syntacticView.cc (SyntacticView::handleTermAndExprMappings):
+	handle variables before an early return due to there being no
+	op or strat mappings
+
 	* makeParse.cc (MixfixParser::makeStatementPart): allow
 	conditional equations and rule to take the extension attribute
 

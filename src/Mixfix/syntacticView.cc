@@ -186,10 +186,10 @@ bool
 SyntacticView::handleTermAndExprMappings()
 {
   messages.clear();  // clear out any old messages in case we are reevaluating
-  if (opTermList.empty() && stratExprList.empty())
-    return true;  // nothing to do
   if (!varDecls.empty() && !handleVarDecls())
     return false;  // bad variable declaration
+  if (opTermList.empty() && stratExprList.empty())
+    return true;  // nothing to do
 
   ImportModule* fromTheory = getFromTheory();
   ImportModule* toModule = getToModule();

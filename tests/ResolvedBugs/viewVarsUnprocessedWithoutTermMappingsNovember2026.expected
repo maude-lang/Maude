@@ -1,0 +1,47 @@
+Warning: <standard input>, line 18 (view V1): failed to find sort Foo in T.
+Warning: view V1 cannot be used due to earlier errors.
+Warning: <standard input>, line 25 (view V2): failed to find sort Foo in T.
+Warning: view V2 cannot be used due to earlier errors.
+view V3 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Elt .
+endv
+view V3 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Elt .
+endv
+view V4 from T to N is
+  sort Elt to S .
+  var X : Elt .
+  op f (Y:Elt) to term g (Y:S) .
+endv
+view V4 from T to N is
+  sort Elt to S .
+  var X : Elt .
+  op f(Y:Elt) to term g(Y:S) .
+endv
+view V5 from T to N is
+  sort Elt to S .
+  var X : Elt .
+  op f (X) to term g (X) .
+endv
+view V5 from T to N is
+  sort Elt to S .
+  var X : Elt .
+  op f(X) to term g(X) .
+endv
+view V6 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Elt .
+  op f (X) to term g (X) .
+endv
+view V6 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Elt .
+  op f(X) to term g(X) .
+endv
+Bye.

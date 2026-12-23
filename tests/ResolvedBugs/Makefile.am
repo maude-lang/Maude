@@ -141,7 +141,8 @@ TESTS = \
 	getcharsReadErrorSilentNovember2026 \
 	fileWriteAfterReadWrongPlaceNovember2026 \
 	sreduceNonexecEquationCrashNovember2026 \
-	extensionAttributePrintDecember2026
+	extensionAttributePrintDecember2026 \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -286,7 +287,8 @@ MAUDE_FILES = \
 	getcharsReadErrorSilentNovember2026.maude \
 	fileWriteAfterReadWrongPlaceNovember2026.maude \
 	sreduceNonexecEquationCrashNovember2026.maude \
-	extensionAttributePrintDecember2026.maude
+	extensionAttributePrintDecember2026.maude \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -431,6 +433,7 @@ RESULT_FILES = \
 	getcharsReadErrorSilentNovember2026.expected \
 	fileWriteAfterReadWrongPlaceNovember2026.expected \
 	sreduceNonexecEquationCrashNovember2026.expected \
-	extensionAttributePrintDecember2026.expected
+	extensionAttributePrintDecember2026.expected \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

@@ -1,5 +1,8 @@
 2026-12-22  Saruman the White  <eker@eker10>
 
+	* tests/ResolvedBugs/viewVarsUnprocessedWithoutTermMappingsNovember2026.maude:
+	added
+
 	* tests/ResolvedBugs/extensionAttributePrintDecember2026.maude:
 	added
 
