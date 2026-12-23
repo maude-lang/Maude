@@ -1,3 +1,10 @@
+Overview of Changes in alpha167 (2026-12-17)
+============================================
+* search command controlled by a strategy
+* extension of the Maude LTL model checker for strategy-controlled systems
+* axiom-coherence completion transformer
+* many bug fixes
+
 Overview of Changes in alpha166 (2026-10-28)
 ============================================
 * extended mixfix parsing with on-the-fly variables and wildcards
