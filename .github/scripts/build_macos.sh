@@ -3,7 +3,8 @@
 # Build script for Maude (macOS)
 
 BUDDY_URL="https://github.com/utwente-fmt/buddy/releases/download/v2.4/buddy-2.4.tar.gz"
-YICES_URL="https://github.com/SRI-CSL/yices2/archive/refs/tags/yices-2.7.0.tar.gz"
+YICES_VERSION="2.8.0"
+YICES_URL="https://github.com/SRI-CSL/yices2/archive/refs/tags/yices-$YICES_VERSION.tar.gz"
 HSLIB="$(pwd)/deps"
 
 # These variables depend on whether the build is arm64 or x86_64
@@ -50,8 +51,8 @@ make_yices() {
 
 	# Download Yices2
 	curl -JLO "$YICES_URL"
-	tar xvf yices2-yices-2.7.0.tar.gz
-	cd yices2-yices-2.7.0
+	tar xvf "yices2-yices-$YICES_VERSION.tar.gz"
+	cd "yices2-yices-$YICES_VERSION"
 
 	autoconf
 

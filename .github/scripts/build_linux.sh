@@ -4,7 +4,7 @@
 
 set -e
 
-YICES_VERSION="2.7.0"
+YICES_VERSION="2.8.0"
 YICES_URL="https://github.com/SRI-CSL/yices2/archive/refs/tags/yices-$YICES_VERSION.tar.gz"
 CXXFLAGS="-Wall -O3 -flto -fno-stack-protector"
 
