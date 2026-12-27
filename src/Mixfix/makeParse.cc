@@ -1159,7 +1159,15 @@ MixfixParser::makeStatementPart(int node,
 	      eq->setVariant();
 	  }
 	if (flags.getFlag(EXTENSION))
-	  eq->setExtension();
+	  {
+	    if (condition.empty())
+	      eq->setExtension();
+	    else
+	      {
+		IssueWarning(LineNumber(lineNumber) <<
+			     ": extension attribute not allowed for conditional equations.");
+	      }
+	  }
 	eq->setLineNumber(lineNumber);
 	client.insertEquation(eq);
 	if (metadata != NONE)
@@ -1192,7 +1200,15 @@ MixfixParser::makeStatementPart(int node,
 			   ": narrowing attribute not allowed for conditional rules.");
 	  }
 	if (flags.getFlag(EXTENSION))
-	  rl->setExtension();
+	  {
+	    if (condition.empty())
+	      rl->setExtension();
+	    else
+	      {
+		IssueWarning(LineNumber(lineNumber) <<
+			     ": extension attribute not allowed for conditional rules.");
+	      }
+	  }
 	rl->setLineNumber(lineNumber);
 	client.insertRule(rl);
 	if (metadata != NONE)

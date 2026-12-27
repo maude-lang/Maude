@@ -1,3 +1,9 @@
+2026-12-27  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/extensionAttributePrintDecember2026.maude:
+	added comment that extension attribute is only supportd for
+	unconditional eqs/rls
+
 2026-12-23  Francisco Durán  <narudocap@ucm.es>
 
 	* tests/Transformer/axCohComplete.maude: comments updated for the

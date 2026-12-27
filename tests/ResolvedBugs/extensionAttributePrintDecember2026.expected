@@ -1,3 +1,7 @@
+Warning: <standard input>, line 20 (mod PRINTING): extension attribute not
+    allowed for conditional equations.
+Warning: <standard input>, line 21 (mod PRINTING): extension attribute not
+    allowed for conditional rules.
 mod PRINTING is
   including BOOL .
   sort S .
@@ -10,11 +14,11 @@ mod PRINTING is
   eq f(a) = b [extension] .
   eq [l1] : f(b) = c [extension] .
   eq f(c) = d [variant extension] .
-  ceq f(e) = a if a = a [extension] .
+  ceq f(e) = a if a = a .
   rl f(a) => b [extension] .
   rl [l2] : f(b) => c [extension] .
   rl f(c) => d [narrowing extension] .
   rl f(d) => e [nonexec extension] .
-  crl f(d) => e if e = e [extension] .
+  crl f(d) => e if e = e .
 endm
 Bye.

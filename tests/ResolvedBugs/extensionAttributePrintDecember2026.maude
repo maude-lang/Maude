@@ -13,6 +13,10 @@ mod PRINTING is
   rl [l2] : f(b) => c [extension] .
   rl f(c) => d [narrowing extension] .
   rl f(d) => e [nonexec extension] .
+  
+*** We don't allow conditional eqs/rls used to take extension attribute
+*** because it is only make sense for eqs/rls that are only used for
+*** narrowing and those must be unconditional.
   ceq f(e) = a if a = a [extension] .
   crl f(d) => e if e = e [extension] .
 endm

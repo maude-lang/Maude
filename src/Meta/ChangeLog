@@ -1,3 +1,10 @@
+2026-12-27  Saruman the White  <eker@eker10>
+
+	* metaDown.cc (MetaLevel::downEquation): don't allow extension
+	attribute on conditional equations
+	(MetaLevel::downRule): don't allow extension attribute on
+	conditional rules
+
 2026-12-11  Saruman the White  <eker@eker10>
 
 	* descentFunctions.cc (MetaLevelOpSymbol::metaPrintToString):

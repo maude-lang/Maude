@@ -997,7 +997,15 @@ MetaLevel::downEquation(DagNode* metaEquation, MixfixModule* m)
 		  if (ai.flags.getFlag(NONEXEC))
 		    eq->setNonexec();
 		  if (ai.flags.getFlag(EXTENSION))
-		    eq->setExtension();
+		    {
+		      if (condition.empty())
+			eq->setExtension();
+		      else
+			{
+			  IssueAdvisory("extension attribute not allowed for conditional equation in meta-module " <<
+					QUOTE(m) << '.');
+			}
+		    }
 		  if (ai.flags.getFlag(VARIANT))
 		    {
 		      if (!condition.empty())
@@ -1067,13 +1075,24 @@ MetaLevel::downRule(DagNode* metaRule, MixfixModule* m)
 		  if (ai.flags.getFlag(NONEXEC))
 		    rl->setNonexec();
 		  if (ai.flags.getFlag(EXTENSION))
-		    rl->setExtension();
+		    {
+		      if (condition.empty())
+			rl->setExtension();
+		      else
+			{
+			  IssueAdvisory("extension attribute not allowed for conditional rule in meta-module " <<
+					QUOTE(m) << '.');
+			}
+		    }
 		  if (ai.flags.getFlag(NARROWING))
 		    {
 		      if (condition.empty())
 			rl->setNarrowing();
 		      else
-			IssueAdvisory("narrowing attribute not allowed for conditional rule in meta-module " << QUOTE(m) << '.');
+			{
+			  IssueAdvisory("narrowing attribute not allowed for conditional rule in meta-module " <<
+					QUOTE(m) << '.');
+			}
 		    }
 		  m->insertRule(rl);
 		  m->checkRule(rl);
