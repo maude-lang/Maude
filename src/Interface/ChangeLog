@@ -1,3 +1,10 @@
+2026-12-26  Saruman the White  <eker@eker10>
+
+	* dagNode.cc (DagNode::reducibleByVariantEquation): don't try
+	extension equations
+	(DagNode::reducibleByVariantEquation): don't check for nonexec and
+	put an Assert() there instead
+
 2026-11-29  Saruman the White  <eker@eker10>
 
 	* binarySymbol.hh (class BinarySymbol): added decl for

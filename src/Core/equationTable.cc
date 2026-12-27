@@ -50,14 +50,7 @@ void
 EquationTable::compileEquations()
 {
   for (Equation* eq : equations)
-    {
-      //
-      //	Extension equations are never used for matching - we use
-      //	matching with extension instead, so there is no need to compile
-      //	matching automata for the lhs.
-      //
-      eq->compile(!(eq->isExtension()));
-    }
+    eq->compile(true);
 }
 
 bool

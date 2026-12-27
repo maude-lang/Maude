@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -89,21 +89,33 @@ void
 PreEquation::preprocess()
 {
   lhs->symbol()->fillInSortInfo(lhs);
-  lhs->analyseCollapses();
-  int nrFragments = condition.length();
-  for (int i = 0; i < nrFragments; i++)
-    condition[i]->preprocess();
+  if (!isExtension())
+    {
+      //
+      //	Extension eqs/rls can only be used for unification
+      //	so we don't do any of this work.
+      //
+      lhs->analyseCollapses();
+      for (ConditionFragment* cf : condition)
+	cf->preprocess();
+    }
 }
 
 void
 PreEquation::compileBuild(TermBag& availableTerms, bool eagerContext)
 {
-  lhs->findAvailableTerms(availableTerms, eagerContext, true);
-  lhs->determineContextVariables();
-  lhs->insertAbstractionVariables(*this);
-  int nrFragments = condition.length();
-  for (int i = 0; i < nrFragments; i++)
-    condition[i]->compileBuild(*this, availableTerms);
+  if (!isExtension())
+    {
+      //
+      //	Extension eqs/rls can only be used for unification
+      //	so we don't do any of this work.
+      //
+      lhs->findAvailableTerms(availableTerms, eagerContext, true);
+      lhs->determineContextVariables();
+      lhs->insertAbstractionVariables(*this);
+      for (ConditionFragment* cf : condition)
+	cf->compileBuild(*this, availableTerms);
+    }
 }
 
 void
@@ -113,16 +125,22 @@ PreEquation::compileMatch(bool compileLhs, bool withExtension)
   //	We don't assume that our module was set so we look at the module of the lhs top symbol.
   //
   lhs->symbol()->getModule()->notifySubstitutionSize(computeIndexRemapping());
-  if (compileLhs)
+  if (!isExtension())
     {
-      NatSet boundUniquely;
-      bool subproblemLikely;
-      lhsAutomaton = lhs->compileLhs(withExtension, *this, boundUniquely, subproblemLikely);
+      //
+      //	Extension eqs/rls can only be used for unification
+      //	so we don't do any of this work.
+      //
+      if (compileLhs)
+	{
+	  NatSet boundUniquely;
+	  bool subproblemLikely;
+	  lhsAutomaton = lhs->compileLhs(withExtension, *this, boundUniquely, subproblemLikely);
+	}
+      NatSet boundUniquely(lhs->occursBelow());
+      for (ConditionFragment* cf : condition)
+	cf->compileMatch(*this, boundUniquely);
     }
-  NatSet boundUniquely(lhs->occursBelow());
-  int nrFragments = condition.length();
-  for (int i = 0; i < nrFragments; i++)
-    condition[i]->compileMatch(*this, boundUniquely);
 }
 
 bool

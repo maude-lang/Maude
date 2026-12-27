@@ -33,8 +33,6 @@
 #include "core.hh"
 
 //      interface class definitions
-//#include "symbol.hh"
-//#include "dagNode.hh"
 #include "term.hh"
 #include "subproblem.hh"
 #include "extensionInfo.hh"
@@ -55,14 +53,7 @@ void
 RuleTable::compileRules()
 {
   for (Rule* rl : rules)
-    {
-      //
-      //	Extension rules are never used for matching - we use
-      //	matching with extension instead, so there is no need to compile
-      //	matching automata for the lhs.
-      //
-      rl->compile(!(rl->isExtension()));
-    }
+    rl->compile(true);
 }
 
 void
