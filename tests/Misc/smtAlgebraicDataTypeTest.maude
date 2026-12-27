@@ -1,0 +1,401 @@
+set show timing off .
+load smt
+
+fmod ADT-COLOR is
+  pr INTEGER .
+  sort Color .
+  ops red green blue : -> Color [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op isRed : Color -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (red : ~> Color))] .
+  op isGreen : Color -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (green : ~> Color))] .
+  op isBlue : Color -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (blue : ~> Color))] .
+  op _===_ : Color Color -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Color Color -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  var C : Color .
+endfm
+
+*** Distinct nullary constructors must stay distinct.
+check in ADT-COLOR : red === blue .
+
+*** Enum constructor disequality is feasible.
+check in ADT-COLOR : red =/== blue .
+
+*** A constructor satisfies its own tester.
+check in ADT-COLOR : not isRed(red) .
+
+*** A constructor fails another constructor tester.
+check in ADT-COLOR : isRed(blue) .
+
+*** Every enum value has a declared constructor.
+check in ADT-COLOR : not (isRed(C) or isGreen(C) or isBlue(C)) .
+
+*** Distinct constructor testers are exclusive.
+check in ADT-COLOR : isRed(C) and isBlue(C) .
+
+*** A symbolic enum can choose a branch.
+check in ADT-COLOR : isGreen(C) .
+
+fmod ADT-OPTION is
+  pr INTEGER .
+  sort Option .
+  op absent : -> Option [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op present : Integer -> Option [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op value : Option -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (present : Integer ~> Option))] .
+  op hasValue : Option -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (present : Integer ~> Option))] .
+  op withValue : Option Integer -> Option [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (value : Option ~> Integer))] .
+  op _===_ : Option Option -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Option Option -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  vars O P : Option . vars I J : Integer .
+endfm
+
+*** Different constructor shapes are disjoint.
+check in ADT-OPTION : absent === present(I) .
+
+*** Payload constructors are injective.
+check in ADT-OPTION : present(I) === present(J) and I =/== J .
+
+*** A selector projects its own constructor field.
+check in ADT-OPTION : value(present(I)) =/== I .
+
+*** Testers permit reconstruction on a known branch.
+check in ADT-OPTION : hasValue(O) and O =/== present(value(O)) .
+
+*** Updater replaces the payload on its constructor.
+check in ADT-OPTION : withValue(present(I), J) =/== present(J) .
+
+*** Updater is identity on a different constructor.
+check in ADT-OPTION : withValue(absent, J) =/== absent .
+
+*** A selector on the wrong constructor is underspecified, not forced to zero.
+check in ADT-OPTION : value(absent) === 7 .
+
+*** The same underspecified selector may have another value in another model.
+check in ADT-OPTION : value(absent) === 8 .
+
+*** A two-constructor option has no third case.
+check in ADT-OPTION : not hasValue(O) and O =/== absent .
+
+fmod ADT-LIST is
+  pr INTEGER .
+  sort IntList .
+  op nil : -> IntList [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op cons : Integer IntList -> IntList [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  *** Deliberately declare tail before head. Indices determine the fields.
+  op tail : IntList -> IntList [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (cons : Integer IntList ~> IntList))] .
+  op head : IntList -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (cons : Integer IntList ~> IntList))] .
+  op headAlias : IntList -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (cons : Integer IntList ~> IntList))] .
+  op isNil : IntList -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (nil : ~> IntList))] .
+  op isCons : IntList -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (cons : Integer IntList ~> IntList))] .
+  op withHead : IntList Integer -> IntList [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (head : IntList ~> Integer))] .
+  op withTail : IntList IntList -> IntList [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (tail : IntList ~> IntList))] .
+  op _===_ : IntList IntList -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : IntList IntList -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  vars L M : IntList . vars I J : Integer .
+endfm
+
+*** Recursive list testers distinguish the base case.
+check in ADT-LIST : isCons(nil) .
+
+*** Recursive list testers recognize cons.
+check in ADT-LIST : not isCons(cons(I, L)) .
+
+*** Recursive field projection works despite declaration order.
+check in ADT-LIST : tail(cons(I, L)) =/== L .
+
+*** Scalar field projection uses its explicit index.
+check in ADT-LIST : head(cons(I, L)) =/== I .
+
+*** Two selector aliases denote the same field.
+check in ADT-LIST : headAlias(L) =/== head(L) .
+
+*** Inductive datatypes exclude direct cycles.
+check in ADT-LIST : L === cons(I, L) .
+
+*** Inductive datatypes exclude mutual value cycles.
+check in ADT-LIST : L === cons(I, M) and M === cons(J, L) .
+
+*** List reconstruction follows a tester constraint.
+check in ADT-LIST : not isNil(L) and L =/== cons(head(L), tail(L)) .
+
+*** List updater is a no-op on nil.
+check in ADT-LIST : withHead(nil, I) =/== nil .
+
+*** List updater preserves the recursive tail.
+check in ADT-LIST : withHead(cons(I, L), J) =/== cons(J, L) .
+
+*** Recursive field update preserves the head.
+check in ADT-LIST : withTail(cons(I, L), M) =/== cons(I, M) .
+
+*** Unknown lists can satisfy nested selector and numeric constraints.
+check in ADT-LIST : isCons(L) and head(tail(L)) > 50 and not isNil(tail(L)) .
+
+fmod ADT-TREE is
+  pr INTEGER . sort Tree .
+  op leaf : Integer -> Tree [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op branch : Tree Tree -> Tree [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op payload : Tree -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (leaf : Integer ~> Tree))] .
+  op left : Tree -> Tree [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (branch : Tree Tree ~> Tree))] .
+  op right : Tree -> Tree [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (branch : Tree Tree ~> Tree))] .
+  op isLeaf : Tree -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (leaf : Integer ~> Tree))] .
+  op withLeft : Tree Tree -> Tree [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (left : Tree ~> Tree))] .
+  op _===_ : Tree Tree -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Tree Tree -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  vars T U : Tree . vars I J : Integer .
+endfm
+
+*** Leaf and branch tree constructors are disjoint.
+check in ADT-TREE : leaf(I) === branch(T, U) .
+
+*** Selectors traverse recursive constructor structure.
+check in ADT-TREE : payload(left(branch(leaf(I), leaf(J)))) =/== I .
+
+*** Recursive trees cannot contain themselves.
+check in ADT-TREE : T === branch(T, U) .
+
+*** Finite trees with symbolic payload constraints exist.
+check in ADT-TREE : T === branch(leaf(I), leaf(J)) and I < J .
+
+*** A branch updater leaves a leaf unchanged.
+check in ADT-TREE : withLeft(leaf(I), T) =/== leaf(I) .
+
+*** Tree updates preserve the other child.
+check in ADT-TREE : withLeft(branch(T, U), leaf(I)) =/== branch(leaf(I), U) .
+
+fmod ADT-MUTUAL is
+  pr INTEGER . sorts Expr Args .
+  op literal : Integer -> Expr [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op call : Args -> Expr [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op noArgs : -> Args [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op arg : Expr Args -> Args [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op literalValue : Expr -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (literal : Integer ~> Expr))] .
+  op arguments : Expr -> Args [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (call : Args ~> Expr))] .
+  op firstArg : Args -> Expr [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (arg : Expr Args ~> Args))] .
+  op remainingArgs : Args -> Args [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (arg : Expr Args ~> Args))] .
+  op _===_ : Expr Expr -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Expr Expr -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  op _===_ : Args Args -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  var E : Expr . var AS : Args . var I : Integer .
+endfm
+
+*** A mutually recursive declaration group preserves nested projections.
+check in ADT-MUTUAL : literalValue(firstArg(arguments(call(arg(literal(I), noArgs))))) =/== I .
+
+*** Acyclicity crosses mutually recursive sorts.
+check in ADT-MUTUAL : E === call(arg(E, noArgs)) .
+
+*** Mutually recursive datatypes admit finite expressions.
+check in ADT-MUTUAL : E === call(arg(literal(I), noArgs)) and I > 7 .
+
+fmod ADT-STREAM is
+  pr INTEGER . sort Stream .
+  op stream : Integer Stream -> Stream
+    [ctor special (id-hook SMT_Symbol (datatypeConstructor coinductive))] .
+  op streamHead : Stream -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (stream : Integer Stream ~> Stream))] .
+  op streamTail : Stream -> Stream [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (stream : Integer Stream ~> Stream))] .
+  op _===_ : Stream Stream -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Stream Stream -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  vars S T : Stream . var I : Integer .
+endfm
+
+*** Codatatypes admit cyclic/infinite streams.
+check in ADT-STREAM : S === stream(0, S) .
+
+*** Infinite streams still obey field projection.
+check in ADT-STREAM : S === stream(I, S) and streamHead(S) =/== I .
+
+*** Coinductive equality identifies bisimilar streams.
+check in ADT-STREAM : S === stream(0, S) and T === stream(0, T) and S =/== T .
+
+fmod ADT-PARAM-LIST{X :: TRIV} is
+  pr INTEGER . sort AdtList{X} .
+  op anil : -> AdtList{X} [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op acons : X$Elt AdtList{X} -> AdtList{X} [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op ahead : AdtList{X} -> X$Elt [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (acons : X$Elt AdtList{X} ~> AdtList{X}))] .
+  op atail : AdtList{X} -> AdtList{X} [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (acons : X$Elt AdtList{X} ~> AdtList{X}))] .
+  op isAnil : AdtList{X} -> Boolean [special (id-hook SMT_Symbol (datatypeTester)
+    op-hook datatypeConstructor (anil : ~> AdtList{X}))] .
+  op replaceAhead : AdtList{X} X$Elt -> AdtList{X} [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (ahead : AdtList{X} ~> X$Elt))] .
+  op _===_ : AdtList{X} AdtList{X} -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : AdtList{X} AdtList{X} -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+endfm
+fmod ADT-PARAM-TEST is
+  pr ADT-PARAM-LIST{Integer} . pr ADT-PARAM-LIST{Boolean} .
+  var IL : AdtList{Integer} . var BL : AdtList{Boolean} . var I : Integer .
+endfm
+
+*** Integer instantiation preserves constructor/selector links.
+check in ADT-PARAM-TEST : ahead(acons(I, IL)) =/== I .
+
+*** Boolean instantiation has independent datatype sorts and terms.
+check in ADT-PARAM-TEST : ahead(acons(true, BL)) =/== true .
+
+*** Instantiated recursive lists remain inductive.
+check in ADT-PARAM-TEST : IL === acons(I, IL) .
+
+*** Updater identity on a base constructor survives instantiation.
+check in ADT-PARAM-TEST : isAnil(replaceAhead((anil).AdtList{Boolean}, false)) .
+
+fmod ADT-RENAMED is
+  pr ADT-PARAM-LIST{Integer} * (op anil to emptyI, op acons to putI,
+    op ahead to firstI, op atail to restI, op isAnil to isEmptyI,
+    op replaceAhead to replaceI) .
+  var IL : AdtList{Integer} . var I : Integer .
+endfm
+
+*** Renaming preserves selector ownership through symbol hooks.
+check in ADT-RENAMED : firstI(putI(I, IL)) =/== I .
+
+*** Renaming preserves field indices and recursive result sorts.
+check in ADT-RENAMED : restI(putI(I, IL)) =/== IL .
+
+*** Renaming preserves tester ownership.
+check in ADT-RENAMED : not isEmptyI(emptyI) .
+
+*** Updater binding survives arbitrary operation renaming.
+check in ADT-RENAMED : replaceI(putI(I, IL), 7) =/== putI(7, IL) .
+
+fmod ADT-RESULT is
+  pr INTEGER . sort Outcome .
+  ops success failure : Integer -> Outcome [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op successValue : Outcome -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (success : Integer ~> Outcome))] .
+  op failureCode : Outcome -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (failure : Integer ~> Outcome))] .
+  op withFailureCode : Outcome Integer -> Outcome [special (id-hook SMT_Symbol (datatypeUpdater)
+    op-hook datatypeSelector (failureCode : Outcome ~> Integer))] .
+  op _===_ : Outcome Outcome -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Outcome Outcome -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  vars I J : Integer .
+endfm
+
+*** Same-arity, same-field-sort constructors are still distinct.
+check in ADT-RESULT : success(I) === failure(J) .
+
+*** First constructor owns its selector.
+check in ADT-RESULT : successValue(success(I)) =/== I .
+
+*** Second constructor owns a different selector at the same field index.
+check in ADT-RESULT : failureCode(failure(J)) =/== J .
+
+*** Updater ownership does not confuse equally typed constructor payloads.
+check in ADT-RESULT : withFailureCode(success(I), J) =/== success(I) .
+
+*** Updater dispatches to the second constructor.
+check in ADT-RESULT : withFailureCode(failure(I), J) =/== failure(J) .
+
+view IntegerList from TRIV to ADT-PARAM-LIST{Integer} is
+  sort Elt to AdtList{Integer} .
+endv
+fmod ADT-NESTED-PARAM is
+  pr ADT-PARAM-LIST{IntegerList} .
+  var NL : AdtList{IntegerList} . var IL : AdtList{Integer} .
+endfm
+
+*** Nested type instantiation preserves element sorts.
+check in ADT-NESTED-PARAM : ahead(acons(IL, NL)) =/== IL .
+
+*** An outer list remains inductive when its elements are lists.
+check in ADT-NESTED-PARAM : NL === acons(IL, NL) .
+
+fmod ADT-COLLECTION-FIELDS is
+  pr ADT-TREE .
+  sorts Bundle TreeSeq TreeSet TreeArray .
+  op bundle : TreeSeq TreeSet TreeArray -> Bundle [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op trees : Bundle -> TreeSeq [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (bundle : TreeSeq TreeSet TreeArray ~> Bundle))] .
+  op treeSet : Bundle -> TreeSet [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (bundle : TreeSeq TreeSet TreeArray ~> Bundle))] .
+  op treeArray : Bundle -> TreeArray [special (id-hook SMT_Symbol (datatypeSelector 2)
+    op-hook datatypeConstructor (bundle : TreeSeq TreeSet TreeArray ~> Bundle))] .
+  op oneTree : Tree -> TreeSeq [special (id-hook SMT_Symbol (seqUnit))] .
+  op treeCount : TreeSeq -> Integer [special (id-hook SMT_Symbol (seqLength))] .
+  op singletonTree : Tree -> TreeSet [special (id-hook SMT_Symbol (setSingleton))] .
+  op storeTree : TreeArray Integer Tree -> TreeArray [special (id-hook SMT_Symbol (arrayStore))] .
+  op selectTree : TreeArray Integer -> Tree [special (id-hook SMT_Symbol (arraySelect))] .
+  op _===_ : Bundle Bundle -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Bundle Bundle -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  var B : Bundle . var I : Integer .
+endfm
+
+*** Reachable datatype declarations are resolved under sequence, set, and array field sorts.
+check in ADT-COLLECTION-FIELDS : B =/== bundle(trees(B), treeSet(B), treeArray(B)) .
+
+*** Array-valued fields preserve algebraic constructor values.
+check in ADT-COLLECTION-FIELDS : selectTree(storeTree(treeArray(B), 0, leaf(I)), 0) =/== leaf(I) .
+
+fmod ADT-ROSE-TREE is
+  pr INTEGER . sorts Rose Children .
+  op rose : Integer Children -> Rose [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op noChildren : -> Children [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op child : Rose Children -> Children [ctor special (id-hook SMT_Symbol (datatypeConstructor))] .
+  op roseValue : Rose -> Integer [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (rose : Integer Children ~> Rose))] .
+  op roseChildren : Rose -> Children [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (rose : Integer Children ~> Rose))] .
+  op firstChild : Children -> Rose [special (id-hook SMT_Symbol (datatypeSelector 0)
+    op-hook datatypeConstructor (child : Rose Children ~> Children))] .
+  op otherChildren : Children -> Children [special (id-hook SMT_Symbol (datatypeSelector 1)
+    op-hook datatypeConstructor (child : Rose Children ~> Children))] .
+  op _===_ : Rose Rose -> Boolean [prec 51 special (id-hook SMT_Symbol (===))] .
+  op _=/==_ : Rose Rose -> Boolean [prec 51 special (id-hook SMT_Symbol (=/==))] .
+  var R : Rose . vars I J : Integer .
+endfm
+
+*** An ordered tree with a recursive child list follows the cvc5 tree/list encoding.
+check in ADT-ROSE-TREE : roseValue(firstChild(roseChildren(rose(I, child(rose(J, noChildren), noChildren))))) =/== J .
+
+*** Tree and child-list cycles are rejected across their declaration group.
+check in ADT-ROSE-TREE : R === rose(I, child(R, noChildren)) .
+
+*** The tree needs no separate leaf constructor when its child list has a base case.
+check in ADT-ROSE-TREE : R === rose(I, noChildren) .
+
+*** Finite ordered trees admit symbolic numeric payloads.
+check in ADT-ROSE-TREE : R === rose(I, child(rose(J, noChildren), noChildren)) and I < J .
+
+*** Metalevel round trips: ownership, field indices, coinduction, and renaming.
+fmod ADT-REFLECTION is
+  pr ADT-LIST . pr ADT-OPTION . pr ADT-RENAMED . pr ADT-STREAM . pr META-LEVEL .
+  var L : IntList . var I : Integer . var IL : AdtList{Integer} . var S : Stream .
+endfm
+red in ADT-REFLECTION : metaCheck(upModule('ADT-LIST, false), upTerm(L === cons(I, L))) .
+red in ADT-REFLECTION : metaCheck(upModule('ADT-OPTION, false), upTerm(not hasValue(absent))) .
+red in ADT-REFLECTION : metaCheck(upModule('ADT-RENAMED, false),
+  upTerm(replaceI(putI(I, IL), 7) =/== putI(7, IL))) .
+red in ADT-REFLECTION : metaCheck(upModule('ADT-STREAM, false), upTerm(S === stream(0, S))) .
+
+mod ADT-SEARCH is
+  pr ADT-LIST . sort State .
+  op pending : IntList -> State . op completed : IntList -> State .
+  vars L M : IntList . var I : Integer .
+  crl [pop] : pending(L) => completed(tail(L)) if isCons(L) = true .
+endm
+smt-search pending(cons(I, nil)) =>+ completed(M) such that M === nil = true .
+smt-search pending(nil) =>+ completed(M) .
+smt-search pending(L) =>+ completed(L) .
