@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -591,17 +591,32 @@ MetaLevelOpSymbol::metaPrintToString(FreeDagNode* subject, RewritingContext& con
 		  if (Term* t = metaLevel->downTerm(subject->getArgument(2), m))
 		    {
 		      //
-		      //	Swap in our alias map and a null parser.
+		      //	If we were passed an alias map we need to set
+		      //	the PRINT_WITH_ALIASES in our flag set so that
+		      //	prettyPrint() uses them.
 		      //
-		      MixfixParser* parser = 0;
-		      m->swapVariableAliasMap(aliasMap, parser);
 		      if (!aliasMap.empty())
 		      	printSettings.setPrintFlag(PrintSettings::PRINT_WITH_ALIASES);
 		      //
+		      //	Swap in our alias map and a null parser.
+		      //
+		      MixfixParser* parser = nullptr;
+		      m->swapVariableAliasMap(aliasMap, parser);
+		      //
 		      //	Do the pretty print.
 		      //
+		      MixfixModule::clearIndent();
 		      stringstream buffer;
-		      m->prettyPrint(buffer, printSettings, t, UNBOUNDED, UNBOUNDED, 0, UNBOUNDED, 0, false);
+		      m->prettyPrint(buffer,
+				     printSettings,
+				     t,
+				     UNBOUNDED,
+				     UNBOUNDED,
+				     0,
+				     UNBOUNDED,
+				     0,
+				     false);
+		      MixfixModule::clearColor(buffer);
 		      //
 		      //	Restore original alias map and parser.
 		      //
@@ -805,7 +820,7 @@ MetaLevelOpSymbol::metaCheck(FreeDagNode* subject, RewritingContext& context)
 	      }
 	    case VariableGenerator::SAT_UNKNOWN:
 	      {
-		IssueAdvisory("sat solver could not determined satisfiability of " << QUOTE(term) << ".");
+		IssueAdvisory("sat solver could not determine satisfiability of " << QUOTE(term) << ".");
 		break;
 	      }
 	    case VariableGenerator::UNSAT:

@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -127,6 +127,7 @@ VariantSearch::VariantSearch(RewritingContext* context,
     flags(flags),
     firstVariableFamily((incomingVariableFamily == 0) ? 1 : 0),
     secondVariableFamily((incomingVariableFamily == 2 || incomingVariableFamily == NONE) ? 1 : 2),
+    variableInfo(0),
     variantCollection(flags & SUBSUMPTION_MODE)
 {
   //DebugAlways("root=" << context->root());
@@ -404,7 +405,7 @@ VariantSearch::expandLayer()
   for (int index : frontier)
     {
       const Vector<DagNode*>* variant = variantCollection.getVariant(index);
-      if (variant != 0)
+      if (variant != nullptr)
 	{
 	  expandVariant(*variant, index);
 	  if (context->traceAbort())
@@ -428,7 +429,8 @@ VariantSearch::expandVariant(const Vector<DagNode*>& variant, int index)
   //
   //	The last member of variant is the variant term and not part of the variant substitution.
   //
-  int substSize = variant.size() - 1;
+  Index substSize = variant.size() - 1;
+  Assume(substSize >= 0);
   RewritingContext* newContext = context->makeSubcontext(variant[substSize]);
   //
   //	We don't need to protect the DagNodes in this local copy since the are already protected

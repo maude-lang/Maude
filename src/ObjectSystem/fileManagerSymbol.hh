@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2017-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2017-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -67,6 +67,7 @@ private:
     bool okToRead;
     bool okToWrite;
     bool lastOpWasWrite;  // for read after write issue
+    bool lastOpWasRead;  // for write after read issue
   };
 
   typedef map<int, OpenFile> FileMap;

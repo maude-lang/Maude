@@ -67,7 +67,8 @@ Interpreter::doSmtSearch(Timer& timer,
 
       ++solutionCount;
       cout << "\nSolution " << solutionCount << endl;
-      printStats(*context, prof, real, showTiming);
+      if (showStats)
+	printStats(*context, prof, real, showTiming);
       int stateNr = state->getCurrentStateNumber();
       DagNode* d = state->getState(stateNr);
       cout << "state: " << d << endl;

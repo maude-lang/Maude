@@ -22,7 +22,7 @@
 
 ***
 ***	Maude LTL satisfiability solver and model checker.
-***	Version 3.5.
+***	Version 3.6
 ***
 
 fmod LTL is
@@ -230,13 +230,23 @@ fmod MODEL-CHECKER is
   subsort Qid < RuleName .
   subsort Transition < TransitionList .
   subsort Bool < ModelCheckResult .
-  ops unlabeled deadlock : -> RuleName .
+  ops unlabeled deadlock solution : -> RuleName .
+  op strat : Qid -> RuleName [ctor] .
   op {_,_} : State RuleName -> Transition [ctor] .
   op nil : -> TransitionList [ctor] .
   op __ : TransitionList TransitionList -> TransitionList [ctor assoc id: nil] .
   op counterexample : TransitionList TransitionList -> ModelCheckResult [ctor] .
 
-  op modelCheck : State Formula ~> ModelCheckResult
+  *** model checker options
+  sorts ModelCheckOption ModelCheckOptionSet .
+  subsort ModelCheckOption < ModelCheckOptionSet .
+  op using : Qid -> ModelCheckOption [ctor] .
+  op full-matchrew : -> ModelCheckOption [ctor] .
+  op opaque : Qid -> ModelCheckOption [ctor] .
+  op none : -> ModelCheckOptionSet [ctor] .
+  op __ : ModelCheckOptionSet ModelCheckOptionSet -> ModelCheckOptionSet [ctor assoc id: none] .
+
+  op modelCheck : State Formula ModelCheckOptionSet ~> ModelCheckResult
 	[special (
 	   id-hook ModelCheckerSymbol
 	   op-hook trueSymbol           (True : ~> Formula)
@@ -251,14 +261,25 @@ fmod MODEL-CHECKER is
 	   op-hook qidSymbol		(<Qids> : ~> Qid)
 	   op-hook unlabeledSymbol	(unlabeled : ~> RuleName)
 	   op-hook deadlockSymbol	(deadlock : ~> RuleName)
+	   op-hook solutionSymbol	(solution : ~> RuleName)
+	   op-hook stratSymbol		(strat : Qid ~> RuleName)
 	   op-hook transitionSymbol	({_,_} : State RuleName ~> Transition)
 	   op-hook transitionListSymbol
 		   (__ : TransitionList TransitionList ~> TransitionList)
 	   op-hook nilTransitionListSymbol	(nil : ~> TransitionList)
 	   op-hook counterexampleSymbol
 		   (counterexample : TransitionList TransitionList ~> ModelCheckResult)
+	   op-hook usingSymbol		(using : Qid ~> ModelCheckOption)
+	   op-hook opaqueSymbol		(opaque : Qid ~> ModelCheckOption)
+	   op-hook fullMatchrewSymbol	(full-matchrew : ~> ModelCheckOption)
+	   op-hook noneOptionSetSymbol	(none : ~> ModelCheckOptionSet)
+	   op-hook optionSetSymbol	(__ : ModelCheckOptionSet ModelCheckOptionSet ~> ModelCheckOptionSet)
 	   term-hook trueTerm		(true)
 	 )] .
+
+  *** for backwards compatibility
+  op modelCheck : State Formula -> ModelCheckResult .
+  eq modelCheck(S:[State], F:[Formula]) = modelCheck(S:[State], F:[Formula], none) .
 endfm
 
 fmod LTL+ is
@@ -283,13 +304,16 @@ fmod MODEL-CHECKER+ is
 
   op witness : TransitionList TransitionList -> ModelCheck+Result [ctor] .
   op modelCheck+ : State Formula+ ~> ModelCheck+Result .
+  op modelCheck+ : State Formula+ ModelCheckOptionSet ~> ModelCheck+Result .
   op neg : ModelCheck+Result -> ModelCheck+Result .
 
-  var f : Formula .  var st : State .
+  var f : Formula . var g : Formula+ . var st : State .
   vars TL1 TL2 : TransitionList .
+  vars OS : ModelCheckOptionSet .
 
-  eq modelCheck+(st, (E f)) = neg(modelCheck(st, (~ f))) .
-  eq modelCheck+(st, (A f)) = modelCheck(st, f) .
+  eq modelCheck+(st, g) = modelCheck+(st, g, none) .
+  eq modelCheck+(st, (E f), OS) = neg(modelCheck(st, (~ f), OS)) .
+  eq modelCheck+(st, (A f), OS) = modelCheck(st, f, OS) .
 
   eq neg(true) = false .
   eq neg(false) = true .

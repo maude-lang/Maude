@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,7 +25,9 @@
 //
 
 const char*
-MixfixModule::computeColor(ColoringInfo& coloringInfo, DagNode* dagNode, const PrintSettings& printSettings)
+MixfixModule::computeColor(ColoringInfo& coloringInfo,
+			   DagNode* dagNode,
+			   const PrintSettings& printSettings)
 {
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
@@ -48,7 +50,7 @@ MixfixModule::computeColor(ColoringInfo& coloringInfo, DagNode* dagNode, const P
 		     Tty::GREEN).ctrlSequence();
 	}
     }
-  return 0;
+  return nullptr;
 }
 
 void
@@ -124,13 +126,20 @@ MixfixModule::handleIter(ostream& s,
 
   string prefixName;
   makeIterName(prefixName, dagNode->symbol()->id(), number);
-  if (color != 0)
-    s << color << prefixName << Tty(Tty::RESET);
-  else
-    printPrefixName(s, prefixName.c_str(), si, printSettings);
+  printPrefixName(s, prefixName.c_str(), si, color, printSettings);
   s << '(';
+  bool reducedDirectlyAboveSave = false;;
+  bool reducedAboveSave = false;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
+      //
+      //	Save reduction information.
+      //
+      reducedDirectlyAboveSave = coloringInfo.reducedDirectlyAbove;
+      reducedAboveSave = coloringInfo.reducedAbove;
+      //
+      //	Update reduction information for our subterms.
+      //
       coloringInfo.reducedDirectlyAbove = dagNode->isReduced();
       coloringInfo.reducedAbove = coloringInfo.reducedAbove ||
 	coloringInfo.reducedDirectlyAbove;
@@ -139,6 +148,14 @@ MixfixModule::handleIter(ostream& s,
 	      PREFIX_GATHER, UNBOUNDED, 0, UNBOUNDED, 0, argumentRangeKnown);
   s << ')';
   suffix(s, dagNode, needToDisambiguate, color);
+  if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
+    {
+      //
+      //	Restore reduction information.
+      //
+      coloringInfo.reducedDirectlyAbove = reducedDirectlyAboveSave;
+      coloringInfo.reducedAbove = reducedAboveSave;
+    }
   return true;
 }
 
@@ -386,8 +403,18 @@ MixfixModule::prettyPrint(ostream& s,
   else
     argRangeKnown = rangeOfArgumentsKnown(iflags, rangeKnown, needDisambig);
 
+  bool reducedDirectlyAboveSave = false;;
+  bool reducedAboveSave = false;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
     {
+      //
+      //	Save reduction information.
+      //
+      reducedDirectlyAboveSave = coloringInfo.reducedDirectlyAbove;
+      reducedAboveSave = coloringInfo.reducedAbove;
+      //
+      //	Update reduction information for our subterms.
+      //
       coloringInfo.reducedDirectlyAbove = dagNode->isReduced();
       coloringInfo.reducedAbove = coloringInfo.reducedAbove ||
 	coloringInfo.reducedDirectlyAbove;
@@ -474,10 +501,7 @@ MixfixModule::prettyPrint(ostream& s,
       //	Prefix case.
       //
       const char* prefixName = Token::name(symbol->id());
-      if (color != 0)
-	s << color << prefixName << Tty(Tty::RESET);
-      else
-	printPrefixName(s, prefixName, si, printSettings);
+      printPrefixName(s, prefixName, si, color, printSettings);
       DagArgumentIterator a(*dagNode);
       if (a.valid())
 	{
@@ -497,10 +521,7 @@ MixfixModule::prettyPrint(ostream& s,
 		      moreArgs)
 		    {
 		      ++nrTails;
-		      if (color != 0)
-			s << color << prefixName << Tty(Tty::RESET);
-		      else
-			printPrefixName(s, prefixName, si, printSettings);
+		      printPrefixName(s, prefixName, si, color, printSettings);
 		      s << '(';
 		    }
 		  prettyPrint(s, coloringInfo, printSettings, d,
@@ -527,5 +548,13 @@ MixfixModule::prettyPrint(ostream& s,
       if (sortIndex <= Sort::ERROR_SORT)
 	sortIndex = chooseDisambiguator(symbol);
       s << ")." << symbol->rangeComponent()->sort(sortIndex);
+    }
+  if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
+    {
+      //
+      //	Restore reduction information.
+      //
+      coloringInfo.reducedDirectlyAbove = reducedDirectlyAboveSave;
+      coloringInfo.reducedAbove = reducedAboveSave;
     }
 }

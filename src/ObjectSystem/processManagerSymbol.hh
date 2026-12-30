@@ -56,13 +56,9 @@ public:
   //
   //	Overridden methods from ExternalObjectManagerSymbol.
   //
-  bool handleManagerMessage(DagNode* message, ObjectSystemRewritingContext& context);
-  bool handleMessage(DagNode* message, ObjectSystemRewritingContext& context);
-  void cleanUp(DagNode* objectId);
-  //
-  //	Overridden method from PseudoThread.
-  //
-  void doChildExit(pid_t childPid);
+  bool handleManagerMessage(DagNode* message, ObjectSystemRewritingContext& context) override;
+  bool handleMessage(DagNode* message, ObjectSystemRewritingContext& context) override;
+  void cleanUp(DagNode* objectId) override;
   //
   //	Static function to disable/enable this class.
   //
@@ -92,15 +88,17 @@ private:
   };
 
   typedef map<pid_t, ChildProcess> ProcessMap;
-
+  //
+  //	Overridden method from PseudoThread.
+  //
+  void doChildExit(pid_t childPid, int wstatus) override;
+  
   bool createProcess(FreeDagNode* message, ObjectSystemRewritingContext& context);
   bool waitForExit(FreeDagNode* message, ObjectSystemRewritingContext& context);
   bool signalProcess(FreeDagNode* message, ObjectSystemRewritingContext& context);
 
   int checkStringList(DagNode* stringList);
-  char* const* makeStringArray(DagNode*  zeroArgument,
-			       DagNode* remainingArguments,
-			       int nrRemainingArguments);
+  char** makeStringArray(DagNode* remainingArguments, int nrRemainingArguments);
   bool getChildProcess(DagNode* processArg, int& processId, ChildProcess*& cpp);
   bool makeNonblockingSocketPair(int pair[2],
 				 FreeDagNode* message,

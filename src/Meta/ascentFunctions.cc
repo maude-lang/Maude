@@ -49,7 +49,8 @@ MetaLevelOpSymbol::metaUpModule(FreeDagNode* subject, RewritingContext& context)
 	      if (!(vm->isBad()))
 		{
 		  PointerMap qidMap;
-		  return context.builtInReplace(subject, metaLevel->upModule(flat, pm, qidMap));
+		  return context.builtInReplace(subject,
+						metaLevel->upModule(flat, vm, qidMap, vm->id()));
 		}
 	    }
 	}
@@ -74,7 +75,7 @@ MetaLevelOpSymbol::metaUpImports(FreeDagNode* subject, RewritingContext& context
 	      if (!(vm->isBad()))
 		{
 		  PointerMap qidMap;
-		  return context.builtInReplace(subject, metaLevel->upImports(pm, qidMap));
+		  return context.builtInReplace(subject, metaLevel->upImports(vm, qidMap));
 		}
 	    }
 	}

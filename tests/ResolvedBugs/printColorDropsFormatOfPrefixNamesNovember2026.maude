@@ -1,0 +1,31 @@
+*** Claude discovered bug: print-color-drops-format-of-prefix-names
+
+set show timing off .
+set show advisories off .
+
+*** Run with maude print-color-drops-format-of-prefix-names.maude > out.txt
+*** so that no escape sequence is written, and compare the two results.
+
+fmod F is
+  sort S .
+  op fm : -> S [format (s n)] .
+  op k : S -> S [format (s s)] .
+endfm
+
+red k(fm) .
+set print color on .
+red k(fm) .
+set print color off .
+
+*** Symmetric issue with terms in modules that Claude didn't find.
+
+fmod T is
+  sort S .
+  op fm : -> S [format (s n)] .
+  op k : S S -> S [assoc comm format (s s)] .
+  eq k(fm, fm) = fm .
+endfm
+
+show desugared .
+set print color on .
+show desugared .

@@ -32,7 +32,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
 {
   //
   //	Returns metaModule on success.
-  //	Returns 0 on failure with errorMessage filled out.
+  //	Returns nullptr on failure with errorMessage filled out.
   //
   int id;
   const char* errorString;
@@ -46,7 +46,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
 	      //	We need a MetaModule and its safe to do the case
 	      //	because a metaInterpreter can only store MetaModules.
 	      //
-	      return safeCast(MetaModule*, m);
+	      return safeCastNonNull<MetaModule*>(m);
 	    }
 	  errorString = "Bad module.";
 	}
@@ -56,7 +56,7 @@ InterpreterManagerSymbol::getMetaModule(FreeDagNode* message,
   else
     errorString = "Bad module name.";
   errorMessage = makeErrorReply(errorString, message);
-  return 0;
+  return nullptr;
 }
 
 DagNode*
@@ -113,27 +113,23 @@ InterpreterManagerSymbol::showModule(FreeDagNode* message,
 				     ObjectSystemRewritingContext& context,
 				     Interpreter* interpreter)
 {
-  int id;
-  if (metaLevel->downQid(message->getArgument(2), id))
+  bool flat;
+  if (metaLevel->downBool(message->getArgument(3), flat))
     {
-      bool flat;
-      if (metaLevel->downBool(message->getArgument(3), flat))
+      DagNode* errorMessage;
+      if (MetaModule* m = getMetaModule(message, 2, interpreter, errorMessage))
 	{
-	  if (PreModule* pm = interpreter->getModule(id))
-	    {
-	      Vector<DagNode*> reply(3);
-	      DagNode* target = message->getArgument(1);
-	      reply[0] = target;
-	      reply[1] = message->getArgument(0);
-	      PointerMap qidMap;
-	      reply[2] = metaLevel->upModule(flat, pm, qidMap);
-	      return showingModuleMsg->makeDagNode(reply);
-	    }
-	  return makeErrorReply("Nonexistent module.", message);
+	  Vector<DagNode*> reply(3);
+	  DagNode* target = message->getArgument(1);
+	  reply[0] = target;
+	  reply[1] = message->getArgument(0);
+	  PointerMap qidMap;
+	  reply[2] = metaLevel->upModule(flat, m, qidMap, m->id());
+	  return showingModuleMsg->makeDagNode(reply);
 	}
-      return makeErrorReply("Bad option.", message);
+      return errorMessage;
     }
-  return makeErrorReply("Bad module name.", message);
+  return makeErrorReply("Bad option.", message);
 }
 
 DagNode*

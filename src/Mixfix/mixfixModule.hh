@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -85,7 +85,7 @@ public:
     GATHER_AMP = 1
   };
 
-  typedef map<int, Sort*> AliasMap;
+  typedef map<int, Sort*> AliasMap;  // order is visible so we want consistency
 
   MixfixModule(int name, ModuleType moduleType);
   ~MixfixModule();
@@ -186,7 +186,9 @@ public:
 			  Vector<Term*>& initial,
 			  int& searchType,
 			  Term*& target,
-			  Vector<ConditionFragment*>& condition);
+			  Vector<ConditionFragment*>& condition,
+			  StrategyExpression*& strategy,
+			  set<int>& opaques);
   bool parseMatchCommand(const Vector<Token>& bubble,
 			 Term*& pattern,
 			 Term*& subject,
@@ -501,11 +503,14 @@ private:
 
     USING_PAIR = SIMPLE_BASE - 19,
     USING_LIST = SIMPLE_BASE - 20,
+    STRATEGY_NAME = SIMPLE_BASE - 21,
+    STRATEGY_NAME_LIST = SIMPLE_BASE - 22,
+    USING_SEARCH_SUFFIX = SIMPLE_BASE - 23,
 
-    SD_BODY = SIMPLE_BASE - 21,
-    STRATEGY_PAIR = SIMPLE_BASE - 22,
+    SD_BODY = SIMPLE_BASE - 24,
+    STRATEGY_PAIR = SIMPLE_BASE - 25,
 
-    COMPLEX_BASE = SIMPLE_BASE - 23
+    COMPLEX_BASE = SIMPLE_BASE - 26
   };
 
   enum NonTerminalType
@@ -622,7 +627,7 @@ private:
 
   Symbol* newFancySymbol(Token prefixName,
 			 const Vector<Sort*>& domainAndRange,
-			 SymbolType symbolType,
+			 SymbolType& symbolType,
 			 const Vector<int>& strategy);
   Symbol* newAssociativeSymbol(int name,
 			       const Vector<Sort*>& domainAndRange,
@@ -658,7 +663,11 @@ private:
   void printVariable(ostream& s, int name, Sort* sort, const PrintSettings& printSettings) const;
   void graphPrint(ostream& s, DagNode* dagNode, const PrintSettings& printSettings);
 
-  static void printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si, const PrintSettings& printSettings);
+  static void printPrefixName(ostream& s,
+			      const char* prefixName,
+			      SymbolInfo& si,
+			      const char* color,
+			      const PrintSettings& printSettings);
   static int printTokens(ostream& s,
 			 const SymbolInfo& si,
 			 int pos,
@@ -693,7 +702,7 @@ private:
 		   int rightCapture,
 		   const ConnectedComponent* rightCaptureComponent,
 		   bool rangeKnown);
-  void handleVariable(Vector<int>& buffer, Term* term, const PrintSettings& printSettings);
+  void handleVariable(Vector<int>& buffer, Term* term, bool rangeKnown, const PrintSettings& printSettings);
   bool handleIter(Vector<int>& buffer, Term* term, SymbolInfo& si, bool rangeKnown, const PrintSettings& printSettings);
   bool handleMinus(Vector<int>& buffer, Term* term, bool rangeKnown, const PrintSettings& printSettings);
   bool handleDivision(Vector<int>& buffer, Term* term, bool rangeKnown, const PrintSettings& printSettings);
@@ -714,7 +723,10 @@ private:
 		  int nrTails,
 		  bool needAssocParen,
 		  const PrintSettings& printSettings);
-  void printPrefixName(Vector<int>& buffer, int prefixName, SymbolInfo& si, const PrintSettings& printSettings);
+  void printPrefixName(Vector<int>& buffer,
+		       int prefixName,
+		       SymbolInfo& si,
+		       const PrintSettings& printSettings);
   void handleFormat(Vector<int>& buffer, int spaceToken);
 
   //
@@ -775,7 +787,7 @@ private:
   ConditionFragment* makeConditionFragment(int node);
   void makeCommand(int node, Vector<Term*>& terms);
   MixfixParser* parser;
- //
+  //
   //	These two data structures are filled out during the construction
   //	of a grammar and cleared immediately after. Thus they need not
   //	be preserved during parser swapping.
@@ -814,13 +826,14 @@ private:
   //	disambiguate by sort in the pretty printer and to
   //	find builtin symbols from their kind index.
   //
+  typedef map<int, Symbol*> SymMap;
   set<double> overloadedFloats;
-  map<int, Symbol*> floatSymbols;
+  SymMap floatSymbols;
   set<string> overloadedStrings;
-  map<int, Symbol*> stringSymbols;
+  SymMap stringSymbols;
   set<int> overloadedQuotedIdentifiers;
-  map<int, Symbol*> quotedIdentifierSymbols;
-  map<int, Symbol*> SMT_NumberSymbols;
+  SymMap quotedIdentifierSymbols;
+  SymMap SMT_NumberSymbols;
   //
   //	We keep sets of integers and rationals whose decimal i/o
   //	representation has been used for user symbols of arity 0.

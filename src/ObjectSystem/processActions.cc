@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2020-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2020-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -179,6 +179,13 @@ ProcessManagerSymbol::createProcess(FreeDagNode* message,
   int ioSockets[2];
   if (!makeNonblockingSocketPair(ioSockets, message, context, false))
     return true;
+  if (!PseudoThread::supported(ioSockets[0]) || !PseudoThread::supported(ioSockets[1]))
+    {
+      close(ioSockets[0]);
+      close(ioSockets[1]);
+      errorReply("file descriptor too large", message, context);
+      return true;
+    }
   //
   //	Socket pair to communicate with stderr of created process.
   //
@@ -192,10 +199,20 @@ ProcessManagerSymbol::createProcess(FreeDagNode* message,
       close(ioSockets[1]);
       return true;
     }
+  if (!PseudoThread::supported(errSockets[0]) || !PseudoThread::supported(errSockets[1]))
+    {
+      close(errSockets[0]);
+      close(errSockets[1]);
+      close(ioSockets[0]);
+      close(ioSockets[1]);
+      errorReply("file descriptor too large", message, context);
+      return true;
+    }
   //
   //	Now we need to deal with the issue that the child may
   //	fail to execute a new image and we need to recognize this
   //	in the parent. We do this with a close on execute pipe.
+  //	It's ok for the fds not to be supported by PseudoThread.
   //
   int failureReturnPipe[2];
   if(!makeCloseOnExitPipe(failureReturnPipe, message, context))
@@ -245,19 +262,28 @@ ProcessManagerSymbol::createProcess(FreeDagNode* message,
       //	We never free the strings we allocate via makeZeroTerminatedString()
       //	because we will either execvp() or exit().
       //
-      const Rope& rope = safeCast(StringDagNode*, executableArg)->getValue();
-      const char* file = rope.makeZeroTerminatedString();
-      char* const* argv = makeStringArray(executableArg, argumentsArg, nrArgs);
-      //
-      //	Replace Maude binary with file; on success failureReturnPipe[WRITE_END]
-      //	will be closed, enabling the parent to see our success.
-      //
-      (void) execvp(file, argv);
-      //
-      //	We can only reach here if the execvp() call failed.
-      //	We pass an error message back though failureReturnPipe.
-      //
-      const char* errText = strerror(errno);
+      const char* errText = "bad file name";
+      const Rope& rope = safeCastNonNull<StringDagNode*>(executableArg)->getValue();
+      char* fileName = rope.makeZeroTerminatedString();
+      if (fileName != nullptr)
+	{
+	  errText = "bad argument";
+	  char** argv = makeStringArray(argumentsArg, nrArgs);
+	  if (argv != nullptr)
+	    {
+	      argv[0] = fileName;
+	      //
+	      //	Replace Maude binary with file; on success failureReturnPipe[WRITE_END]
+	      //	will be closed, enabling the parent to see our success.
+	      //
+	      (void) execvp(fileName, argv);
+	      //
+	      //	We can only reach here if the execvp() call failed.
+	      //	We pass an error message back though failureReturnPipe.
+	      //
+	      errText = strerror(errno);
+	    }
+	}
       size_t length = strlen(errText);
       while (length > 0)
 	{
@@ -284,18 +310,19 @@ ProcessManagerSymbol::createProcess(FreeDagNode* message,
   char buffer[ERROR_BUFFER_SIZE];
   for (;;)
     {
-      int nrChar = read(failureReturnPipe[READ_END], buffer, ERROR_BUFFER_SIZE);
-      if (nrChar <= 0)
-	break;
-      errorMessage += Rope(buffer, nrChar);
+     int nrChar = read(failureReturnPipe[READ_END], buffer, ERROR_BUFFER_SIZE);
+     if (nrChar > 0)
+       errorMessage += Rope(buffer, nrChar);
+     else if (nrChar == 0 || errno != EINTR)
+       break;  // EOF or an error other than interrupted by signal
     }
+  close(failureReturnPipe[READ_END]);  // done with pipe
   if (!(errorMessage.empty()))
     {
       //
       //	Non-empty error message means execvp() failed in the child.
       //	Close file descriptors and inject a processError() reply.
       //
-      close(failureReturnPipe[READ_END]);
       close(errSockets[0]);
       close(ioSockets[0]);
       errorReply(errorMessage, message, context);
@@ -366,14 +393,13 @@ ProcessManagerSymbol::checkStringList(DagNode* stringList)
   return -1;
 }
 
-char* const*
-ProcessManagerSymbol::makeStringArray(DagNode* zeroArgument,
-				      DagNode* remainingArguments,
-				      int nrRemainingArguments)
+char**
+ProcessManagerSymbol::makeStringArray(DagNode* remainingArguments, int nrRemainingArguments)
 {
+  //
+  //	We never free this array because we're going to exit() or execvp() soon.
+  //
   char** array = new char*[1 + nrRemainingArguments + 1];
-  const Rope& rope = safeCast(StringDagNode*, zeroArgument)->getValue();
-  array[0] = rope.makeZeroTerminatedString();
 
   int index = 1;
   Symbol* s = remainingArguments->symbol();
@@ -384,8 +410,11 @@ ProcessManagerSymbol::makeStringArray(DagNode* zeroArgument,
       //
       for (DagArgumentIterator i(remainingArguments); i.valid(); i.next(), ++index)
 	{
-	  const Rope& rope = safeCast(StringDagNode*, i.argument())->getValue();
-	  array[index] = rope.makeZeroTerminatedString();
+	  const Rope& rope = safeCastNonNull<StringDagNode*>(i.argument())->getValue();
+	  if (char* argString = rope.makeZeroTerminatedString())
+	    array[index] = argString;
+	  else
+	    return nullptr;
 	}
     }
   else if (s == stringSymbol)
@@ -393,12 +422,16 @@ ProcessManagerSymbol::makeStringArray(DagNode* zeroArgument,
       //
       //	Singleton case.
       //
-      const Rope& rope = safeCast(StringDagNode*, remainingArguments)->getValue();
-      array[index] = rope.makeZeroTerminatedString();
+      const Rope& rope = safeCastNonNull<StringDagNode*>(remainingArguments)->getValue();
+      if (char* argString = rope.makeZeroTerminatedString())
+	array[index] = argString;
+      else
+	return nullptr;
       ++index;
     }
-
-  array[index] = 0;
+  else if (s != nilStringListSymbol)
+    return nullptr;
+  array[index] = nullptr;
   return array;
 }
 
@@ -511,29 +544,35 @@ ProcessManagerSymbol::signalProcess(FreeDagNode* message, ObjectSystemRewritingC
   if (signalName->symbol() == stringSymbol)
     {
       const Rope& rope = safeCast(StringDagNode*, signalName)->getValue();
-      char* signalString = rope.makeZeroTerminatedString();
-      int signalNumber = getSignalNumber(signalString);
-      delete [] signalString;
-      if (signalNumber != NONE)
+      if (char* signalString = rope.makeZeroTerminatedString())
 	{
-	  DagNode* processName = message->getArgument(0);
-	  int processId;
-	  ChildProcess* cpp;
-	  if (getChildProcess(processName, processId, cpp))
+	  int signalNumber = getSignalNumber(signalString);
+	  delete [] signalString;
+	  if (signalNumber != NONE)
 	    {
-	      kill(processId, signalNumber);
-	      //
-	      //	Make signaledProcess() message.
-	      //
-	      DagNode* target = message->getArgument(1);
-	      Vector<DagNode*> reply(2);
-	      reply[0] = target;
-	      reply[1] = processName;
-	      context.bufferMessage(target, signaledProcessMsg->makeDagNode(reply));
-	      return true;
+	      DagNode* processName = message->getArgument(0);
+	      int processId;
+	      ChildProcess* cpp;
+	      if (getChildProcess(processName, processId, cpp))
+		{
+		  kill(processId, signalNumber);
+		  //
+		  //	Make signaledProcess() message.
+		  //
+		  DagNode* target = message->getArgument(1);
+		  Vector<DagNode*> reply(2);
+		  reply[0] = target;
+		  reply[1] = processName;
+		  context.bufferMessage(target, signaledProcessMsg->makeDagNode(reply));
+		  return true;
+		}
+	      IssueAdvisory("no process to receive message " << QUOTE(message) << '.');
 	    }
-	  IssueAdvisory("no process to receive message " << QUOTE(message) << '.');
+	  else
+	    IssueAdvisory("unrecognized signal name " << QUOTE(message) << '.');
 	}
+      else
+	IssueAdvisory("bad signal name " << QUOTE(message) << '.');
     }
   else
     IssueAdvisory("malformed message " << QUOTE(message) << '.');

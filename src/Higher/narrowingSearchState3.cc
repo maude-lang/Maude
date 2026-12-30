@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2017-2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2017-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -65,7 +65,8 @@ NarrowingSearchState3::NarrowingSearchState3(RewritingContext* context,
     freshVariableGenerator(freshVariableGenerator),
     incomingVariableFamily(incomingVariableFamily),
     variantFlags(variantFlags),
-    module(context->root()->symbol()->getModule())
+    module(context->root()->symbol()->getModule()),
+    variableInfo(module->getMinimumSubstitutionSize())
 {
   ruleIndex = -1;  // not yet started
   incompleteFlag = false;
@@ -77,7 +78,7 @@ NarrowingSearchState3::NarrowingSearchState3(RewritingContext* context,
   //	The indices must start above those used by statements in the module.
   //
   DagNode* dagToNarrow = context->root();
-  int firstTargetSlot = module->getMinimumSubstitutionSize();
+  int firstTargetSlot = variableInfo.getBaseSlot();
   dagToNarrow->indexVariables(variableInfo, firstTargetSlot);
   int nrBindings = accumulatedSubstitution->nrFragileBindings();
   for (int i = 0; i < nrBindings; ++i)
@@ -190,9 +191,9 @@ NarrowingSearchState3::getNarrowedDag(DagNode*& replacement, DagNode*& replaceme
   //	Need to clear unused entries in solution that we may have touched during rhs build
   //	to avoid confusing unification algorithm.
   //
-  int nrSlots = module->getMinimumSubstitutionSize();
-  for (int i = r->getNrProtectedVariables(); i < nrSlots; ++i)
-    s.bind(i,0);
+  int firstTargetSlot = variableInfo.getBaseSlot();
+  for (int i = r->getNrProtectedVariables(); i < firstTargetSlot; ++i)
+    s.bind(i, nullptr);
   //
   //	In order to return the context at when the narrowing happened we need to
   //	make a copy of the original dag, with the replacement clone at the location of the
@@ -203,7 +204,10 @@ NarrowingSearchState3::getNarrowedDag(DagNode*& replacement, DagNode*& replaceme
   //	Finally we compute the actual dag created by the narrowing step by rebuilding
   //	using the unifier.
   //
-  return rebuildAndInstantiateDag(replacement, s, nrSlots, nrSlots + variableInfo.getNrVariables() - 1);
+  return rebuildAndInstantiateDag(replacement,
+				  s,
+				  firstTargetSlot,
+				  firstTargetSlot + variableInfo.getNrVariables() - 1);
 }
 
 Substitution*

@@ -64,6 +64,7 @@
 #include "filteredVariantUnifierSearch.hh"
 #include "narrowingSearchState2.hh"
 #include "narrowingSequenceSearch3.hh"
+#include "strategySequenceSearch.hh"
 
 //	variable class definitions
 #include "variableDagNode.hh"
@@ -282,6 +283,9 @@ InterpreterManagerSymbol::handleMessage(DagNode* message, ObjectSystemRewritingC
 
   if (FreeDagNode* f = dynamic_cast<FreeDagNode*>(message))
     {
+      FreeSymbol* fs = f->symbol();
+      if (fs->arity() < 2 || fs->domainComponent(1) != fs->domainComponent(0))
+	return false;  // no return address or return address in the wrong kind
       //
       //	quit is always handled locally.
       //
@@ -367,7 +371,7 @@ InterpreterManagerSymbol::getRemoteInterpreter(DagNode* interpreterArg)
 bool
 InterpreterManagerSymbol::deleteInterpreter(DagNode* interpreterArg)
 {
-  IssueAdvisory("deleting " << interpreterArg);
+  DebugInfo("deleting " << interpreterArg);
   if (interpreterArg->symbol() == interpreterOidSymbol)
     {
       DagNode* idArg = safeCast(FreeDagNode*, interpreterArg)->getArgument(0);
@@ -386,7 +390,7 @@ InterpreterManagerSymbol::deleteInterpreter(DagNode* interpreterArg)
 		}
 	      else
 		{
-		  IssueAdvisory("its a remote interpreter " << interpreterArg);
+		  DebugInfo("it's a remote interpreter " << interpreterArg);
 		  RemoteInterpreterMap::iterator i = remoteInterpreters.find(interpreterId);
 		  if (i != remoteInterpreters.end())
 		    {
@@ -411,7 +415,7 @@ InterpreterManagerSymbol::deleteInterpreter(DagNode* interpreterArg)
 		      //	Wait for child we just terminated to avoid a zombie.
 		      //
 		      waitpid(i->second.processId, 0, 0);
-		      delete i->second.charArray;
+		      delete [] i->second.charArray;
 		      remoteInterpreters.erase(i);
 		      return true;
 		    }
@@ -483,4 +487,9 @@ InterpreterManagerSymbol::upRewriteCount(const RewritingContext* context)
   mpz_import(totalCount.get_mpz_t(), 1, 1, sizeof(totalCount64), 0, 0, &totalCount64);
 #endif
   return metaLevel->upNat(totalCount);
+}
+
+InterpreterManagerSymbol::RemoteInterpreter::~RemoteInterpreter()
+{
+  delete [] charArray;
 }

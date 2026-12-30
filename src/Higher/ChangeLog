@@ -1,3 +1,195 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* strategySequenceSearch.cc
+	(StrategySequenceSearch::exploreState): put stateInfo.size() into
+	an Index variable to avoid a compiler warning
+
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): fixed memory leak
+	where we were not deleting the renamingSubsitution if we failed
+	due to a unsafe variable name
+
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): typo
+	(NarrowingSequenceSearch3::NarrowingSequenceSearch3): formatting
+
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* variantFolder.hh (VariantFolder::getVariant): use nullptr
+
+	* variantSearch.cc (VariantSearch::expandVariant): use Assume() to
+	avoid compiler warning
+
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* variantUnificationProblem.cc
+	(VariantUnificationProblem::VariantUnificationProblem): use
+	variableInfo.getBaseSlot() in place of
+	module->getMinimumSubstitutionSize()
+
+	* variantNarrowingSearchState.cc
+	(VariantNarrowingSearchState::collectUnifiers): use
+	variableInfo.getBaseSlot() in place of getMinimumSubstitutionSize()
+	(VariantNarrowingSearchState::findNextVariant): ditto
+
+	* narrowingUnificationProblem.cc
+	(NarrowingUnificationProblem::NarrowingUnificationProblem): use
+	variableInfo.getBaseSlot() in place of
+	module->getMinimumSubstitutionSize()
+	(NarrowingUnificationProblem::NarrowingUnificationProblem): ditto
+	for other version
+
+	* narrowingSearchState.cc
+	(NarrowingSearchState::NarrowingSearchState): getBaseIndex() ->
+	getBaseSlot()
+	(NarrowingSearchState::getNarrowedDag): use
+	variableInfo.getBaseSlot() rather than
+	getModule()->getMinimumSubstitutionSize()
+
+	* variantNarrowingSearchState.cc
+	(VariantNarrowingSearchState::VariantNarrowingSearchState): init
+	variableInfo(); use getBaseSlot()
+
+	* variantMatchingProblem.cc
+	(VariantMatchingProblem::checkVariablesInSubject): pass 0 to init
+	variableInfo
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::handleInitialState): call setBaseSlot()
+
+	* narrowingSequenceSearch3.hh (InitialState): init varInfo
+
+	* narrowingSequenceSearch3.cc
+	(NarrowingSequenceSearch3::NarrowingSequenceSearch3): init
+
+	* narrowingSequenceSearch.cc
+	(NarrowingSequenceSearch::NarrowingSequenceSearch): pass initial
+	base slot to variableInfor
+
+	* narrowingSearchState3.cc
+	(NarrowingSearchState3::NarrowingSearchState3): init variableInfo;
+	use getBaseSlot()
+	(NarrowingSearchState3::getNarrowedDag): make congruent with
+	NarrowingSearchState2 version
+
+	* narrowingSearchState.cc
+	(NarrowingSearchState::NarrowingSearchState): init variableInfo();
+	use getBaseIndex() to pass to indexVariables()
+
+	* narrowingFolder.cc
+	(NarrowingFolder::RetainedState::RetainedState): pass dummy
+	baseIndex value to variableInfo
+	(NarrowingFolder::getUnreturnedStates): formatting
+	(NarrowingFolder::RetainedState::RetainedState): change local
+	variable variableInfo to varInfo so it doesn't occlude our data
+	member of that name
+
+	* narrowingSearchState2.hh (class NarrowingSearchState2): deleted
+	data member firstTargetSlot
+
+	* narrowingSearchState2.cc
+	(NarrowingSearchState2::NarrowingSearchState2): init
+	firstTargetSlot rather than a local variable
+	(NarrowingSearchState2::getNarrowedDag): use firstTargetSlot as
+	the first slot not to clear; use nullptr
+	(NarrowingSearchState2::getNarrowedDag): also for the bounds
+	passed to rebuildAndInstantiateDag()
+	(NarrowingSearchState2::NarrowingSearchState2): revert changes to
+	targetSlot and use NarrowingVariableInfo::setBaseIndex() instead
+	(NarrowingSearchState2::getNarrowedDag): use
+	NarrowingVariableInfo::getBaseIndex() to get firstTargetSlot
+
+	* narrowingSearchState2.hh (class NarrowingSearchState2): added
+	data member firstTargetSlot
+
+2026-11-24  Saruman the White  <eker@eker10>
+
+	* rewriteSearchState.cc (RewriteSearchState::findNextRewrite):
+	don't use rules with extension attribute
+
+2026-11-20  Rubén Rubio  <rubenrub@ucm.es>
+
+	* strategyModelCheckerSymbol.cc: removed
+
+	* strategyModelCheckerSymbol.hh: removed
+
+	* modelCheckerSymbol.cc (ModelCheckerSymbol::ModelCheckerSymbol):
+	change arity to 3 and initialize new attributes
+	(ModelCheckerSymbol::attachSymbol): bind new op hooks
+	(ModelCheckerSymbol::copyAttachments): copy new op hooks
+	(ModelCheckerSymbol::getSymbolAttachments): handle new op hooks
+	(ModelCheckerSymbol::dump): use range-based for, added overload for
+	StrategyTransitionGraph
+	(ModelCheckerSymbol::makeTransition): added overload for
+	StrategyTransitionGraph
+	(ModelCheckerSymbol::makeTransitionList): added overload for
+	StrategyTransitionGraph
+	(ModelCheckerSymbol::makeCounterexample): added overload for
+	StrategyTransitionGraph
+	(ModelCheckerSymbol::eqRewrite): handle ModelCheckOptionSet and
+	strategies
+	(ModelCheckerSymbol::parseOptionSet): added
+	(ModelCheckerSymbol::parseOption): added
+	(ModelCheckerSymbol::SystemAutomaton::~SystemAutomaton): added
+	(ModelCheckerSymbol::StrategyAutomaton::~StrategyAutomaton): added
+	(ModelCheckerSymbol::StrategyAutomaton::getNextState): added
+	(ModelCheckerSymbol::BaseAutomaton::checkPropositionAux): added
+	(ModelCheckerSymbol::SystemAutomaton::checkProposition): use
+	checkPropositionAux
+	(ModelCheckerSymbol::StrategyAutomaton::checkProposition): added
+
+	* modelCheckerSymbol.hh (class ModelCheckerSymbol): add struct
+	BaseAutomaton, attributes solutionSymbol, stratSymbol, usingSymbol,
+	opaqueSymbol, fullMatchrewSymbol, noneOptionSetSymbol,
+	optionSetSymbol, and methods parseOptionSet, parseOption, dump,
+	makeTransition, makeTransitionList and makeCounterexample
+	(ModelCheckSymbol::SystemAutomaton): make substruct of BaseAutomaton
+	(ModelChecksymbol::StrategyAutomaton): added
+	BaseAutomaton
+
+2026-11-03  Rubén Rubio  <rubenrub@ucm.es>
+
+	* higher.hh: add forward declaration for StrategySequenceSearch
+
+	* strategyModelCheckerSymbol.cc: added
+
+	* strategyModelCheckerSymbol.hh: added
+
+	* strategySequenceSearch.cc: added
+
+	* strategySequenceSearch.hh: added
+
+	* strategyTaskInfo.cc: added
+
+	* strategyTransitionGraph.cc: added
+
+	* strategyTransitionGraph.hh: added
+
+2026-10-14  Saruman the White  <eker@eker10>
+
+	* pattern.cc (Pattern::prepare): call requireAllMatches() rather
+	than adding pattern variables to lhs variables
+
+2026-10-13  Saruman the White  <eker@eker10>
+
+	* pattern.hh (class Pattern): format and correct comment
+
+	* pattern.cc (Pattern::print): changed infinite loop to
+	CantHappen()
+	(Pattern::Pattern): formatting
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* searchState.cc (SearchState::hasCondition): local_inline ->
+	FORCE_INLINE
+
+	* positionState.cc (PositionState::exploreNextPosition):
+	local_inline -> FORCE_INLINE
+
 2026-02-10  Saruman the White  <eker@eker10>
 
 	* satSolverSymbol.hh (class SatSolverSymbol): added decls for

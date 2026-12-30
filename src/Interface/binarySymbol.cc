@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2025 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -171,6 +171,18 @@ BinarySymbol::commutativeSortCompletion()
     }
 }
 
+bool
+BinarySymbol::sanityCheckIdentity(Term* identity)
+{
+  //
+  //	We want to do this check early, while it's still easy to declare
+  //	a module bad or a meta-module failed.
+  //
+  VariableInfo vi;
+  identity->indexVariables(vi);
+  return identity->occursBelow().empty();
+}
+
 void
 BinarySymbol::processIdentity()
 {
@@ -178,11 +190,6 @@ BinarySymbol::processIdentity()
   if (id == 0)
     return;
 
-  VariableInfo vi;
-  id->indexVariables(vi);
-  WarningCheck(id->occursBelow().empty(),
-	       *id << ": identity element " << QUOTE(id) <<
-	       " for operator " << QUOTE(this) << " contains variables.");
   id->symbol()->fillInSortInfo(id);
   int index = id->getSortIndex();  // is this valid?
   Assert(index != Sort::SORT_UNKNOWN, "unknown sort for identity element");

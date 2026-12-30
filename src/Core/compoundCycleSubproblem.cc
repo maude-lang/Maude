@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -109,7 +109,7 @@ CompoundCycleSubproblem::solve(bool findFirst,
 	  //	it is a safe optimization to remove the binding from our current
 	  //	solution.
 	  //
-	  solution.bind(variableIndex, 0);
+	  solution.bind(variableIndex, nullptr);
 	  return true;
 	}
     }
@@ -151,6 +151,10 @@ CompoundCycleSubproblem::solve(bool findFirst,
   //	cycles through subterms and well as direct cycles.
   //	These cases are so artificial case that we don't care about efficiency at all.
   //
+  //	If we're here, currentEdgeIndex >= nrEdges and we will use
+  //	  currentEdgeIndex in [nrEdges, 2 * nrEdges - 1]
+  //	to indicate that we're in the cyclic identity branch.
+  //
   while (currentEdgeIndex < 2 * nrEdges)
     {
       int variableIndex = cycle[currentEdgeIndex % nrEdges];
@@ -175,6 +179,13 @@ CompoundCycleSubproblem::solve(bool findFirst,
 	      DebugAdvisory("trying " << d << " vs " << nextVariable);
 	      if (d->computeSolvedForm(nextVariable, solution, pending))
 		return true;
+	      //
+	      //	A failed computeSolvedForm() can leave bindings
+	      //	and push new problems on the pending stack so
+	      //	we need to restore stack and subsitution.
+	      //
+	      solution.clone(preBreakSubstitution);
+	      pending.restore(preBreakPendingState);
 	    }
 	}
     }

@@ -250,7 +250,12 @@ Interpreter::setCurrentModule(const Vector<Token>& moduleExpr, int start)
 	  IssueWarning(moduleExpr[start].getLineNr() << ": no module " <<
 		       QUOTE(moduleExpr[start]) << '.');
 	}
-      else 
+      else if (nrTokens == 0)
+	{
+	  IssueWarning(moduleExpr[0].getLineNr() <<
+		       ": no module expression provided in command.");
+	}
+      else
 	{
 	  IssueWarning(moduleExpr[start].getLineNr() <<
 		       ": module expressions not supported in commands.");
@@ -816,10 +821,11 @@ Interpreter::handleArgument(const ViewExpression* expr,
 	  }
 	if (hasTheoryView && hasViewWithBoundParameters)
 	  {
-	    IssueWarning("Nonfinal instantiation " << QUOTE(expr) <<
+	    IssueWarning("Instantiation " << QUOTE(expr) <<
 			 " uses both a theory-view and a view with bound parameters from enclosing " <<
 			 enclosingObject->getObjectType() << " " <<
 			 QUOTE(enclosingObject->getObjectName()) << '.');
+	    break;
 	  }
 	return makeViewInstantiation(baseView, arguments);
       }
@@ -1001,7 +1007,7 @@ Interpreter::makeModule(const ModuleExpression* expr, EnclosingObject* enclosing
 	      }
 	    if (hasTheoryView && hasViewWithBoundParameters)
 	      {
-		IssueWarning("Nonfinal instantiation " << QUOTE(expr) <<
+		IssueWarning("Instantiation " << QUOTE(expr) <<
 			     " uses both a theory-view and a view with bound parameters from enclosing " <<
 			     enclosingObject->getObjectType() << " " <<
 			     QUOTE(enclosingObject->getObjectName()) << '.');

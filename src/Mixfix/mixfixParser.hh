@@ -25,7 +25,6 @@
 //
 #ifndef _mixfixParser_hh_
 #define _mixfixParser_hh_
-#include <unordered_map>
 #include "intSet.hh"
 #include "parser.hh"
 #include "token.hh"
@@ -50,7 +49,9 @@ public:
     //
     MAKE_OTF_VARIABLE_KNOWN_SORT,
     MAKE_OTF_VARIABLE,
+    MAKE_BARE_OTF_VARIABLE,
     MAKE_VARIABLE_FROM_ALIAS,
+    MAKE_WILDCARD_VARIABLE,
     MAKE_OBJECT_WITH_EMPTY_ATTRIBUTE_SET,
     MAKE_NATURAL,
     MAKE_INTEGER,
@@ -160,8 +161,10 @@ public:
 			      int bubbleSpecIndex);
   void insertSpecialTerminal(int tokenProperty, int codeToUse);
   void insertComponentTerminal(int componentIndex, int codeToUse);
+  void insertBareOtfVariableTerminal(int componentIndex, int codeToUse);
   void insertLeadTerminal(int sortNameCode, int codeToUse);
   void insertIterSymbolTerminal(int iterSymbolNameCode, int codeToUse);
+  void setWildcard(int codeToUse);
   //
   //	Function that parses a vector of tokens to a parse tree.
   //
@@ -183,7 +186,9 @@ public:
   void makeSearchCommand(Vector<Term*>& initial,
 			 int& searchType,
 			 Term*& target,
-			 Vector<ConditionFragment*>& condition);
+			 Vector<ConditionFragment*>& condition,
+			 StrategyExpression*& strategy,
+			 set<int>& opaques);
   void makeGetVariantsCommand(Term*& initial, Vector<Term*>& constraint);
   void makeVariantUnifyOrMatchCommand(Vector<Term*>& lhs,
 				      Vector<Term*>& rhs,
@@ -206,17 +211,31 @@ public:
   int getNrTerminals() const;
 
 private:
-  typedef unordered_map<int,int> IntMap;
+  struct OtfDef
+  {
+    int location;
+    int sortIndex;
+    bool uncertain;
+  };
+  
+  typedef map<int,int> IntMap;
+  typedef set<int> NameSet;
+  typedef map<int,Vector<OtfDef>> OtfDefMap;
+  typedef set<pair<int, int>> VarDeclSet;
 
   enum Flags
   {
-    NONEXEC = 1,
-    OWISE = 2,
-    PRINT = 4,
-    VARIANT = 8,
-    NARROWING = 16,
-    EXTENSION = 32,
-    DNT = 128
+    //
+    //	Statements can have attributes that are stored as flags by mixfix parser.
+    //	Note that metadata and label attributes are not stored as flags.
+    //
+    NONEXEC = 1,	// non-executable
+    OWISE = 2,		// otherwise equation
+    PRINT = 4,		// has print attribute
+    VARIANT = 8,	// variant equation usable for variant narrowing
+    NARROWING = 16,	// narrowing rule usable for narrowing with variant unification
+    EXTENSION = 32,	// equation/rule added for extension completion; only used for narrowing
+    DNT = 128		// Do Not Transform; disappears after the OO transform phase
   };
 
   struct Action
@@ -253,11 +272,20 @@ private:
   void makeStrategyList(int node, Vector<StrategyExpression*>& strategies);
   void appendUsingPair(int node, Vector<Term*>& terms, Vector<StrategyExpression*>& strategies);
   void makeUsingList(int node, Vector<Term*>& terms, Vector<StrategyExpression*>& strategies);
+  void makeUsingSearchSuffix(int node, StrategyExpression*& strategy, set<int>& opaques);
   void makeTermDisjunction(int node, Vector<Term*>& terms);
   int translateSpecialToken(int code);
+  void handleContainsColon(int code, Index index, Index beyondEnd);
+  ConnectedComponent* checkSortNames(const Vector<int>& sortNames) const;
+  void handleEndsInColon(int code, Index index, Index beyondEnd);
   void makeOtfTranslations();
-  ConnectedComponent* checkSortNames(const Vector<int>& sortNames);
-  void makeOtfTranslation(int code, int varName, int sortIndex);
+  void makeOtfTranslation(int varName, int location, int sortIndex, bool uncertain);
+  bool guaranteedFresh(int code) const;
+  int makeFreshVariableName(int code);
+  int classicParse(int root, int& firstBad, int nrTokens);
+  int extendedParse(int root, int& firstBad, int nrTokens);
+  bool checkParse(int& firstBad);
+  bool checkSubparse(int node, int& firstBad);
 
   MixfixModule& client;
   const bool complexParser;
@@ -270,10 +298,12 @@ private:
   Vector<Action> actions;		// action associated with each production
   Vector<int> specialTerminals;		// special terminals for tokens with special properties
   Vector<int> componentTerminals;	// special terminals for regular otf variables
+  Vector<int> bareOtfVariableTerminals;	// special terminals for bare otf variables
   IntMap leadTerminals;			// special terminals for X:Foo where Foo{...} is a sort
   IntMap iterSymbolTerminals;		// special terminals for tokens like f^42
+  int wildcardTerminal = NONE;		// special terminal for wildcards
   bool bubblesAllowed;			// do we allow bubbles of unknown tokens
-  bool otfTranslationsMade;
+  bool inexact;
   //
   //	We store the tokens we are parsing here to avoid passing extra parameters
   //	when recursing down a parse tree.
@@ -282,7 +312,13 @@ private:
   Vector<int> sentence;			// sentence translated into terminal numbers
   int currentOffset;			// start of parsed tokens
   int nrParses;
-  IntMap otfTranslations;
+  //
+  //	Used for extended parsing mode.
+  //
+  OtfDefMap otfTranslations;
+  NameSet usedNames;			// names already used for wildcard variables
+  Vector<Vector<int>> terminalLists;
+  VarDeclSet seenSet;
 };
 
 inline int
@@ -352,6 +388,12 @@ MixfixParser::insertComponentTerminal(int componentIndex, int codeToUse)
 }
 
 inline void
+MixfixParser::insertBareOtfVariableTerminal(int sortIndex, int codeToUse)
+{
+  bareOtfVariableTerminals[sortIndex] = tokenToIndex(codeToUse);
+}
+
+inline void
 MixfixParser::insertLeadTerminal(int sortNameCode, int codeToUse)
 {
   leadTerminals[sortNameCode] = tokenToIndex(codeToUse);
@@ -361,6 +403,12 @@ inline void
 MixfixParser::insertIterSymbolTerminal(int iterSymbolNameCode, int codeToUse)
 {
   iterSymbolTerminals[iterSymbolNameCode] = tokenToIndex(codeToUse);
+}
+
+inline void
+MixfixParser::setWildcard(int codeToUse)
+{
+  wildcardTerminal = tokenToIndex(codeToUse);
 }
 
 #endif

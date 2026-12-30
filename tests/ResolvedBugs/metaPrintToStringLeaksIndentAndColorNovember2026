@@ -1,0 +1,10 @@
+#!/bin/sh
+
+MAUDE_LIB=$srcdir/../../src/Main
+export MAUDE_LIB
+
+../../src/Main/maude -no-banner -no-advise -ansi-color \
+  < $srcdir/metaPrintToStringLeaksIndentAndColorNovember2026.maude \
+  > metaPrintToStringLeaksIndentAndColorNovember2026.out 2>&1
+
+diff $srcdir/metaPrintToStringLeaksIndentAndColorNovember2026.expected metaPrintToStringLeaksIndentAndColorNovember2026.out > /dev/null 2>&1

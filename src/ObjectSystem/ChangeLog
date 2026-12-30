@@ -1,3 +1,266 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::openFile): set lastOpWasRead
+	= false
+	(FileManagerSymbol::getLine): set lastOpWasRead = true before
+	getline() call
+	(FileManagerSymbol::getChars): set lastOpWasRead = true before
+	read loop
+	(FileManagerSymbol::setPosition): set lastOpWasRead = false before
+	fseek() call
+	(FileManagerSymbol::write): check lastOpWasRead and do an fseek()
+	as required by ANSI C for a read followed by a write
+
+	* fileManagerSymbol.hh (struct OpenFile): added lastOpWasRead data
+	member to struct OpenFile
+
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::getChars): check for file
+	error after fread returns fewer characters than requested
+	(FileManagerSymbol::getLine): use ferror()/clearerr()
+
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* processActions.cc (ProcessManagerSymbol::makeStringArray): use
+	getNonemptyNulFreeString()
+
+	* directoryActions.cc (DirectoryManagerSymbol::makeDirectory): use
+	getNonemptyNulFreeString()
+	(DirectoryManagerSymbol::removeDirectory): ditto
+
+	* fileManagerSymbol.hh (class FileManagerSymbol): deleted decl for
+	getNonemptyNulFreeString()
+
+	* fileActions.cc (FileManagerSymbol::getMode): check for nullptr
+	returned from makeZeroTerminatedString(); use safeCastNonNull<>()
+	(FileManagerSymbol::removeFile): ditto
+	(FileManagerSymbol::makeLink): ditto; fix bug where linkNameStr
+	and targetStr were leaked
+	(FileManagerSymbol::openFile): check for nullptr returned from
+	makeZeroTerminatedString(); safeCastNonNull<>()
+	(FileManagerSymbol::write): don't use makeZeroTerminatedString()
+	(FileManagerSymbol::getNonemptyNulFreeString): added
+	(FileManagerSymbol::getMode): use getNonemptyNulFreeString()
+	(FileManagerSymbol::removeFile): use getNonemptyNulFreeString()
+	(FileManagerSymbol::makeLink): use getNonemptyNulFreeString() (2
+	places)
+	(FileManagerSymbol::openFile): use getNonemptyNulFreeString()
+	(FileManagerSymbol::getMode): use StringSymbol version
+	(FileManagerSymbol::removeFile): ditto
+	(FileManagerSymbol::makeLink): ditto
+	(FileManagerSymbol::openFile): ditto
+	(FileManagerSymbol::getNonemptyNulFreeString): deleted
+
+	* streamManagerSymbol.cc
+	(StreamManagerSymbol::nonblockingGetLine): don't use
+	makeZeroTerminatedString()
+
+	* socketStuff.cc (SocketManagerSymbol::send): don't use
+	makeZeroTerminatedString() for text that may contain nul
+	characters
+	(SocketManagerSymbol::createClientTcpSocket): check for nullptr
+	returned from makeZeroTerminatedString()
+
+	* directoryActions.cc (DirectoryManagerSymbol::openDirectory):
+	check for nullptr returned from makeZeroTerminatedString()
+	(DirectoryManagerSymbol::makeDirectory): ditto
+	(DirectoryManagerSymbol::removeDirectory): ditto
+	(DirectoryManagerSymbol::getDirectoryEntry): Assert() that
+	makeZeroTerminatedString() doesn't return nullptr
+	(DirectoryManagerSymbol::handleSymbolicLink): ditto
+
+2026-11-27  Saruman the White  <eker@eker10>
+
+	* processActions.cc (ProcessManagerSymbol::createProcess): handle
+	nullptr returned from makeStringArray()
+	(ProcessManagerSymbol::signalProcess): handle nullptr returned
+	from makeZeroTerminatedString()
+
+	* processManagerSymbol.hh (class ProcessManagerSymbol): updated
+	decl for makeStringArray()
+
+	* processActions.cc (ProcessManagerSymbol::createProcess): handle
+	nullptr return from makeZeroTerminatedString()
+	(ProcessManagerSymbol::makeStringArray): handle nullptr return
+	from makeZeroTerminatedString()
+
+2026-11-06  Saruman the White  <eker@eker10>
+
+	* pseudoThread-ppoll.cc (PseudoThread::processFds): added
+	DebugInfo()
+
+	* pseudoThread.cc (PseudoThread::doRead): added comment
+	(PseudoThread::doWrite): added comment
+	(PseudoThread::doError): added comment and call DebugInfo() rather
+	than CantAlways() do we can still run test suite on debug build
+	(PseudoThread::doHungUp): ditto
+	(PseudoThread::doCallback): added comment
+
+	* pseudoThreadSignal.cc (PseudoThread::dispatchChildRequests):
+	added DebugExit()
+
+	* pseudoThread-ppoll.cc (PseudoThread::processFds): added
+	DebugInfo()
+
+	* pseudoThread.cc (PseudoThread::eventLoop): added DebugEnter()
+
+2026-11-05  Saruman the White  <eker@eker10>
+
+	* pseudoThread.cc (PseudoThread::doError): change CantHappen() to
+	DebugAlways() so it doesn't terminate the process
+	(PseudoThread::doHungUp): ditto
+
+	* pseudoThreadSignal.cc (PseudoThread::dispatchChildRequests):
+	updated comment
+
+2026-11-03  Saruman the White  <eker@eker10>
+
+	* fileActions.cc (FileManagerSymbol::makeLink): fixed bug where
+	symlink() and link() were in the wrong branches of ?: operator
+
+	* directoryActions.cc (DirectoryManagerSymbol::getDirectoryEntry):
+	fix bug where DT_SOCK was being translated as directoryEntrySymbol
+	rather than socketEntrySymbol
+	(DirectoryManagerSymbol::getDirectoryEntry): treat any platform
+	specific value for d_type as DT_UNKNOWN
+
+	* socketStuff.cc (SocketManagerSymbol::createClientTcpSocket):
+	check that fd is supported by PseudoThread
+	(SocketManagerSymbol::createServerTcpSocket): check that fd is
+	supported by PseudoThread
+	(SocketManagerSymbol::acceptClient): check that fd returned by
+	accept() is supported by PseudoThread
+
+	* processActions.cc (ProcessManagerSymbol::createProcess): check
+	that ioSockets and errSockets are supported by PseudoThread
+
+	* pseudoThread.hh (PseudoThread::supported): added
+
+	* pseudoThread.cc (PseudoThread::purgeAllCallbackRequests): just
+	clear flags for simplicity - we don't depend on the owner and
+	prev/next links being cleared
+
+	* pseudoThread.cc (PseudoThread::clearFlags)
+	(PseudoThread::wantTo): Assert fd < MAX_NR_FDS
+
+	* pseudoThread.hh (class PseudoThread): closeFds() ->
+	closeFdsExcept()
+
+	* pseudoThread.cc (PseudoThread::purgeAllCallbackRequests): fix
+	bug where we were clearing next link in list before following it
+	(PseudoThread::closeFds): becomes closeFdsExcept()
+
+	* pseudoThread.hh (class PseudoThread): adde decl for closeFds()
+
+	* pseudoThread.cc (PseudoThread::closeFds): added
+
+	* pseudoThread.hh (class PseudoThread): added decl for
+	purgeAllCallbackRequests()
+
+	* pseudoThread.cc (PseudoThread::purgeAllCallbackRequests): added
+
+	* socketAsync.cc (SocketManagerSymbol::doRead): handle
+	EAGAIN/EWOULDBLOCK errors from read()
+
+	* streamManagerSymbol.cc (StreamManagerSymbol::doRead): added
+	comment that pipe might not be ready to read() after all
+	(StreamManagerSymbol::nonblockingGetLine): call flush() on both
+	cout and cerr
+
+	* socketManagerSymbol.hh (class SocketManagerSymbol): use override
+	on callback decls
+
+	* socketAsync.cc (SocketManagerSymbol::doWrite): handle
+	EAGAIN/EWOULDBLOCK errors from write(); don't Assert() that this
+	is not possible
+
+	* pseudoThread.hh (class PseudoThread): updated comments on
+	callback abstract function decls
+
+	* objectSystemRewritingContext.hh (class
+	ObjectSystemRewritingContext): formatting
+
+2026-11-02  Saruman the White  <eker@eker10>
+
+	* processActions.cc (ProcessManagerSymbol::createProcess): handle
+	early exit of read() on failureReturnPipe due to a signal (EINTR);
+	this fixes bug-eintr
+
+	* processStuff.cc (ProcessManagerSymbol::cleanUp): add comment to
+	explain why socket closing code is commented out
+	(ProcessManagerSymbol::doChildExit): added comment to explain why
+	sockets should not be closed here
+	(ProcessManagerSymbol::cleanUp): remove commented out code and
+	obsolete comment
+	(ProcessManagerSymbol::cleanUp): added comment to explain when
+	this is called
+
+	* processOutcomes.cc (ProcessManagerSymbol::exitedReply): deleted
+	commented out code
+
+2026-10-20  Saruman the White  <eker@eker10>
+
+	* pseudoThread-pselect.cc (PseudoThread::processFds): reorganized
+	to match pseudoThread-ppoll.cc reorganization
+
+	* objectSystemRewritingContext.cc
+	(ObjectSystemRewritingContext::externalRewrite): fix typo in comment
+
+	* pseudoThreadSignal.cc (PseudoThread::dispatchChildRequests):
+	don't block SIGCHLD here - we should only be called with SIGCHLD
+	already blocked
+
+	* pseudoThread-ppoll.cc (PseudoThread::processFds): reorganize so
+	that child exit events are processed after fd events; set wait
+	to zero if a SIGCHLD has already arrived an keep SIGCHLD blocked
+	until exits have been processed so if a process writes and exits
+	after ppoll() returns we won't process its exit until after we've
+	called ppoll() again and processed its fds
+
+2026-10-10  Saruman the White  <eker@eker10>
+
+	* timeActions.cc (TimeManagerSymbol::stopTimer): always send a
+	stoppedTimer reply, even if timer is already stopped (may have
+	timed out in one shot mode)
+
+2026-10-06  Saruman the White  <eker@eker10>
+
+	* pseudoThread.hh (class PseudoThread): updated decl for
+	sigchldHandler()
+
+	* pseudoThreadSignal.cc (PseudoThread::cancelChildExitCallback):
+	no need to block SIGCHLD now that we don't access childRequests in
+	the signal handler
+	(PseudoThread::requestChildExitCallback): set sa_flags = 0 and use
+	sa_handler rather than sa_sigaction now that we don't need the
+	extra arguments
+	(PseudoThread::sigchldHandler): only take one argument
+	(PseudoThread::requestChildExitCallback): set sa_mask for
+	cleanliness
+
+	* processStuff.cc (ProcessManagerSymbol::doChildExit): don't do
+	waitpid() here
+
+	* processManagerSymbol.hh (class ProcessManagerSymbol): updated
+	decl for doChildExit(), made it private
+
+	* pseudoThread.hh (struct ChildRequest): deleted exited flag
+	(class PseudoThread): updated decl for doChildExit()
+	(PseudoThread::ChildRequest::ChildRequest): don't set exited flag
+
+	* pseudoThreadSignal.cc (PseudoThread::sigchldHandler): don't
+	record which child exited because multiple events are coalesced
+	(PseudoThread::dispatchChildRequests): do waitpid() for each
+	pending request and pass status to doChildExit()
+
+2026-09-23  Saruman the White  <eker@eker10>
+
+	* processActions.cc (ProcessManagerSymbol::createProcess): fix
+	first of 3 bugs found by Claude by calling
+	close(failureReturnPipe[READ_END]) as soon as we hit EOF so it's
+	done whether or not execvp() succeeded
+
 2024-05-10  Steven Eker  <eker@pup>
 
 	* streamManagerSymbol.cc (StreamManagerSymbol::nonblockingGetLine):

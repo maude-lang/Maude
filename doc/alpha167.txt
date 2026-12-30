@@ -1,0 +1,173 @@
+Alpha 167 release notes
+========================
+
+New features
+============
+
+(1) An extension of the search command to restrict the search space using strategies.
+
+  <SearchCommand> ::= search <Term> <Arrow> <Term> [s.t. <Condition>] using <StrategyExpression> [such that <NameList> opaque]
+
+The new optional suffix "using <StrategyExpression>" limits the search to the subset of terms that can be reached by rewriting with the given strategy.
+However, the strategy-controlled rewrite graph is not a subgraph of the original rewrite graph, since a term may appear multiple times with different
+successors in different execution points of the strategy. The meaning of the arrows =>*, =>+, =>1, and =># is the same as in the standard search
+(for the restricted model), but =>! finds those states that are solutions to the strategy, i.e., where the strategy program halts.
+Indeed, "search t =>! X using α" is almost equivalent to "srewrite t using α".
+
+The show path, show path labels, show path states, and show search graph commands can also be used for the strategy-controlled search with the same
+syntax and output.
+
+The transitions of the strategy-controlled search graph are rule applications, like in the standard search command. However, aggregating the
+work done by a strategy can be sometimes convenient. The "such that name1, ..., namen opaque" suffix allows specifying one or more names of strategies
+whose complete execution will be seen as a single atomic step of the graph, labeled by the strategy. In other words, only the result of the "opaque" 
+strategy and not the intermediate states will be visible.
+
+More details on the strategy-controlled rewrite graph can be found in R. Rubio, N. Martí-Oliet, I. Pita, A. Verdejo. Strategies, model checking and
+branching-time properties in Maude. J. Log. Algebraic Methods Program. 123 (2021), and S. Eker, N. Martí-Oliet, J. Meseguer, R. Rubio, A. Verdejo.
+The Maude strategy language. J. Log. Algebraic Methods Program. 134 (2023).
+
+(2) The strategy-controlled search command is reflected at the metalevel with metaStrategySearch and metaStrategySearchPath:
+
+  op metaStrategySearch : Module Term Term Condition Qid Strategy QidSet Bound Nat ~> ResultTriple? [special (...)].
+  op metaStrategySearchPath : Module Term Term Condition Qid Strategy QidSet Bound Nat ~> Trace? [special (...)] .
+
+The first five and the last two arguments are the same as in metaSearch and metaSearchPath, but the sixth argument (of sort Strategy) is the
+metarepresentation of the strategy expression that controls rewriting, and the seventh argument (of sort QidSet) is the set of opaque strategy names.
+
+(3) An extension of the Maude LTL model checker to deal with strategy-controlled systems. The modelCheck operator in the MODEL-CHECKER module
+of the model-checker.maude file now takes a set of strategy-related model-checking options as third argument.
+
+  op modelCheck : State Formula ModelCheckOptionSet ~> ModelCheckResult [special (...)] .
+
+  sorts ModelCheckOption ModelCheckOptionSet .
+  subsort ModelCheckOption < ModelCheckOptionSet .
+  op using : Qid -> ModelCheckOption [ctor] .
+  op full-matchrew : -> ModelCheckOption [ctor] .
+  op opaque : Qid -> ModelCheckOption [ctor] .
+  op none : -> ModelCheckOptionSet [ctor] .
+  op __ : ModelCheckOptionSet ModelCheckOptionSet -> ModelCheckOptionSet [ctor assoc id: none] .
+
+When no option is given, modelCheck(S, F, none), the standard LTL model checker is invoked. For backwards compatibility, an overload with two arguments
+is provided
+
+  op modelCheck : State Formula -> ModelCheckResult .
+  eq modelCheck(S:[State], F:[Formula]) = modelCheck(S:[State], F:[Formula], none) .
+
+The strategy that controls rewriting is specified with the using('name) option, where "name" should be the name of a strategy without arguments
+defined in the module. In the strategy-controlled rewrite graph, the transitions are still rule applications, so the syntax of counterexamples is
+shared with the standard model checker. However, the special rule name "deadlock" is replaced by "solution" in the strategy case, since solutions
+of a strategy (the final state of a finite execution, what is obtained with srewrite) are not necessarily deadlocks. 
+
+Like in the strategy-controlled search command, opaque strategies can be specified with one or more opaque('name) options. Opaque strategy transitions
+would appear in counterexamples as strat('name) where "name" is the name of the strategy. Finally, the "full-matchrew" option enables the generation
+of the full interleaving combinations of parallel rewrite paths in any matchrew operator with more than one strategy. By default, the rewrites in the
+first subterm are executed before the rewrites in the second subterm, and so on. "full-matchrew", i.e. the concurrent semantics of matchrew, is not
+enabled by default because of its huge computational cost.
+
+This strategy-controlled model checker has previously existed as a separate extension of the Maude interpreter in https://github.com/fadoss/maudesmc.
+Their foundations are explained in the paper R. Rubio, N. Martí-Oliet, I. Pita, A. Verdejo. Model checking strategy-controlled systems in rewriting logic.
+Autom. Softw. Eng. 29(1): 7 (2022).
+
+(4) The extension of modelCheck is reproduced in the modelCheck+ operator for obtaining witnesses of existential properties
+in the MODEL-CHECK+ module:
+
+  op modelCheck+ : State Formula+ ModelCheckOptionSet ~> ModelCheck+Result .
+
+(5) A new module transformer AX-COH-COMPLETE, in the file ax-coh-complete.maude, that makes the variant equations and narrowing rules of a module
+explicitly coherent with respect to the associativity, commutativity, and identity axioms of its operators.
+
+Rewriting is extension aware, so a statement whose lefthand side has an associative operator f at the top also applies to any part of a longer f-term.
+Narrowing, variant generation, and variant unification are not: the narrowing rules and variant equations must be explicitly Ax-coherent, that is,
+they must include their extensions, in which new variables X and Y of the kind of f stand for the rest of the f-term:
+
+  AC, ACU   f(t1,...,tn,X) -> f(r,X)
+  A         f(X,t1,...,tn,Y) -> f(X,r,Y), f(X,t1,...,tn) -> f(X,r), and f(t1,...,tn,Y) -> f(r,Y)
+  AU        f(X,t1,...,tn,Y) -> f(X,r,Y)
+
+A statement is extended with respect to the associative operator at the top of its lefthand side, and with respect to each associative operator with
+identity of the kind of its lefthand side (with an ACU multiset operator __, the rule $ => c also needs the extension $ X => c X). Writing the extensions
+by hand is tedious and error-prone, since a statement may need extensions with respect to several operators, some of them declared in other modules.
+The transformer computes them.
+
+Only unconditional variant equations and unconditional narrowing rules are completed. Each of them is kept as it is, and its extensions are added
+with the new statement attribute extension, allowed only on unconditional equations and rules. Statements with this attribute are not used by reduce,
+rewrite, search, and the other commands that rewrite, so that rewriting is not affected, but variant generation and variant unification use the
+equations with the variant attribute, and narrowing the rules with the narrowing attribute. (The nonexec attribute would not do for equations, since
+variant generation ignores nonexec equations.) The extensions keep the label and the other attributes of the original statement, plus extension. The
+other statements are left as they are.
+
+For example, consider a vending machine without a top operator, so that the rules and the equation apply to parts of the multiset of coins and items:
+
+  mod NARROWING-VM-NOTOP is
+    sorts Coin Item Marking Money State .
+    subsort Coin < Money .
+    op empty : -> Money .
+    op __ : Money Money -> Money [assoc comm id: empty] .
+    subsort Money Item < Marking .
+    op __ : Marking Marking -> Marking [assoc comm id: empty] .
+    subsort Marking < State .
+    ops $ q : -> Coin .
+    ops a c : -> Item .
+    rl [buy-c] : $ => c [narrowing] .
+    rl [buy-a] : $ => a q [narrowing] .
+    eq [change] : q q q q = $ [variant] .
+  endm
+
+With three quarters, the money $ gives exactly an apple and a cake: q q q $ becomes a q q q q by buy-a, which is a $ by change, which becomes a c
+by buy-c. However, narrowing does not find it, because the lefthand side $ of buy-a does not unify with q q q M modulo ACU:
+
+  Maude> vu-narrow [1, 4] in NARROWING-VM-NOTOP : q q q M:Money =>* a c .
+  No solution.
+
+In the completed module, the rules and the variant equation are kept, and their extensions are added with the extension attribute:
+
+  Maude> make NARROWING-VM-NOTOP-AC is AX-COH-COMPLETE[NARROWING-VM-NOTOP] endm
+  Maude> show eqs NARROWING-VM-NOTOP-AC .
+  eq [change] : q q q q = $ [variant] .
+  eq [change] : q q q q X@@@:[State] = $ X@@@:[State] [variant extension] .
+  Maude> show rls NARROWING-VM-NOTOP-AC .
+  rl [buy-c] : $ => c [narrowing] .
+  rl [buy-a] : $ => a q [narrowing] .
+  rl [buy-c] : $ X@@@:[State] => c X@@@:[State] [narrowing extension] .
+  rl [buy-a] : $ X@@@:[State] => a q X@@@:[State] [narrowing extension] .
+
+(show eqs also shows the equations of BOOL, omitted here.) Narrowing in the completed module finds the solution:
+
+  Maude> vu-narrow [1, 4] in NARROWING-VM-NOTOP-AC : q q q M:Money =>* a c .
+  Solution 1
+  state: a c %1:Money
+  accumulated substitution:
+  M:Money --> $ %1:Money
+  variant unifier:
+  %1:Money --> empty
+
+The only option, vbles=S, names the new variables XS and YS instead of the default X@@@ and Y@@@:
+
+  Maude> make NARROWING-VM-NOTOP-AC2 is AX-COH-COMPLETE[NARROWING-VM-NOTOP](vbles=#) endm
+  Maude> show rls NARROWING-VM-NOTOP-AC2 .
+  rl [buy-c] : $ => c [narrowing] .
+  rl [buy-a] : $ => a q [narrowing] .
+  rl [buy-c] : $ X#:[State] => c X#:[State] [narrowing extension] .
+  rl [buy-a] : $ X#:[State] => a q X#:[State] [narrowing extension] .
+
+The imports of the module are completed too, recursively and with the same option, except BOOL, which has no variant equations or narrowing rules and
+is kept as it is, so that it can be included automatically. The transformer does not handle bound parameters, since narrowing and variant computations
+are used on modules whose parameters are all instantiated: a module that imports an instantiation with a parameter of the module among its arguments,
+such as LIST{X} in BIN{X :: TRIV}, cannot be completed, but its instances, such as BIN{Nat}, can. Since Maude does not support unification modulo
+associativity with only a left or only a right identity, statements are not extended with respect to such operators, and a warning is given when a
+variant equation or narrowing rule has their kind.
+
+
+Other changes
+=============
+
+(1) Strategy definitions can now be specified a label after the initial keyword, like in equations and rules.
+
+  sd [label] : A := S .
+  csd [label] : A := S if C .
+
+
+Bug fixes
+=========
+
+Fixes for several bugs, many of them reported by Julia Sapiña with Claude assistance. They include parsing issues, the nondeterministic order of ambiguous parses, ignored renamings, memory leaks, typos in message, etc.

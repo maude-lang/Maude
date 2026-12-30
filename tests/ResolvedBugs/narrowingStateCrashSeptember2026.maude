@@ -1,0 +1,52 @@
+*** Claude discovered bug: narrowing-state-crash
+
+set show timing off .
+set show advisories off .
+
+*** Maude internal error: a cached metaNarrowingApply state is resumed after
+*** the module's minimum substitution size has grown.  See
+*** narrowing-state-crash.md.  Maude alpha165, macOS arm64.  Loading this file,
+*** the third command dies with "Maude internal error".
+***
+*** Command 1 creates and caches the narrowing state for t: solution 0 is fine.
+*** Command 2 compiles a pattern with 8 variables, more than any statement of M
+*** has, which raises the module's minimum substitution size; the match fails.
+*** Command 3 resumes the cached state: NarrowingSearchState2::getNarrowedDag
+*** re-reads the new size and clears slots up to it in a Substitution that was
+*** allocated with the old one.
+***
+*** A pattern with 4 variables, as many as the rule, does not crash; 8 does.
+*** Compiling the big pattern before command 1 does not crash.  Without command
+*** 2, solutions 0, 1 and 2 come out and 3 is failure.
+
+set include BOOL off .
+
+mod M is
+  sorts Bool Id Msg MsgList Attr AttrSet Obj Conf .
+  subsort Msg < MsgList .
+  subsort Attr < AttrSet .
+  subsort Obj < Conf .
+  ops tt ff : -> Bool [ctor] .
+  op m : Id Id -> Msg [ctor] .
+  op _@_ : MsgList MsgList -> MsgList [ctor assoc] .
+  op k : MsgList -> Attr [ctor] .
+  op _,_ : AttrSet AttrSet -> AttrSet [ctor assoc comm] .
+  op <_|_> : Id AttrSet -> Obj [ctor] .
+  op __ : Conf Conf -> Conf [ctor assoc comm] .
+  op f : Id Conf -> Bool .
+  rl [r] : f(X:Id, C:Conf < P:Id | A:AttrSet >) => f(X:Id, C:Conf) [narrowing] .
+endm
+
+set include BOOL on .
+
+fmod CRASH is
+  protecting META-LEVEL .
+  op t : -> Term .
+  eq t = 'f['$0:Id, '__['$1:Conf, '<_|_>['$2:Id, '_`,_['$3:AttrSet, 'k['_@_['m['$4:Id, '$5:Id], '$6:MsgList]]]]]] .
+  op p : -> Term .
+  eq p = '_`,_['W1:AttrSet, 'W2:AttrSet, 'W3:AttrSet, 'W4:AttrSet, 'W5:AttrSet, 'W6:AttrSet, 'W7:AttrSet, 'W8:AttrSet] .
+endfm
+
+red in CRASH : metaNarrowingApply(upModule('M, false), t, empty, '#, none, 0) .
+red in CRASH : metaXmatch(upModule('M, false), p, 'tt.Bool, nil, 0, unbounded, 0) .
+red in CRASH : metaNarrowingApply(upModule('M, false), t, empty, '#, none, 1) .

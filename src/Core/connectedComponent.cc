@@ -34,6 +34,7 @@
 
 //      core class definitions
 #include "namedEntity.hh"
+#include "memoryInfo.hh"
 
 //      core class definitions
 #include "sort.hh"
@@ -67,7 +68,23 @@ ConnectedComponent::ConnectedComponent(Sort* firstSort)
       firstSort->getModule()->markAsBad();
       return;
     }
-  for (int i = sortCount - 1; i >= 0; i--)
+  //
+  //	User sorts are indexed 1,..., n
+  //	Error sort is 0
+  //
+  Index maxSupportedUserSorts = std::numeric_limits<MemoryInfo::HalfWord>::max();
+  Index nrUsersSorts = sortCount - 1;
+  if (nrUsersSorts > maxSupportedUserSorts)
+    {
+      IssueWarning("the connected component in the sort graph that contains sort " <<
+		   QUOTE(firstSort) << " has " << nrUsersSorts <<
+		   " sorts which is greater than the maximum " << maxSupportedUserSorts <<
+		   " user sorts per component supported on this platform.");
+      firstSort->getModule()->markAsBad();
+      return;
+    }
+
+  for (Index i = nrUsersSorts; i >= 0; --i)
     sorts[i]->computeLeqSorts();
 
   lastAllocatedMatchIndex = 0;

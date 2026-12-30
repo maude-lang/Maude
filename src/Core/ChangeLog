@@ -1,3 +1,100 @@
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* module.cc (Module::stackMachineCompile): don't call
+	stackMachineCompile() on nonexec equations because their rhs has
+	not been compiled which is a prerequisite for
+	stackMachineCompile()
+
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* compoundCycleSubproblem.cc (CompoundCycleSubproblem::solve):
+	restore substitution and pending stack after a failed call to
+	computeSolvedForm()
+
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* sortConstraintTable.hh
+	(SortConstraintTable::constrainToExactSort): deleted - its
+	functionality is already in constrainToSmallerSort()
+
+	* memoryInfo.hh (class MemoryInfo): use std::conditional<> to
+	define HalfWord according to pointer size
+
+	* connectedComponent.cc (ConnectedComponent::ConnectedComponent):
+	check for too many user sorts in component
+
+	* memoryInfo.hh (class MemoryInfo): use HalfWord to abstract short
+	for half word quantities
+	(MemoryInfo::getHalfWord): return HalfWord
+	(MemoryInfo::setHalfWord): take HalfWord
+
+	* sort.cc (Sort::processSubsorts): use range for
+	(Sort::registerConnectedSorts): use range for; set
+	nrUnresolvedSupersorts even for maximal sorts
+
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* memoryBlock.hh: typo
+
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* narrowingVariableInfo.hh (NarrowingVariableInfo::setBaseSlot):
+	added
+	(NarrowingVariableInfo::getBaseSlot): added
+	(class NarrowingVariableInfo): added data member firstSlot
+	(NarrowingVariableInfo::NarrowingVariableInfo): take a baseSlot
+	arg to ensure firstSlot is initialized
+	(class NarrowingVariableInfo): added comment to explain the need
+	for firstSlot
+
+2026-11-24  Saruman the White  <eker@eker10>
+
+	* ruleTable.cc (RuleTable::applyRules): don't use extension rules
+	(RuleTable::compileRules): don't compile lhs of rules with
+	extension attribute
+
+	* equationTable.cc (EquationTable::applyReplace): don't apply
+	extension equations
+	(EquationTable::applyReplaceNoOwise): ditto
+	(EquationTable::compileEquations): don't compile lhs of equations with
+	the extension attribute
+
+2026-10-14  Saruman the White  <eker@eker10>
+
+	* rule.cc (Rule::getNonExtLhsAutomaton): call requireAllMatches()
+	(Rule::getExtLhsAutomaton): call requireAllMatches()
+	(Rule::compile): don't add lhs variable to condition variables
+
+	* strategyDefinition.cc (StrategyDefinition::preprocess): call
+	requireAllMatches() rather than add lhs variables to condition
+	variables
+
+	* variableInfo.hh (class VariableInfo): made fragmentNumber a
+	short
+	(class VariableInfo): added data member allMatchesRequired
+	(VariableInfo::requireAllMatches): added
+	(VariableInfo::allMatchesRequired): added
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* sortConstraintTable.cc (SortConstraintTable::sortConstraintLt):
+	local_inline -> FORCE_INLINE
+
+2026-08-20  Saruman the White  <eker@eker10>
+
+	* groundRhsAutomaton.cc (GroundRhsAutomaton::GroundRhsAutomaton):
+	moved here
+
+	* groundRhsAutomaton.hh (GroundRhsAutomaton::GroundRhsAutomaton):
+	call markEager() since we don't expect this to have been done for
+	a rhs
+
+	* groundRhsAutomaton.cc: created
+
+2026-08-19  Saruman the White  <eker@eker10>
+
+	* groundRhsAutomaton.hh: created
+
 2026-02-11  Saruman the White  <eker@eker10>
 
 	* eqRewriter.hh (class EqRewriter): eqRewrite2() -> eqRewrite()
@@ -4973,7 +5070,7 @@
 1999-10-14  Steven Eker  <eker@goo.csl.sri.com>
 
 	* sortConstraintTable.hh (class SortConstraintTable): added decl
-	for constraintToExactSort()
+	for constrainToExactSort()
 	(constrainToSmallerSort): commented out as temporary measure
 	(constrainToExactSort): added
 

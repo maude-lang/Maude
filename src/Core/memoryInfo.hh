@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -34,6 +34,7 @@ class MemoryInfo
   NO_COPYING(MemoryInfo);
 
 public:
+  typedef std::conditional<sizeof(void*) == 8, std::int32_t, std::int16_t>::type HalfWord;
   //
   //	Flags 1, 2, 4, 8, 16 and 32 are available for derived classes.
   //	Flags 64 and 128 are reserved for garbage collector.
@@ -73,8 +74,8 @@ public:
   //
   //	Access to the unused byte and half word.
   //
-  int getHalfWord() const;
-  void setHalfWord(int hw);
+  HalfWord getHalfWord() const;
+  void setHalfWord(HalfWord hw);
   int getByte() const;
   void setByte(int bt);
 
@@ -94,7 +95,7 @@ protected:
 private:
   Ubyte flags;
   Byte byte;
-  short halfWord;
+  HalfWord halfWord;
 };
 
 inline bool
@@ -174,14 +175,14 @@ MemoryInfo::initFlags(int flagSet)
   flags = flagSet;
 }
 
-inline int
+inline MemoryInfo::HalfWord
 MemoryInfo::getHalfWord() const
 {
   return halfWord;
 }
 
 inline void
-MemoryInfo::setHalfWord(int hw)
+MemoryInfo::setHalfWord(HalfWord hw)
 {
   halfWord = hw;
 }

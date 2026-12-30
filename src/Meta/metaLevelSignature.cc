@@ -197,6 +197,7 @@
      MACRO(variantAttrSymbol, Symbol, 0, 0)
      MACRO(narrowingSymbol, Symbol, 0, 0)
      MACRO(nonexecSymbol, Symbol, 0, 0)
+     MACRO(extensionSymbol, Symbol, 0, 0)
      MACRO(printSymbol, FreeSymbol, 0, 1)
 
      MACRO(emptyAttrSetSymbol, Symbol, 0, 0)
@@ -305,6 +306,7 @@
      MACRO(narrowingApplyResultSymbol, FreeSymbol, 0, 7)
      MACRO(narrowingSearchResultSymbol, FreeSymbol, 0, 6)
      MACRO(traceStepSymbol, FreeSymbol, 0, 3)
+     MACRO(traceStrategyStepSymbol, FreeSymbol, 0, 3)
      MACRO(nilTraceSymbol, Symbol, 0, 0)
      MACRO(traceSymbol, Symbol, SymbolType::ASSOC, 2)
      MACRO(narrowingStepSymbol, FreeSymbol, 0, 7)

@@ -186,10 +186,10 @@ bool
 SyntacticView::handleTermAndExprMappings()
 {
   messages.clear();  // clear out any old messages in case we are reevaluating
-  if (opTermList.empty() && stratExprList.empty())
-    return true;  // nothing to do
   if (!varDecls.empty() && !handleVarDecls())
     return false;  // bad variable declaration
+  if (opTermList.empty() && stratExprList.empty())
+    return true;  // nothing to do
 
   ImportModule* fromTheory = getFromTheory();
   ImportModule* toModule = getToModule();
@@ -261,15 +261,18 @@ SyntacticView::handleTermAndExprMappings()
       for (const BubblePair& bpair : stratExprList)
 	{
 	  StrategyExpression* from = fromTheory->parseStrategyExpr(bpair.fromBubble);
-	  CallStrategy* callFrom = static_cast<CallStrategy*>(from);
-	  if (callFrom == 0)
+	  CallStrategy* callFrom = dynamic_cast<CallStrategy*>(from);
+	  if (callFrom == nullptr)
 	    {
+	      IssueWarning(LineNumber(bpair.fromBubble[0].lineNumber()) <<
+			   ": left-hand side " << QUOTE(from) <<
+			   " of strat-to-expr mapping is not a strategy call.");
 	      delete from;
 	      result = false;
 	      break;
 	    }
 	  StrategyExpression* toExpr = toModule->parseStrategyExpr(bpair.toBubble, 1);
-	  if (toExpr == 0)
+	  if (toExpr == nullptr)
 	    {
 	      delete from;
 	      result = false;
@@ -317,7 +320,7 @@ SyntacticView::showView(ostream& s)
     }
   s << " from " << getFrom() << " to " << getTo() << " is\n";
   printRenaming(s, "  ", " .\n  ");
-  if (getNrSortMappings() + getNrOpMappings() + getNrClassMappings() > 0)
+  if (getNrSortMappings() + getNrOpMappings() + getNrStratMappings() + getNrClassMappings() > 0)
     s << " .\n";
   if (!varDecls.empty())
     {
@@ -380,7 +383,7 @@ SyntacticView::showProcessedView(ostream& s)
   toModule->printModuleExpression(s, false);
   s << " is\n";
   printRenaming(s, "  ", " .\n  ", true);
-  if (getNrSortMappings() + getNrOpMappings() > 0)
+  if (getNrSortMappings() + getNrOpMappings() + getNrStratMappings() > 0)
     s << " .\n";
   //
   //	Print from aliases.
@@ -391,9 +394,9 @@ SyntacticView::showProcessedView(ostream& s)
   //	We need to swap in our own aliases, even if they're empty
   //	if only to get rid of the modules' own aliases.
   //
-  MixfixParser* savedFromTheoryParser = 0;
+  MixfixParser* savedFromTheoryParser = nullptr;
   fromTheory->swapVariableAliasMap(fromTheoryVariableAliases, savedFromTheoryParser);
-  MixfixParser* savedToModuleParser = 0;
+  MixfixParser* savedToModuleParser = nullptr;
   toModule->swapVariableAliasMap(toModuleVariableAliases, savedToModuleParser);
 
   for (const auto& i : getOpTermMap())
@@ -407,7 +410,7 @@ SyntacticView::showProcessedView(ostream& s)
   //	Restore original variable aliases. Check that we didn't generate parsers.
   //
   fromTheory->swapVariableAliasMap(fromTheoryVariableAliases, savedFromTheoryParser);
-  Assert(savedFromTheoryParser == 0, "unexpected new from-theory parser");
+  Assert(savedFromTheoryParser == nullptr, "unexpected new from-theory parser");
   toModule->swapVariableAliasMap(toModuleVariableAliases, savedToModuleParser);
-  Assert(savedToModuleParser == 0, "unexpected new to module-parser");
+  Assert(savedToModuleParser == nullptr, "unexpected new to-module parser");
 }

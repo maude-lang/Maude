@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -113,6 +113,11 @@ SocketManagerSymbol::createClientTcpSocket(FreeDagNode* message, ObjectSystemRew
       //
       const Rope& address = safeCast(StringDagNode*, addressArg)->getValue();
       char* addressStr = address.makeZeroTerminatedString();
+      if (addressStr == nullptr)
+	{
+	  errorReply("nul character in address", message, context);
+	  return true;
+	}
       hostent* record = gethostbyname(addressStr);  // HACK - might block
       delete [] addressStr;
       if (record == 0)
@@ -130,6 +135,12 @@ SocketManagerSymbol::createClientTcpSocket(FreeDagNode* message, ObjectSystemRew
 	  const char* errText = strerror(errno);
 	  DebugAdvisory("unexpected socket() error: " << errText);
 	  errorReply(errText, message, context);
+	  return true;
+	}
+      if (!PseudoThread::supported(fd))
+	{
+	  close(fd);
+	  errorReply("file descriptor too large", message, context);
 	  return true;
 	}
       //
@@ -203,6 +214,12 @@ SocketManagerSymbol::createServerTcpSocket(FreeDagNode* message, ObjectSystemRew
 	  const char* errText = strerror(errno);
 	  DebugAdvisory("unexpected socket() error: " << errText);
 	  errorReply(errText, message, context);
+	  return true;
+	}
+      if (!PseudoThread::supported(fd))
+	{
+	  close(fd);
+	  errorReply("file descriptor too large", message, context);
 	  return true;
 	}
       //
@@ -286,6 +303,12 @@ SocketManagerSymbol::acceptClient(FreeDagNode* message, ObjectSystemRewritingCon
 	  while (r == -1 && errno == EINTR);
 	  if (r >= 0)
 	    {
+	      if (!PseudoThread::supported(r))
+		{
+		  close(r);
+		  errorReply("file descriptor too large", message, context);
+		  return true;
+		}
 	      if (setNonblockingFlag(r, message, context))
 		{
 		  acceptedClientReply(inet_ntoa(sockName.sin_addr), r, message, context);
@@ -357,10 +380,14 @@ SocketManagerSymbol::send(FreeDagNode* message, ObjectSystemRewritingContext& co
 		}
 	      return true;
 	    }
-	  as.textArray = text.makeZeroTerminatedString();
-	  as.unsent = as.textArray;
+	  //
+	  //	text may contain nul characters so we can't use makeZeroTerminatedString()
+	  //
 	  as.nrUnsent = text.length();
 	  Assert(as.nrUnsent > 0, "no characters to send");
+	  as.textArray = new char[as.nrUnsent];
+	  text.copy(as.textArray);
+	  as.unsent = as.textArray;
 	  //
 	  //	Write some characters to the socket; we might get interrupted
 	  //	and have to restart.
@@ -384,8 +411,7 @@ SocketManagerSymbol::send(FreeDagNode* message, ObjectSystemRewritingContext& co
 		  //
 		  sentMsgReply(message, context);
 		  //
-		  //	We have responsibility for deleting the char array
-		  //	we got from Rope::makeZeroTerminatedString()
+		  //	Delete the character array we allocated at the outset.
 		  //
 		  delete [] as.textArray;
 		  as.textArray = 0;

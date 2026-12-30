@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2020-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2020-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -79,11 +79,12 @@ InterpreterManagerSymbol::receiveMessage(int socketId)
 	n = read(socketId, buffer, READ_BUFFER_SIZE);
       while (n == -1 && errno == EINTR);
       Assert(n != -1, "unexpected read failure: " << strerror(errno));
-      if (n == 0)
+      if (n <= 0)
 	{
 	  //
-	  //	EOF means parent must have closed socket so we
-	  //	need to exit.
+	  //	Zero characters read is means EOF so the socket must be closed.
+	  //	With a blocking read(), n == -1 shouldn't happen but we treat
+	  //	an error as a closed socket in the release build.
 	  //
 	  exit(UserLevelRewritingContext::SOCKET_CLOSED);
 	}
@@ -125,6 +126,7 @@ InterpreterManagerSymbol::sendMessage(int socketId, const Rope& message)
 {
   Rope::size_type length = message.length();
   char* charArray = message.makeZeroTerminatedString();
+  Assert(charArray != nullptr, "bad message");
   charArray[length] = EOT;  // change NUL to EOT
   
   ssize_t nrUnsent = length + 1;
@@ -135,6 +137,16 @@ InterpreterManagerSymbol::sendMessage(int socketId, const Rope& message)
       do
 	n = write(socketId, p, nrUnsent);
       while (n == -1 && errno == EINTR);
+      if (n <= 0)
+	{
+	  //
+	  //	Returning 0 characters sent is undefined for a socket.
+	  //	This is a blocking write() so n == -1 probably means EPIPE.
+	  //	We don't bother testing, and instead treat all errors as
+	  //	a closed socket.
+	  //
+	  exit(UserLevelRewritingContext::SOCKET_CLOSED);
+	}
       p += n;
       nrUnsent -= n;
     }
@@ -152,19 +164,25 @@ InterpreterManagerSymbol::becomeRemoteInterpreter(int socketId,
   for (;;)
     {
       Rope request = receiveMessage(socketId);
+      DagNode* d = m->deserialize(request);
+      if (d == nullptr)
+	{
+	  //
+	  //	If a message is corrupted passing through the socket
+	  //	we exit rather than attempting to recover.
+	  //
+	  exit(UserLevelRewritingContext::CORRUPT_MESSAGE_RECEIVED);
+	}
       //
       //	Deserialized dag is vulnerable to the garbage collector so
       //	protect it.
       //
-      DagRoot requestDag(m->deserialize(request));
+      DagRoot requestDag(d);
       //
       //	We only support message symbols in the free theory.
       //
-      DagNode* replyDag = handleMessage(safeCast(FreeDagNode*, requestDag.getNode()),
-					context,
-					interpreter);
+      DagNode* replyDag = handleMessage(safeCastNonNull<FreeDagNode*>(d), context, interpreter);
       Rope reply = m->serialize(replyDag);
-      //cerr << "reply = " << reply << endl;
       sendMessage(socketId, reply);
     }
 }
@@ -202,6 +220,8 @@ InterpreterManagerSymbol::handleMessage(FreeDagNode* message,
     return srewriteTerm(message, context, interpreter);
   else if (s == getSearchResultMsg || s == getSearchResultAndPathMsg)
     return getSearchResult(message, context, interpreter);
+  else if (s == getStrategySearchResultMsg || s == getStrategySearchResultAndPathMsg)
+    return getStrategySearchResult(message, context, interpreter);
   //
   //	Unification.
   //

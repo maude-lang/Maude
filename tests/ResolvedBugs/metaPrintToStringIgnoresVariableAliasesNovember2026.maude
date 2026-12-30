@@ -1,0 +1,21 @@
+Clause discovered bug: metaprinttostring-ignores-variable-aliases
+
+set show timing off .
+set show advisories off .
+
+*** The variable C2 is declared in the second argument of both calls.
+*** metaPrettyPrint drops its sort, metaPrintToString keeps it.
+
+fmod VM is
+  sorts Coin Marking .
+  subsort Coin < Marking .
+  op $ : -> Coin .
+  op __ : Marking Marking -> Marking [assoc comm] .
+endfm
+
+fmod G is
+  pr META-LEVEL .
+endfm
+
+red metaPrettyPrint(upModule('VM, false), 'C2:Coin, '__['$.Coin, '__['C1:Coin, 'C2:Coin]], mixfix) .
+red metaPrintToString(upModule('VM, false), 'C2:Coin, '__['$.Coin, '__['C1:Coin, 'C2:Coin]], mixfix, none) .

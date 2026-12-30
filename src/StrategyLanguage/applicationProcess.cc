@@ -46,6 +46,7 @@
 //	higher class definitions
 #include "assignmentConditionFragment.hh"
 #include "rewriteConditionFragment.hh"
+#include "strategyTransitionGraph.hh"
 
 //	strategy language class definitions
 #include "strategicSearch.hh"
@@ -115,8 +116,8 @@ ApplicationProcess::ApplicationProcess(StrategicSearch& searchObject,
       //
       if (strategy->areSubsDagsReduced())
 	{
-	  for (int i = 0; i < nrValues; ++i)
-	    values[i].getDag()->computeBaseSortForGroundSubterms(false);
+	  for (CachedDag& cdag : values)
+	    cdag.getDag()->computeBaseSortForGroundSubterms(false);
 	  strategy->setSubsDagsReduced();
 	}
 
@@ -128,15 +129,16 @@ ApplicationProcess::ApplicationProcess(StrategicSearch& searchObject,
 
 ApplicationProcess::~ApplicationProcess()
 {
-  int nrValues = instedSubstitution.size();
-  for (int i = 0; i < nrValues; i++)
-    delete instedSubstitution[i];
+  for (DagRoot* dagRoot : instedSubstitution)
+    delete dagRoot;
 }
 
 StrategicExecution::Survival
 ApplicationProcess::run(StrategicSearch& searchObject)
 {
-  if (rewriteState->findNextRewrite())
+  bool found = rewriteState->findNextRewrite();
+  searchObject.getContext()->transferCountFrom(*rewriteState->getContext());
+  if (found)
     {
       Rule* rule = rewriteState->getRule();
       if (strategy->getLabel() != UNDEFINED && rule->hasCondition())
@@ -146,8 +148,7 @@ ApplicationProcess::run(StrategicSearch& searchObject)
 	  //
 	  int nrStrategies = strategy->getStrategies().size();
 	  int nrRewriteFragments = 0;
-	  const Vector<ConditionFragment*>& condition = rule->getCondition();
-	  for (ConditionFragment* cf : condition)
+	  for (ConditionFragment* cf : rule->getCondition())
 	    {
 	      if (dynamic_cast<RewriteConditionFragment*>(cf))
 		++nrRewriteFragments;
@@ -187,7 +188,15 @@ ApplicationProcess::run(StrategicSearch& searchObject)
 				      rule);
 	  if (resultIndex != NONE)
 	    {
-	      (void) new DecompositionProcess(resultIndex, pending, this, this);
+	      StrategyTransitionGraph* graph = getOwner()->getTransitionGraph();
+
+	      if (graph == nullptr)
+	        (void) new DecompositionProcess(resultIndex, pending, this, this);
+
+	      else
+		// Announces to the model checker that a new state has been reached
+		graph->commitState(resultIndex, pending, this, rule);
+
 	      return SURVIVE;  // stick around to look for another rewrite
 	    }
 	}
@@ -290,7 +299,7 @@ ApplicationProcess::resolveRemainingConditionFragments(StrategicSearch& searchOb
   for (; fragmentNr < nrFragments; ++fragmentNr)
     {
       ConditionFragment* fragment = fragments[fragmentNr];
-      if (dynamic_cast<RewriteConditionFragment*>(fragment) != 0)
+      if (dynamic_cast<RewriteConditionFragment*>(fragment) != nullptr)
 	{
 	  (void) new RewriteTask(searchObject,
 				 rewriteState,
@@ -383,7 +392,15 @@ ApplicationProcess::resolveRemainingConditionFragments(StrategicSearch& searchOb
   int resultIndex = doRewrite(searchObject, rewriteState, redexIndex, extensionInfo, substitutionSoFar, rule);
   if (resultIndex != NONE)
     {
-      (void) new DecompositionProcess(resultIndex, pending, taskSibling, other);
+      StrategyTransitionGraph* graph = taskSibling->getOwner()->getTransitionGraph();
+
+      if (graph == nullptr)
+	(void) new DecompositionProcess(resultIndex, pending, taskSibling, other);
+
+      else
+	// Announces to the model checker that a new state has been reached
+	graph->commitState(resultIndex, pending, taskSibling, rule);
+
       return SURVIVE;  // stick around to look for another rewrite
     }
   return DIE;  // only happens when we are aborting

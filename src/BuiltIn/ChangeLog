@@ -1,3 +1,51 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* sortTestSymbol.cc (SortTestSymbol::eqRewrite): deleted call to
+	constrainToExactSort() since either reduce() or computeTrueSort()
+	will make an equivalent call; not that we should never take the
+	computeTrueSort() path now that we don't support lazy sort test
+	operators
+
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* stringOpSymbol.cc (StringOpSymbol::ropeToNumber): Assert() that
+	makeZeroTerminatedString() didn't return nullptr in 3 places
+	because we already check what characters will be in the string
+
+	* matrixOpSymbol.cc (MatrixOpSymbol::downAlgorithm): check for
+	makeZeroTerminatedString() returning nullptr
+
+	* stringSymbol.hh (class StringSymbol): added decl for
+	getNonemptyNulFreeString()
+
+	* stringSymbol.cc (StringSymbol::getNonemptyNulFreeString): added
+
+2026-11-12  Saruman the White  <eker@eker10>
+
+	* counterSymbol.cc (CounterSymbol::ruleRewrite): don't call
+	tracePostRuleRewrite() since the convention for both rew and
+	frew/erew is that the caller calls tracePostRuleRewrite()
+
+2026-09-23  Saruman the White  <eker@eker10>
+
+	* numberOpSymbol.cc (NumberOpSymbol::eqRewrite): fix Claude
+	discovered bug: don't allow zero modulus for modExp()
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* stringOpSymbol.cc (StringOpSymbol::eqRewrite): use NO_INLINE
+
+2026-09-16  Saruman the White  <eker@eker10>
+
+	* stringOpSymbol.cc (StringOpSymbol::eqRewrite): force no inlining
+
+2026-09-14  Saruman the White  <eker@eker10>
+
+	* stringOpSymbol.cc (StringOpSymbol::eqRewrite): rewritten to
+	avoid excess iterator copies
+	(StringOpSymbol::eqRewrite): moved reduce() calls to outer
+	eqRewrite() function to avoid pile up of huge stack frames
+
 2026-03-26  Saruman the White  <eker@eker10>
 
 	* sortTestSymbol.hh (class SortTestSymbol): deleted decl for 2 arg

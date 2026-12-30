@@ -64,14 +64,20 @@ public:
 private:
   struct RemoteInterpreter
   {
+    ~RemoteInterpreter();
+
     pid_t processId;
     int ioSocket;
     int errSocket;
     //
+    //	To record if we terminated the interpreter ourself because of a corrupt reply.
+    //
+    bool corruptReplyReceived = false;
+    //
     //	To handle nonblocking send.
     //
-    char* charArray;  // full message
-    const char* unsent;  // point to first unsent character
+    char* charArray = nullptr;  // full message
+    const char* unsent = nullptr;  // pointer to first unsent character
     Rope::size_type nrUnsent;  // number of unsent characters
     //
     //	To handle async replies from remote interpreter.
@@ -94,9 +100,9 @@ private:
   //
   //	Overridden methods from PseudoThread.
   //
-  void doRead(int fd);
-  void doWrite(int fd);
-  void doChildExit(pid_t childPid);
+  void doRead(int fd) override;
+  void doWrite(int fd) override;
+  void doChildExit(pid_t childPid, int wstatus) override;
 
   static RewritingContext* term2RewritingContext(Term* term, RewritingContext& context);
 
@@ -128,7 +134,10 @@ private:
 				       FreeDagNode* message,
 				       RewritingContext& context,
 				       bool depthFirst) const;
-  
+  StrategySequenceSearch* makeStrategySequenceSearch(ImportModule* m,
+						     FreeDagNode* message,
+						     RewritingContext& context) const;
+
   DagNode* makeNarrowingSearchPath(ImportModule* m, NarrowingSequenceSearch3* state) const;
 
   bool quit(FreeDagNode* message, ObjectSystemRewritingContext& context);
@@ -262,6 +271,9 @@ private:
 				    ObjectSystemRewritingContext& context,
 				    bool returnPath,
 				    Interpreter* interpreter);
+  DagNode* getStrategySearchResult(FreeDagNode* message,
+				   ObjectSystemRewritingContext& context,
+				   Interpreter* interpreter);
   DagNode* upRewriteCount(const RewritingContext* context);
   void errorReply(const Rope& errorMessage,
 		  FreeDagNode* originalMessage,

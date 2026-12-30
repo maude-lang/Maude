@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2017 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -47,7 +47,8 @@ public:
   void pop();
 
   VariableDagNode* makeFreshVariable(Term* baseVariable, const mpz_class& number);
-
+  static bool looksLikeFreshVariable(int code, mpz_class& number);
+  
 private:
   //
   //	We identify Maude variables that correspond to SMT variables by a pair

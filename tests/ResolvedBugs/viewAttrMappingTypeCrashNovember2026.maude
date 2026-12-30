@@ -1,0 +1,35 @@
+*** Claude discovered bug: view-attr-mapping-type-crash
+
+set show advisories off .
+
+*** An attribute mapping with a type, attr guts : Elt to contents, in a view is a Maude
+*** internal error as the view is read. Without the type, attr guts to contents, the view is
+*** accepted, and the same typed mapping in a renaming is accepted too.
+
+oth CONTAINER is
+  sort Elt .
+  class Container | guts : Elt .
+endoth
+
+omod NATBAG is
+  pr NAT .
+  class NatBag | contents : Nat .
+endom
+
+omod RENAMED is
+  pr NATBAG * (attr contents : Nat to stuff) .
+endom
+
+view NatBagPlain from CONTAINER to NATBAG is
+  sort Elt to Nat .
+  class Container to NatBag .
+  attr guts to contents .
+endv
+
+show view NatBagPlain .
+
+view NatBag from CONTAINER to NATBAG is
+  sort Elt to Nat .
+  class Container to NatBag .
+  attr guts : Elt to contents .
+endv

@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -69,15 +69,16 @@ MixfixModule::printAttributes(ostream& s, const PreEquation* pe, ItemType itemTy
   int id = printSettings.getPrintFlag(PrintSettings::PRINT_LABEL_ATTRIBUTE) ? l.id() : NONE;
   const Equation* eq = dynamic_cast<const Equation*>(pe);
   const Rule* rl = dynamic_cast<const Rule*>(pe);
-  bool owise = eq != 0 && eq->isOwise();
-  bool variant = eq != 0 && eq->isVariant();
-  bool narrowing = rl != 0 && rl->isNarrowing();
+  bool owise = eq != nullptr && eq->isOwise();
+  bool variant = eq != nullptr && eq->isVariant();
+  bool narrowing = rl != nullptr && rl->isNarrowing();
   bool extension = pe->isExtension();
   bool nonexec = pe->isNonexec();
   int metadata = getMetadata(itemType, pe);
   const PrintAttribute* printAttribute = getPrintAttribute(itemType, pe);
 
-  if (!nonexec && !owise && !variant && !narrowing && id == NONE && metadata == NONE && printAttribute == 0)
+  if (!nonexec && !extension && !owise && !variant && !narrowing &&
+      id == NONE && metadata == NONE && printAttribute == nullptr)
     return;
   s << " [";
   const char* space = "";
@@ -221,8 +222,14 @@ MixfixModule::printVariable(ostream& s, int name, Sort* sort, const PrintSetting
 }
 
 void
-MixfixModule::printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si, const PrintSettings& printSettings)
+MixfixModule::printPrefixName(ostream& s,
+			      const char* prefixName,
+			      SymbolInfo& si,
+			      const char* color,
+			      const PrintSettings& printSettings)
 {
+  if (color != nullptr)
+    s << color;
   if (printSettings.getPrintFlag(PrintSettings::PRINT_FORMAT) && (si.format.length() == 2))
     {
       fancySpace(s, si.format[0], printSettings);
@@ -231,6 +238,8 @@ MixfixModule::printPrefixName(ostream& s, const char* prefixName, SymbolInfo& si
     }
   else
     s << prefixName;
+  if (color != nullptr)
+    s << Tty(Tty::RESET);
 }
 
 int
@@ -356,7 +365,7 @@ MixfixModule::fancySpace(ostream& s, int spaceToken, const PrintSettings& printS
 	default:
 	  {
 	    if (printSettings.getPrintFlag(PrintSettings::PRINT_COLOR))
-	      break;
+	      break;  // ignore user's color if we're generating color
 	    switch (c)
 	      {
 #define MACRO(m, t) \

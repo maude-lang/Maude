@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2020-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -30,6 +30,7 @@ InterpreterManagerSymbol::nonblockingSendMessage(RemoteInterpreter& ri, const Ro
   int socketId = ri.ioSocket;
   Rope::size_type length = message.length();
   char* charArray = message.makeZeroTerminatedString();
+  Assert(charArray != nullptr, "bad message");
   charArray[length] = EOT;  // change NUL to EOT
 
   ssize_t nrUnsent = length + 1;
@@ -72,12 +73,41 @@ InterpreterManagerSymbol::nonblockingSendMessage(RemoteInterpreter& ri, const Ro
     }
   else
     {
+      DebugInfo("write() failed");
       //
       //	We had an error that wasn't due to an interrupt or
-      //	not wanting to block. We must assume connection is broken.
-      //	Not sure for the moment how to clean up.
+      //	wanting to block. We expect that this happened because
+      //	the interpreter has exited, or is part way though
+      //	exiting, and its end of the socket is closed.
       //
-      CantHappen("write() failed");
+      Assert(errno == EPIPE, "unexpected error in write() " << strerror(errno));
+      //
+      //	Because we may have miss the SIGCHLD, we check
+      //	to see if the interpreter has fully exited.
+      //
+      int pid = ri.processId;
+      int wstatus;
+      if (waitpid(pid, &wstatus, WNOHANG) == pid)
+	{
+	  //
+	  //	The interpreter exited. Because our caller should have
+	  //	requested a notification, there is a race between the
+	  //	exit and the request for notification - the SIGCHLD
+	  //	could have been missed.
+	  //	We first cancel the request, and then call the callback
+	  //	to handle the exit ourself.
+	  //
+	  cancelChildExitCallback(pid);
+	  doChildExit(pid, wstatus);
+	}
+      else
+	{
+	  //
+	  //	The socket is closed but the interpreter has not finished
+	  //	exiting. Our request for notification won the race and
+	  //	we can rely on PseudoThread::eventLoop() make the callback.
+	  //
+	}
     }
 }
 
@@ -88,25 +118,23 @@ InterpreterManagerSymbol::doWrite(int fd)
   //	A little inefficient but we only expect a handfull of intepreters
   //	in existence at one time.
   //
-  RemoteInterpreter* ri = 0;
+  RemoteInterpreter* ri = nullptr;
   for (auto& p : remoteInterpreters)
     {
       if (p.second.ioSocket == fd)
 	ri = &p.second;
     }
-  Assert(ri != 0, "couldn't find remote interpreter for doWrite() callback");
+  Assert(ri != nullptr, "couldn't find remote interpreter for doWrite() callback");
   //
   //	Restart interrupted calls.
   //	Because we're in a callback we expect to be able to write at
-  //	at least one character without blocking.
+  //	at least one character without blocking, but it's not guaranteed.
   //
   ssize_t n;
   do
     n = write(fd, ri->unsent, ri->nrUnsent);
   while (n == -1 && errno == EINTR);
   Assert(n != 0, "unexpected zero characters written");
-  Assert(!(n == -1 && (errno == EAGAIN || errno == EWOULDBLOCK)),
-	 "unexpected would block in doWrite() callback");
   
   if (n >= 0)  // include 0 case here for safety, though it should not arise
     {
@@ -117,13 +145,13 @@ InterpreterManagerSymbol::doWrite(int fd)
 	  //	Finished sending; tidy up.
 	  //
 	  delete [] ri->charArray;
-	  ri->charArray = 0;
-	  ri->unsent = 0;
+	  ri->charArray = nullptr;
+	  ri->unsent = nullptr;
 	}
       else
 	{
 	  //
-	  //	Need to move unsent pointers and request another callback.
+	  //	Need to move unsent pointer and request another callback.
 	  //
 	  ri->unsent += n;
 	  wantTo(WRITE, fd);
@@ -131,19 +159,37 @@ InterpreterManagerSymbol::doWrite(int fd)
     }
   else
     {
+      if (errno == EAGAIN || errno == EWOULDBLOCK)
+	{
+	  //
+	  //	Not ready to write(), even though OS hinted otherwise.
+	  //	Leave things unchanged and ask for another callback.
+	  //
+	  wantTo(WRITE, fd);
+	}
+      DebugInfo("write() failed");
+      Assert(errno == EPIPE, "unexpected error in write() " << strerror(errno));
       //
       //	We had an error that wasn't due to an interrupt or
-      //	not wanting to block. We must assume connection is broken.
-      //	Not sure for the moment how to clean up.
+      //	wanting to block. We expect that this happened because
+      //	the interpreter has exited, or is in the process
+      //	of exiting, and its end of the socket is closed.
       //
-      CantHappen("write() failed in callback");
+      //	Becasue we're in a callback, we can assume that our
+      //	request for a child exit callback is active. If the child
+      //	exited before our callback was active then POSIX guarantees
+      //	that the write() in nonblockingSendMessage() would have
+      //	failed with EPIPE and we would not have requested this callback.
+      //
+      //	Thus we can do nothing and allows the child exit callback
+      //	to handle the cleanup.
+      //
     }
 }
 
 void
 InterpreterManagerSymbol::doRead(int fd)
 {
-  //IssueAdvisory("doRead() for fd = " << fd);
   //
   //	A little inefficient but we only expect a handfull of intepreters
   //	in existence at one time.
@@ -170,7 +216,8 @@ InterpreterManagerSymbol::doRead(int fd)
   Assert(ri != 0, "couldn't find remote interpreter for doRead() callback");
   Assert(ri->nrPendingReplies > 0, "wasn't expect a doRead() callback");
   //
-  //	Drain any error messages and cancel callback if we saw EOF.
+  //	Before we process any output dag, we drain any error messages and
+  //	cancel callback if we saw EOF.
   //
   if (outputWholeErrorLines(ri))
     clearFlags(ri->errSocket);
@@ -228,20 +275,25 @@ InterpreterManagerSymbol::doRead(int fd)
 	      //	Other end of socket must have closed.
 	      //
 	      sawEOF = true;
-	      //IssueAdvisory("callback for fd = " << fd << " saw EOF");
+	      DebugAdvisory("callback for fd = " << fd << " saw EOF");
 	    }
 	  else
 	    {
 	      //
-	      //	We had an error that wasn't due to an interrupt or
-	      //	not wanting to block. This shouldn't happen on the
-	      //	first read but we expect it to happen eventually.
+	      //	We had an error that wasn't due to an interrupt.
+	      //	Our socket is nonblocking so we expect to see
+	      //	EAGAIN or EWOULDBLOCK eventually, maybe even on the
+	      //	first read because doRead() is only a hint that
+	      //	characters are waiting.
 	      //
-	      //IssueAdvisory("callback for fd = " << fd << " error =  " << strerror(errno));
+	      DebugAdvisory("callback for fd = " << fd << " error =  " << strerror(errno));
 	    }
 	  break;
 	}
     }
+  //
+  //	We broke out of the loop because we encountered EOF or an error.
+  //
   if (!sawEOF && ri->nrPendingReplies > 0)
     {
       //
@@ -252,7 +304,17 @@ InterpreterManagerSymbol::doRead(int fd)
   else
     {
       //
-      //	Don't hang waiting for nonexistent error messages.
+      //	Either we saw an EOF; or we got an error and we aren't looking
+      //	for more replies (so our child exit request is canceled).
+      //
+      //	It could be that the interpreter exited. If we aren't looking
+      //	for more replies, we will discover this should we interact with it
+      //	in the future. If we are looking for more replies, our child
+      //	exit callback request should be active and PseudoThread::eventLoop()
+      //	will deal with it.
+      //
+      //	Clear our request to read on the error socket so that eventLoop()
+      //	won't block on it, once everything else is done.
       //
       clearFlags(ri->errSocket);
     }
@@ -263,18 +325,22 @@ InterpreterManagerSymbol::outputWholeErrorLines(RemoteInterpreter* ri)
 {
   //
   //	Read any characters available on the error socket and
-  //	send any whole lines cerr. Return true if saw EOF condition
+  //	send any whole lines cerr. Return true if we saw EOF condition
   //	and false otherwise.
   //
   int fd = ri->errSocket;
   for (;;)
     {
+      //
+      //	Read some characters, if available, restarting a call interrupted
+      //	by a signal.
+      //
       char buffer[READ_BUFFER_SIZE];
       ssize_t n;
       do
 	n = read(fd, buffer, READ_BUFFER_SIZE);
       while (n == -1 && errno == EINTR);
-      //cerr << "---- read " << n << endl;
+ 
       if (n > 0)
 	{
 	  ssize_t messageStart = 0;
@@ -282,17 +348,16 @@ InterpreterManagerSymbol::outputWholeErrorLines(RemoteInterpreter* ri)
 	    {
 	      if (buffer[i] == '\n')
 		{
-		  ri->incomingMessage += Rope(buffer + messageStart, i - messageStart);
-		  //cerr << "----> ";
-		  cerr << ri->incomingMessage << endl;
-		  ri->incomingMessage.clear();
+		  ri->incomingErrorLine += Rope(buffer + messageStart, i - messageStart);
+		  cerr << ri->incomingErrorLine << endl;
+		  ri->incomingErrorLine.clear();
 		  messageStart = i + 1;
 		}
 	    }
 	  ssize_t nrCharsLeft = n - messageStart;
 	  if (nrCharsLeft > 0)
 	    {
-	      ri->incomingMessage += Rope(buffer + messageStart, nrCharsLeft);
+	      ri->incomingErrorLine += Rope(buffer + messageStart, nrCharsLeft);
 	      Assert(ri->nrPendingReplies > 0, "partial message yet no pending replies");
 	    }
 	}
@@ -303,7 +368,6 @@ InterpreterManagerSymbol::outputWholeErrorLines(RemoteInterpreter* ri)
 	      //
 	      //	Other end of socket must have closed.
 	      //
-	      //IssueAdvisory("fd = " << fd << "  saw EOF");
 	      return true;
 	    }
 	  else
@@ -312,7 +376,6 @@ InterpreterManagerSymbol::outputWholeErrorLines(RemoteInterpreter* ri)
 	      //	We don't know for sure that there are characters waiting
 	      //	for us since we just clearing out any pending messages.
 	      //
-	      //IssueAdvisory("fd = " << fd << " error = " << strerror(errno));
 	    }
 	  break;
 	}

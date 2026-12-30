@@ -1,0 +1,25 @@
+==========================================
+unify in CYCLE2 : X =? f(c1, d1, Y) /\ Y =? h(h2(Z), W) /\ Z =? g(a2, b2, X) .
+
+Unifier 1
+X --> f(c1, d1, h(h2(g(a2, b2)), m))
+Y --> h(h2(g(a2, b2)), m)
+Z --> g(a2, b2)
+W --> m
+==========================================
+reduce in CYCLE : f(c1, d1, h(m, h2(g(a2, b2)))) .
+rewrites: 0
+result Foo: f(c1, d1, h(m, h2(g(a2, b2))))
+==========================================
+reduce in CYCLE : g(a2, b2) .
+rewrites: 0
+result Foo: g(a2, b2)
+==========================================
+unify in CYCLE : X =? f(c1, d1, Y) /\ Y =? h(W, h2(Z)) /\ Z =? g(a2, b2, X) .
+
+Unifier 1
+X --> f(c1, d1, h(m, h2(g(a2, b2))))
+Y --> h(m, h2(g(a2, b2)))
+W --> m
+Z --> g(a2, b2)
+Bye.

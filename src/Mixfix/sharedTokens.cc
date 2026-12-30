@@ -49,25 +49,20 @@ SharedTokens::SharedTokens()
 }
 
 Index
-SharedTokens::skip(SkipType type, const Vector<Token>& tokens, Index start, Index beyondEnd)
+SharedTokens::skipBracePair(const Vector<Token>& tokens, Index start, Index beyondEnd)
 {
   //
-  //	For type == SORT_NAME we look for a legal sort name such as
-  //	  S { Foo { Bar , X } { Y } , Baz }
-  //	and return the index of the closing }, otherwise return NONE.
-  //	If instantiation is true, we instead look for an instatiation such as
-  //	  { Foo { Bar , X } { Y } , Baz }
-  //	In both cases, we succeed if we encounter end-of-tokens or anything other
-  //	than leftBrace while outside of {}s and in state EXPECT_COMMA_OR_BRACE
+  //	Skip over a single top level {...} part of a structured sort.
+  //	Returns index of closing } if valid {...} seen or NONE otherwise.
   //
   enum class State {
     EXPECT_LEFT_BRACE,
-    EXPECT_SORT_NAME,
+    EXPECT_SORT_COMPONENT,
     EXPECT_COMMA_OR_BRACE
   };
-
+  
   Index depth = 0;
-  State state = (type == SORT_NAME) ? State::EXPECT_SORT_NAME : State::EXPECT_LEFT_BRACE ;
+  State state = State::EXPECT_LEFT_BRACE;
 
   for (Index i = start; i < beyondEnd; ++i)
     {
@@ -76,22 +71,16 @@ SharedTokens::skip(SkipType type, const Vector<Token>& tokens, Index start, Inde
 	{
 	case State::EXPECT_COMMA_OR_BRACE:
 	  {
-	    if (depth == 0)
-	      {
-		if (code != leftBrace)
-		  return i - 1;
-		++depth;
-		state = State::EXPECT_SORT_NAME;
-		break;
-	      }
 	    if (code == rightBrace)
 	      {
 		--depth;
+		if (depth == 0)
+		  return i;
 		break;
 	      }
 	    if (code == comma)
 	      {
-		state = State::EXPECT_SORT_NAME;
+		state = State::EXPECT_SORT_COMPONENT;
 		break;
 	      }
 	    // fall thru
@@ -101,12 +90,12 @@ SharedTokens::skip(SkipType type, const Vector<Token>& tokens, Index start, Inde
 	    if (code != leftBrace)
 	      return NONE;
 	    ++depth;
-	    state = State::EXPECT_SORT_NAME;
+	    state = State::EXPECT_SORT_COMPONENT;
 	    break;
 	  }
-	case State::EXPECT_SORT_NAME:
+	case State::EXPECT_SORT_COMPONENT:
 	  {
-	    if (Token::auxProperty(code) != Token::AUX_SORT)
+	    if (!Token::isValidSortComponent(code))
 	      return NONE;
 	    state = State::EXPECT_COMMA_OR_BRACE;
 	    break;
@@ -116,8 +105,6 @@ SharedTokens::skip(SkipType type, const Vector<Token>& tokens, Index start, Inde
   //
   //	Ran out of tokens.
   //
-  if (state == State::EXPECT_COMMA_OR_BRACE && depth == 0)
-    return beyondEnd - 1;
   return NONE;
 }
 
@@ -138,30 +125,47 @@ SharedTokens::skipKindName(const Vector<Token>& tokens,
   for (Index i = start; i < beyondEnd; ++i)
     {
       DebugInfo("token " << tokens[i]);
+      int code = tokens[i].code();
       switch (state)
 	{
 	case State::EXPECT_LEFT_BRACKET:
 	  {
-	    if (tokens[i].code() != leftBracket)
+	    if (code != leftBracket)
 	      return NONE;
 	    state = State::EXPECT_SORT_NAME;
 	    break;
 	  }
 	case State::EXPECT_SORT_NAME:
 	  {
-	    Index last = skip(SORT_NAME, tokens, i, beyondEnd);
-	    if (last == NONE)
-	      return NONE;
-	    int singleTokenName = Token::bubbleToPrefixNameCode(tokens, i, last + 1);
-	    DebugInfo("single token name " << Token::name(singleTokenName));
+	    int singleTokenName = code;
+	    int auxProp = Token::auxProperty(code);
+	    if (auxProp != Token::AUX_STRUCTURED_SORT)
+	      {
+		if (auxProp != Token::AUX_SORT)
+		  return NONE;
+		//
+		//	Check for structured sort as separate tokens.
+		//
+		Index end = i;
+		for (;;)
+		  {
+		    Index last = skipBracePair(tokens, end + 1, beyondEnd);
+		    if (last == NONE)
+		      break;
+		    end = last;
+		  }
+		if (end != i)
+		  {
+		    singleTokenName = Token::bubbleToPrefixNameCode(tokens, i, end + 1);
+		    i = end;
+		  }
+	      }
 	    sortNames.push_back(singleTokenName);
 	    state = State::EXPECT_COMMA_OR_RIGHT_BRACKET;
-	    i = last;
 	    break;
 	  }
 	case State::EXPECT_COMMA_OR_RIGHT_BRACKET:
 	  {
-	    int code = tokens[i].code();
 	    if (code == rightBracket)
 	      return i;
 	    if (code != comma)

@@ -1,0 +1,55 @@
+==========================================
+reduce in META-LEVEL : upImports('R3) .
+rewrites: 1
+result ImportList: including 'BOOL .
+protecting 'OC{'Nat} * (
+  sort 'Foo`{Nat`} to 'Bar,
+  sort 'Nat to 'N,
+  op 'Foo`{Nat`} : nil -> '`[Cid`,Foo`{Nat`}`] to 'Bar [none]
+) .
+==========================================
+reduce in META-LEVEL : sortLeq(upModule('R3, true), 'Bar, 'Cid) .
+rewrites: 2
+result Bool: true
+==========================================
+reduce in META-LEVEL : sortLeq(upModule('R3, false), 'Bar, 'Cid) .
+rewrites: 2
+result Bool: true
+==========================================
+reduce in META-LEVEL : sortLeq(upModule('R3, false), 'Foo`{Nat`}, 'Cid) .
+rewrites: 1
+result [Bool]: sortLeq(mod 'R3 is
+  including 'BOOL .
+  protecting 'OC{'Nat} * (
+    sort 'Foo`{Nat`} to 'Bar,
+    sort 'Nat to 'N,
+    op 'Foo`{Nat`} : nil -> '`[Cid`,Foo`{Nat`}`] to 'Bar [none]
+  ) .
+  sorts none .
+  none
+  none
+  none
+  none
+  none
+endm, 'Foo`{Nat`}, 'Cid)
+==========================================
+reduce in META-LEVEL : upModule('R1, true) == upModule('R1, true) .
+rewrites: 2
+result Bool: true
+==========================================
+reduce in META-LEVEL : upModule('R1, false) .
+rewrites: 1
+result SModule: mod 'R1 is
+  including 'BOOL .
+  protecting 'OC{'Nat} * (
+    sort 'Foo`{Nat`} to 'Bar,
+    op 'Foo`{Nat`} : nil -> '`[Cid`,Foo`{Nat`}`] to 'Bar [none]
+  ) .
+  sorts none .
+  none
+  none
+  none
+  none
+  none
+endm
+Bye.

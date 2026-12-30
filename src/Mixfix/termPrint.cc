@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -42,16 +42,22 @@ MixfixModule::computeColor(SymbolType st, const PrintSettings& printSettings)
       if (st.hasFlag(SymbolType::ASSOC))
 	{
 	  if (st.hasFlag(SymbolType::COMM))
-	    return Tty(st.hasFlag(SymbolType::LEFT_ID | SymbolType::RIGHT_ID) ? Tty::MAGENTA : Tty::RED).ctrlSequence();
+	    {
+	      return Tty(st.hasFlag(SymbolType::LEFT_ID | SymbolType::RIGHT_ID) ?
+			 Tty::MAGENTA : Tty::RED).ctrlSequence();
+	    }
 	  else
-	    return Tty(st.hasFlag(SymbolType::LEFT_ID | SymbolType::RIGHT_ID) ? Tty::CYAN : Tty::GREEN).ctrlSequence();
+	    {
+	      return Tty(st.hasFlag(SymbolType::LEFT_ID | SymbolType::RIGHT_ID) ?
+			 Tty::CYAN : Tty::GREEN).ctrlSequence();
+	    }
 	}
       if (st.hasFlag(SymbolType::COMM))
 	return Tty(Tty::BLUE).ctrlSequence();
       if (st.hasFlag(SymbolType::LEFT_ID | SymbolType::RIGHT_ID | SymbolType::IDEM))
 	return Tty(Tty::YELLOW).ctrlSequence();
     }
-  return 0;
+  return nullptr;
 }
 
 void
@@ -98,7 +104,7 @@ MixfixModule::handleIter(ostream& s,
 
   string prefixName;
   makeIterName(prefixName, term->symbol()->id(), number);
-  printPrefixName(s, prefixName.c_str(), si, printSettings);
+  printPrefixName(s, prefixName.c_str(), si, nullptr, printSettings);
   s << '(';
   prettyPrint(s, printSettings, st->getArgument(),
 	      PREFIX_GATHER, UNBOUNDED, 0, UNBOUNDED, 0, argumentRangeKnown);
@@ -413,10 +419,7 @@ MixfixModule::prettyPrint(ostream& s,
       //	Prefix case.
       //
       const char* prefixName = Token::name(symbol->id());
-      if (color != 0)
-	s << color << prefixName << Tty(Tty::RESET);
-      else
-	printPrefixName(s, prefixName, si, printSettings);
+      printPrefixName(s, prefixName, si, color, printSettings);
       ArgumentIterator a(*term);
       if (a.valid())
 	{
@@ -436,7 +439,7 @@ MixfixModule::prettyPrint(ostream& s,
 		      moreArgs)
 		    {
 		      ++nrTails;
-		      printPrefixName(s, prefixName, si, printSettings);
+		      printPrefixName(s, prefixName, si, color, printSettings);
 		      s << '(';
 		    }
 		  prettyPrint(s, printSettings, t,

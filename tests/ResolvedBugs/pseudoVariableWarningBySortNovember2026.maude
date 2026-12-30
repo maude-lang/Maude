@@ -1,0 +1,38 @@
+*** Claude discovered bug: pseudo-variable-warning-by-sort
+
+set show timing off .
+set show advisories off .
+
+*** We issue a warning when there is no way to distinguish a constant
+*** that looks like a variable from a variable .
+
+fmod PK is
+  sorts Bar Foo Baz .
+  subsort Foo < Bar .
+  op g : Bar -> Bar .
+  op X:Foo : -> Bar .
+  op V:Foo : -> [Foo] .
+  op Y:Foo : -> Foo .
+  
+*** Z can be distinguished
+  op Z:Foo : -> Baz .
+  op h : Baz -> Baz .
+endfm
+
+red X:Foo .
+red (X:Foo).Bar .
+red g(V:Foo) .
+
+red Z:Foo .
+red (Z:Foo).Foo .
+red (Z:Foo).Baz .
+red h(Z:Foo) .
+red g(Z:Foo) .
+
+fmod FOO is
+  inc PK .
+  subsort Bar < Baz .
+  op X:[Foo] : -> Foo .
+endfm
+
+red X:[Foo] .

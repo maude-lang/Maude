@@ -151,12 +151,15 @@ Parser::insertProd(int nonTerminal,
 }
 
 int
-Parser::parseSentence(const Vector<int>& sentence, int root)
+Parser::parseSentence(const Vector<int>& sentence,
+		      int root,
+		      const Vector<Vector<int>>& tokenDisjunctions)
 {
   Assert(flip(root) < firstTerminalRules.length(),
 	 "bad root nonterminal " << root << " only " <<
 	 firstTerminalRules.length() << " nonterminals in grammar");
 
+  tokenLists = &tokenDisjunctions;
   if (expansions.empty())
     {
       buildExpansionTables();
@@ -213,6 +216,7 @@ Parser::parseSentence(const Vector<int>& sentence, int root)
  
   ambiguous = false;
   parseTree.clear();
+  savedParseTree.clear();
   int t = extractNextParse() ? (ambiguous ? 2 : 1) : 0;
   ParserLog("\n parseSentence() returns " << t << "\n\n");
   return t;

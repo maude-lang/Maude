@@ -1,0 +1,62 @@
+*** Claude discovered bug: sort-test-reruns-failed-memberships
+
+set show timing off .
+set show advisories off .
+
+*** A sort test tries again the membership axioms that its argument has already been through.
+
+fmod SORT-TEST-FAILED is
+  sorts T S .
+  subsort T < S .
+  ops a b c : -> S .
+  ops f g : S -> S .
+  var X : S .
+  eq g(a) = c .
+  cmb f(X) : T if g(X) = b .
+endfm
+
+red f(a) .
+red f(a) :: T .
+
+fmod SORT-TEST-HOLDS is
+  sorts T S .
+  subsort T < S .
+  ops a b c : -> S .
+  ops f g : S -> S .
+  var X : S .
+  eq g(a) = b .
+  cmb f(X) : T if g(X) = b .
+endfm
+
+red f(a) .
+red f(a) :: T .
+
+fmod SORT-TEST-FREE is
+  sorts T S .
+  subsort T < S .
+  ops a b c : -> S .
+  ops f g : S -> S .
+  eq g(a) = c .
+endfm
+
+red f(a) .
+red f(a) :: T .
+
+fmod SORT-TEST-MSET is
+  pr NAT .
+  sorts E M TH .
+  subsort E < M .
+  subsort TH < M .
+  op a : Nat -> E [ctor] .
+  op mt : -> M [ctor] .
+  op _;_ : M M -> M [ctor assoc comm id: mt] .
+  op v : M -> M .
+  vars X Y : Nat .
+  var R : M .
+  cmb v(a(X) ; a(Y) ; R) : TH if X + Y == 1000 .
+endfm
+
+red v(a(1) ; a(2) ; a(3) ; a(4) ; a(5) ; a(6) ; a(7) ; a(8) ; a(9) ; a(10)) .
+red v(a(1) ; a(2) ; a(3) ; a(4) ; a(5) ; a(6) ; a(7) ; a(8) ; a(9) ; a(10)) :: TH .
+set trace on .
+red in SORT-TEST-FAILED : f(a) :: T .

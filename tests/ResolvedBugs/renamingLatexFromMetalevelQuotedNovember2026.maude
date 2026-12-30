@@ -1,0 +1,34 @@
+*** Claude discovered bug: renaming-latex-from-metalevel-quoted
+
+set show timing off .
+set show advisories off .
+
+*** The latex macro of an op mapping that comes down from the metalevel keeps the string quotes.
+*** The default view generator @[...] brings its module expression up and down, so in C the macro
+*** of f3 is "\\g{#1}" with quotes and doubled backslash, while in C2, the same renaming written at
+*** the object level, it is \g{#1}.
+*** Run with -latex-log=out.tex to see the macro used: the result of the first reduce is set as
+*** "\\g{...}" and that of the second as \g{...}.
+
+fmod L is
+  sort S .
+  op a : -> S .
+  op f : S -> S .
+endfm
+
+fmod C is
+  pr LIST{@[L * (op f to f3 [latex (\g{#1})])](S)} .
+endfm
+
+fmod C2 is
+  pr L * (op f to f3 [latex (\g{#1})]) .
+endfm
+
+*** op 'f3 : 'S -> 'S [latex("\"\\\\g{#1}\"")] .
+red in META-LEVEL : upModule('C, true) .
+
+*** op 'f3 : 'S -> 'S [latex("\\g{#1}")] .
+red in META-LEVEL : upModule('C2, true) .
+
+red in C : f3(a) .
+red in C2 : f3(a) .

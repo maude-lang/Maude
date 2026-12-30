@@ -50,7 +50,9 @@ TESTS = \
 	rpo \
 	attributeConsistency \
 	makeCommand \
-	printAttributeSelect
+	printAttributeSelect \
+	extensionAttribute \
+	riverCrossing
 
 MAUDE_FILES = \
 	directoryTest.maude \
@@ -104,7 +106,9 @@ MAUDE_FILES = \
 	rpo.maude \
 	attributeConsistency.maude \
 	makeCommand.maude \
-	printAttributeSelect.maude
+	printAttributeSelect.maude \
+	extensionAttribute.maude \
+	riverCrossing.maude
 
 RESULT_FILES = \
 	directoryTest.expected \
@@ -158,6 +162,8 @@ RESULT_FILES = \
 	rpo.expected \
 	attributeConsistency.expected \
 	makeCommand.expected \
-	printAttributeSelect.expected
+	printAttributeSelect.expected \
+	extensionAttribute.expected \
+	riverCrossing.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)

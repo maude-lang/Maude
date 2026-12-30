@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2014 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -124,4 +124,33 @@ VariableGenerator::makeFreshVariable(Term* baseVariable, const mpz_class& number
   int newId = Token::encode(newNameString.c_str());
 
   return new VariableDagNode(s, newId, NONE);
+}
+
+bool
+VariableGenerator::looksLikeFreshVariable(int code, mpz_class& number)
+{
+  //
+  //	Checks if a token looks like a fresh variable, and if so
+  //	sets number to the number encoded in the token.
+  //
+  const char* name = Token::name(code);
+  if (name[0] == '#')
+    {
+      for (Index i = 1; ; ++i)
+	{
+	  if (!isdigit(name[i]))
+	    {
+	      if (i == 1 || name[i] != '-')
+		return false;
+	      Index nrDigits = i - 1;
+	      char* numberPart = new char[nrDigits + 1];
+	      strncpy(numberPart, name + 1, nrDigits);
+	      numberPart[nrDigits] = '\0';
+	      number.set_str(numberPart, 10);
+	      delete [] numberPart;
+	      return true;
+	    }
+	}
+    }
+  return false;
 }

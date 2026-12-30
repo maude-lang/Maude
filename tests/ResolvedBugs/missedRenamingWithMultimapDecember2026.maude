@@ -1,0 +1,25 @@
+set show timing off .
+set show advisories off .
+
+set include BOOL off .
+
+smod A is
+  sorts Foo Bar Other .
+  op s1 : Foo -> Bar .
+  op s1 : Other -> Bar .
+  op s1 : -> Bar .
+  op s2 : Other -> Other .
+  op s2 : -> Foo .
+endsm
+
+smod B is
+  protecting A * (
+    op s1 : Foo -> Bar to st1,
+    op s1 : -> Bar to st2,
+    op s2 to st3
+  ) .
+endsm
+
+show ops .
+show module .
+show desugared .

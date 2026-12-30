@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2020-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2020-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -98,6 +98,13 @@ InterpreterManagerSymbol::createRemoteInterpreter(FreeDagNode* originalMessage,
       errorReply(strerror(errNr), originalMessage, context);
       return true;
     }
+  if (!PseudoThread::supported(ioSockets[0]) || !PseudoThread::supported(ioSockets[1]))
+    {
+      close(ioSockets[0]);
+      close(ioSockets[1]);
+      errorReply("file descriptor too large", originalMessage, context);
+      return true;
+    }
   int errSockets[2];
   if (int errNr = makeNonblockingSocketPair(errSockets, true))
     {
@@ -109,6 +116,24 @@ InterpreterManagerSymbol::createRemoteInterpreter(FreeDagNode* originalMessage,
       errorReply(strerror(errNr), originalMessage, context);
       return true;
     }
+  if (!PseudoThread::supported(errSockets[0]) || !PseudoThread::supported(errSockets[1]))
+    {
+      close(errSockets[0]);
+      close(errSockets[1]);
+      close(ioSockets[0]);
+      close(ioSockets[1]);
+      errorReply("file descriptor too large", originalMessage, context);
+      return true;
+    }
+  //
+  //	Flush our C++ streams so that buffered data doesn't end up in child.
+  //
+  cout.flush();
+  cerr.flush();
+  //
+  //	Flush any C i/o streams we have open.
+  //
+  fflush(nullptr);
   //
   //	Fork a new Maude interpreter.
   //
@@ -133,17 +158,46 @@ InterpreterManagerSymbol::createRemoteInterpreter(FreeDagNode* originalMessage,
       //	We're the child.
       //
       UserLevelRewritingContext::ignoreCtrlC();  // don't respond to ctrl-C
+      //
+      //	fork() loses the alternate stack so we reinstall the segv and
+      //	stack overflow handlers.
+      //
+      UserLevelRewritingContext::installLibsigsegvHandlers();
       extern IO_Manager ioManager;  // HACK
       ioManager.unsetAutoWrap();  // don't do wrapping on our output
-      //globalAdvisoryFlag = false;  // limit crap that we dump on screen
-      close(ioSockets[0]);
-      close(errSockets[0]);  // close parent end
+      //
+      //	Limit stuff we dump in standard I/O.
+      //	Only output warnings on errSockets[1].
+      //
+      globalAdvisoryFlag = false;
+      globalVerboseFlag = false;
+      globalDebugFlag = false;
+      //
+      //	Purge any pending callbacks our parent is owed, in case
+      //	we call PseudoThread::eventLoop().
+      //
+      PseudoThread::purgeAllCallbackRequests();
+      //
+      //	Forget about other remote interpreters.
+      //
+      remoteInterpreters.clear();
+      //
+      //	Point stderr at the child end of errSocket,
+      //	and close all file descriptors except stdin/stdout/stderr
+      //	and the child end of ioSocket.
+      //
       dup2(errSockets[1], STDERR_FILENO);  // replace stderr with errSockets[1]
+      PseudoThread::closeFdsExcept(ioSockets[1]);
       //
       //	We disable slow-route stuff; in particular
       //	tracing, break points, profiling and the print attribute.
       //
       RewritingContext::setTraceStatus(false);
+      //
+      //	In the future we should probably clear root pointers
+      //	so dagnodes only accessible from parent's context can
+      //	be garbage collected.
+      //
       becomeRemoteInterpreter(ioSockets[1], m, context);  // doesn't return
     }
   //
@@ -155,17 +209,32 @@ InterpreterManagerSymbol::createRemoteInterpreter(FreeDagNode* originalMessage,
   ri.processId = pid;
   ri.ioSocket = ioSockets[0];
   ri.errSocket = errSockets[0];
-  ri.charArray = 0;
-  ri.unsent = 0;
+  ri.charArray = nullptr;
+  ri.unsent = nullptr;
   ri.nrUnsent = 0;
   ri.nrPendingReplies = 0;
   ri.savedContext = &context;
   ri.module = m;
   ri.owner.setNode(originalMessage->getArgument(1));
   //
-  //	We want to know if child exits unexpectedly.
+  //	We cannot have a child exit callback pending on an interpreter
+  //	that is idle, by calling
+  //	  requestChildExitCallback(pid);
+  //	here. The problem is, once there no more rewriting is possible,
+  //	we call PseudoThread::eventLoop() in blocking mode to wait for
+  //	pending events that could inject a message in the the current
+  //	configuration and enable more rewriting. If the idle interpreter
+  //	doesn't exit, eventLoop() will block indefinitely, waiting for
+  //	a SIGCHILD that never arrives.
   //
-  //requestChildExitCallback(pid);
+  //	Ideally users would send a quit() message to interpreters they
+  //	are finished with, but we can't rely on this, and in fact most
+  //	our test suite examples don't both.
+  //
+  //	If the interpreter owes us at least one reply, there is no problem
+  //	having a pending child exit callback, because once no more rewriting
+  //	is possible, we need to block until the reply arrives or the
+  //	interpreter exits.
   //
   //	Make reply.
   //
@@ -190,6 +259,7 @@ InterpreterManagerSymbol::remoteHandleMessage(FreeDagNode* message,
 					      ObjectSystemRewritingContext& context,
 					      RemoteInterpreter* r)
 {
+  
   if (r->unsent != 0)
     {
       //
@@ -200,11 +270,18 @@ InterpreterManagerSymbol::remoteHandleMessage(FreeDagNode* message,
     }
   DebugAdvisory("sending request " << message);
   Rope text = r->module->serialize(message);
-  nonblockingSendMessage(*r, text);
   //
   //	We don't want to wait for a reply; instead we just increment
   //	the count of replies we are owed, and if this is the first one,
-  //	request a callback.
+  //	request a callback
+  //
+  //	We do this first because nonblockingSendMessage() will handle the
+  //	case that the interpreter has exited when it sees an EPIPE.
+  //
+  //	What we need to avoid is, calling nonblockingSendMessage()
+  //	and not having our child exit callback active, because the
+  //	interpreter could exit after nonblockingSendMessage() has checked
+  //	the process status, and we would miss the SIGCHLD.
   //
   if (++(r->nrPendingReplies) == 1)
     {
@@ -215,9 +292,19 @@ InterpreterManagerSymbol::remoteHandleMessage(FreeDagNode* message,
       //
       wantTo(READ, r->ioSocket);
       wantTo(READ, r->errSocket);
+      //
+      //	It's our first pending reply so request a callback in case
+      //	the interpreter exits rather than replying.
+      //
       requestChildExitCallback(r->processId);
     }
   DebugAdvisory("nrPendingReplies = " << r->nrPendingReplies);
+  //
+  //	nonblockingSendMessage() may reap the process and delete the
+  //	remote interpreter if it gets an EPIPE error, so r must be
+  //	treated as stale.
+  //
+  nonblockingSendMessage(*r, text);
   return true;
 }
 
@@ -225,32 +312,64 @@ void
 InterpreterManagerSymbol::remoteHandleReply(RemoteInterpreter* r, const Rope& reply)
 {
   DagNode* replyDag = r->module->deserialize(reply);
+  if (replyDag == nullptr)
+    {
+      //
+      //	The reply from the remote interpreter was corrupted.
+      //	We recover by terminating the remote interpreter and
+      //	sending the object that created an interpeterExit()
+      //	message.
+      //
+      int childPid = r->processId;
+      IssueWarning("Terminating remote interpreter process " << childPid <<
+		   " due to a corrupt reply.");
+      kill(childPid, SIGTERM);
+      //
+      //	Because we're handling a reply, nrPendingReplies != 0
+      //	so we have requested a child exit callback.
+      //	We let doChildExit() do all the clean up, but we set
+      //	a flag in the RemoteInterpreter struct to indicate why
+      //	the child was killed, so doChildExit() can send the
+      //	correct message.
+      //
+      r->corruptReplyReceived = true;
+      return;
+    }
   DagNode* target = safeCast(FreeDagNode*, replyDag)->getArgument(0);
   r->savedContext->bufferMessage(target, replyDag);
   --(r->nrPendingReplies);
   if (r->nrPendingReplies == 0)
-    cancelChildExitCallback(r->processId); // so we don't hang waiting for exit
+    {
+      //
+      //	No more replies are owed. As explained above, it's unsafe
+      //	to have a pending child exit callback when the interpreter is
+      //	idle so we need to cancel it before eventLoop() can be called,
+      //	to avoid the possibility of hanging.
+      //
+      cancelChildExitCallback(r->processId);
+    }
   DebugAdvisory("got a reply: " << replyDag <<
 		" nrPendingReplies = " << r->nrPendingReplies);
 }
 
 void
-InterpreterManagerSymbol::doChildExit(pid_t childPid)
+InterpreterManagerSymbol::doChildExit(pid_t childPid, int wstatus)
 {
-  //
-  //	First we wait for the child.
-  //
-  int wstatus;
-  DebugSave(exitPid, waitpid(childPid, &wstatus, 0));
-  Assert(exitPid == childPid, "unexpected return value " << exitPid <<
-	 " from waidpid() for process " << childPid);
   //
   //	A little inefficient but we only expect a handfull of intepreters
   //	in existence at one time.
   //
   RemoteInterpreterMap::iterator i = remoteInterpreters.begin();
-  for (; i->second.processId != childPid; ++i)
-    ;
+  for (;; ++i)
+    {
+      if (i == remoteInterpreters.end())
+	{
+	  CantHappen("childPid = " << childPid << " isn't in our map");
+	  return;
+	}
+      if (i->second.processId == childPid)
+	break;
+    }
   //
   //	Clean up.
   //
@@ -271,7 +390,9 @@ InterpreterManagerSymbol::doChildExit(pid_t childPid)
   //	Make error message.
   //
   const char* errorMessage = "Unknown cause.";  // catch all; shouldn't happen
-  if (WIFEXITED(wstatus))
+  if (i->second.corruptReplyReceived)
+    errorMessage = "Killed by parent due to corrupt reply.";
+  else if (WIFEXITED(wstatus))
     {
       if (WEXITSTATUS(wstatus) == UserLevelRewritingContext::STACK_OVERFLOW)
 	errorMessage = "Stack overflow.";
@@ -279,6 +400,8 @@ InterpreterManagerSymbol::doChildExit(pid_t childPid)
 	errorMessage = "Internal error.";
       else if (WEXITSTATUS(wstatus) == UserLevelRewritingContext::SOCKET_CLOSED)
 	errorMessage = "Socket closed.";
+      else if (WEXITSTATUS(wstatus) == UserLevelRewritingContext::CORRUPT_MESSAGE_RECEIVED)
+	errorMessage = "Corrupt message received.";
     }
   else if(WIFSIGNALED(wstatus))
     errorMessage = "Killed by signal.";
@@ -298,6 +421,5 @@ InterpreterManagerSymbol::doChildExit(pid_t childPid)
   //
   //	Delete interpreter.
   //
-  delete i->second.charArray;
   remoteInterpreters.erase(i);
 }

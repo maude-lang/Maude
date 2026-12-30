@@ -1,3 +1,232 @@
+2026-12-23  Francisco Durán  <narudocap@ucm.es>
+
+	* tests/Transformer/axCohComplete.maude: comments updated for the
+	extension attribute
+
+	* tests/Transformer/axCohComplete.expected: updated for the
+	extension attribute in ax-coh-complete.maude
+
+2026-12-22  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/viewVarsUnprocessedWithoutTermMappingsNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/extensionAttributePrintDecember2026.maude:
+	added
+
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/sreduceNonexecEquationCrashNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/fileWriteAfterReadWrongPlaceNovember2026.maude:
+	added
+
+2026-12-15  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/getcharsReadErrorSilentNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/compoundCycleNoRestoreBetweenTriesNovember2026.maude:
+	added
+
+2026-12-14  Francisco Durán  <narudocap@ucm.es>
+
+	* tests/Transformer/axCohComplete.maude: added
+
+2026-12-14  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/auShiftFactorSkipsMatchNovember2026.maude:
+	added
+
+2026-12-12  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/printColorReducedAboveLeaksToSiblingsNovember2026.maude:
+	added
+
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/printColorDropsFormatOfPrefixNamesNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/metaPrintToStringLeaksIndentAndColorNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/metaPrintToStringIgnoresVariableAliasesNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/sortTestRerunsFailedMembershipsNovember2026.maude: added
+
+	* tests/ResolvedBugs/sortIndexInA_ShortNovember2026.maude: added
+
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/showViewUnfinishedCrashNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/renamingEofHangNovember2026.maude: added
+
+2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
+
+	* tests/ResolvedBugs/missedRenamingWithMultimapDecember2026.maude:
+	added
+
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude:
+	fixed comment that wasn't commented
+
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/auExtraIdentityFirstVariableNovember2026.maude: added
+
+	* tests/ResolvedBugs/smtSearchShowStatsNovember2026.maude: added
+
+	* tests/ResolvedBugs/smtFreshVariableClashSeptember2026.maude: added
+
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/otfExtendedScopeMappingDecember2026.maude:
+	added
+
+	* tests/ResolvedBugs/narrowingStateCrashSeptember2026.maude: added
+
+2026-12-01  Rubén Rubio  <rubenrub@ucm.es>
+
+	* tests/ResolvedBugs/metaParseSmodPolyDecember2026.maude: added
+
+2026-12-01  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/auOneSidedIdentityKeptWhenFlatteningNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/pseudoVariableWarningBySortNovember2026.maude:
+	added
+
+2026-11-30  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/upmoduleClassOnlyRenamingCrashNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/miShowmoduleUnreparsableCrashNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/identityWithVariablesKeptNovember2026.maude:
+	added
+
+2026-11-29  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/viewAttrMappingTypeCrashNovember2026.maude: added
+
+	* tests/ResolvedBugs/sortTestAnyKindAtMetalevelNovember2026.maude: added
+
+2026-11-27  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/resultSymbolFixedArityNovember2026.maude: added
+
+	* tests/ResolvedBugs/succWithoutIterNovember2026.maude: added
+
+	* tests/ResolvedBugs/viewModuleSortMappingNovember2026.maude: added
+
+2026-11-23  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/polymorphFrozenIgnoredNovember2026.maude: added
+
+	* tests/ResolvedBugs/strategyDefAttributesNovember2026.maude: added
+
+	* tests/ResolvedBugs/ruleAcceptedIntoFmodNovember2026.maude: added
+
+2026-11-22  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/extendedParseModeWrongErrorLocationNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/flattenInstantiationNovember2026.maude: added
+
+2026-11-20  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/wildcardAtStrategyInternalKindNovember2026.maude: added
+
+	* tests/ResolvedBugs/assocCheckTripleCountOverflowNovember2026.maude: added
+
+2026-11-17  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/metaPrettyPrintPseudoVariableBareNovember2026.maude: added
+
+2026-11-13  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/searchPatternCollapseDanglingNovember2026.maude: added
+
+	* tests/ResolvedBugs/upTransformationWithoutInputViewsNovember2026.maude:
+	must turn timing off
+
+	* tests/ResolvedBugs/decomposeAssocLengthNovember2026.maude: added
+
+	* tests/ResolvedBugs/inColonReadsPastBubbleNovember2026.maude: added
+
+	* tests/ResolvedBugs/decomposeAC_PairingNovember2026.maude: added
+
+	* tests/ResolvedBugs/upTransformationWithoutInputViewsNovember2026.maude: added
+
+2026-11-12  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/counterTraceReplacementTwiceNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/nonfinalViewInstantiationBoundParametersCrashNovember2026.maude:
+	added
+
+2026-11-12  Rubén Rubio  <rubenrub@ucm.es>
+
+	* tests/Meta/metaIntStrategySearch.maude: added
+
+2026-11-09  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/miNarrowingSeachCountNotTransferredNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/miMessageOfArityOneCrashNovember2026.maude: added
+
+2026-11-04  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/metaSmtSearchSubstitutionNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/metaSmtSearchBranchNovember2026.maude: added
+
+2026-11-01  Saruman the White  <eker@eker10>
+
+	* tests/ResolvedBugs/assocIdemRightDomainUncheckedNovember2026.maude:
+	added
+
+	* tests/ResolvedBugs/rpoNegativeValueNovember2026.maude: added
+
+	* tests/ResolvedBugs/downMetadataEscapeOctober2026.maude: added
+
+	* tests/ResolvedBugs/downMetadataOctober2026.maude: added
+
+2026-11-04  Rubén Rubio  <rubenrub@ucm.es>
+
+	* tests/Meta/metaStrategySearch.maude: added
+
+	* tests/StrategyLanguage/searchUsing.maude: added
+
+2026-09-29  Saruman the White  <eker@eker10>
+
+	* tests/Corner/otfVariables2.maude: added
+
+2026-09-14  Saruman the White  <eker@eker10>
+
+	* tests/Corner/otfVariables.maude: updated now that we require
+	oft variable declarations for use, but allow otf variables to
+	overload with special symbols except those containing colons
+
+2026-09-11  Saruman the White  <eker@eker10>
+
+	* tests/Corner/otfVariables.maude: updated now that we allow
+	overloading between otf variables and user sorts and operations
+	and module syntax
+
 2026-08-19  Saruman the White  <eker@eker10>
 
 	* tests/Transformer/badModuleAdd.maude: TransformResult ->

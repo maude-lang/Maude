@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2003 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -61,18 +61,15 @@ NarrowingSearchState::NarrowingSearchState(RewritingContext* context,
     context(context),
     freshVariableGenerator(freshVariableGenerator),
     odd(odd),
-    label(label)
+    label(label),
+    variableInfo(context->root()->symbol()->getModule()->getMinimumSubstitutionSize())
 {
   ruleIndex = -1;
-
-  DagNode* target = context->root();
-  Module* module = target->symbol()->getModule();
-  int firstTargetSlot = module->getMinimumSubstitutionSize();
   //
   //	Indexing the variables will convert any persistent representations into
   //	regular representations suitable for unification and instantiation.
   //
-  context->root()->indexVariables(variableInfo, firstTargetSlot);
+  context->root()->indexVariables(variableInfo, variableInfo.getBaseSlot());
   //cout << context->root() << " has " << variableInfo.getNrVariables() << " variables\n";
   /*
   int nrVariables = variableInfo.getNrVariables();
@@ -177,7 +174,7 @@ NarrowingSearchState::getNarrowedDag(DagNode*& replacement) const
   Rule* r = getRule();
   Substitution& s = unificationProblem->getSolution();
   replacement =  r->getRhsBuilder().construct(s);
-  int nrSlots = r->getModule()->getMinimumSubstitutionSize();
+  int nrSlots = variableInfo.getBaseSlot();
   //
   //	Need to clear unused entries in solution that we may have touched to avoid confusing
   //	unification algorithm.

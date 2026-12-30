@@ -1,0 +1,9 @@
+==========================================
+reduce in MANY-SORTS : metaReduce(m(32765), 'c.A) .
+rewrites: 786352
+result ResultPair: {'c.A, 'A}
+==========================================
+reduce in MANY-SORTS : metaReduce(m(32766), 'c.A) .
+rewrites: 786376
+result ResultPair: {'c.A, 'A}
+Bye.

@@ -1,3 +1,8 @@
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* SMT_RewriteSequenceSearch.cc
+	(SMT_RewriteSequenceSearch::SMT_RewriteSequenceSearch): use nullptr
+
 2021-03-10  Steven Eker  <eker2@eker10>
 
 	* SMT_RewriteSequenceSearch.cc

@@ -1,3 +1,878 @@
+2026-12-22  Saruman the White  <eker@eker10>
+
+	* syntacticView.cc (SyntacticView::handleTermAndExprMappings):
+	handle variables before an early return due to there being no
+	op or strat mappings
+
+	* makeParse.cc (MixfixParser::makeStatementPart): allow
+	conditional equations and rule to take the extension attribute
+
+2026-12-21  Saruman the White  <eker@eker10>
+
+	* prettyPrint.cc (MixfixModule::printAttributes): fix bug where we
+	were not printing the extension attribute if it was the only
+	attribute
+
+2026-12-16  Saruman the White  <eker@eker10>
+
+	* interact.cc (UserLevelRewritingContext::printStatusReport):
+	handle the pe == nullptr case
+	(UserLevelRewritingContext::handleDebug): use nullptr; added
+	comment
+
+2026-12-12  Saruman the White  <eker@eker10>
+
+	* dagNodePrint.cc (MixfixModule::handleIter): save and restore
+	reduction information in coloringInfo
+	(MixfixModule::prettyPrint): ditto
+
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* termPrint.cc (MixfixModule::prettyPrint): pass color argument to
+	printPrefixName() (2 places)
+	(MixfixModule::handleIter): pass color = nullptr to
+	printPrefixName()
+
+	* dagNodePrint.cc (MixfixModule::prettyPrint): pass color argument
+	to printPrefixName() (2 places)
+	(MixfixModule::handleIter): ditto
+
+	* mixfixModule.hh (class MixfixModule): updated decl for
+	printPrefixName()
+
+	* prettyPrint.cc (MixfixModule::printPrefixName): take and handle
+	color argument
+
+	* dagNodePrint.cc (MixfixModule::computeColor): use nullptr; formatting
+
+	* termPrint.cc (MixfixModule::computeColor): use nullptr; formatting
+
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* top.yy (top): added catch all error alternative and YYABORT so
+	that caller can clean up any partially made module/view
+
+	* modules.yy (renaming2): check for END_OF_INPUT or CHANGE_FILE
+	following error and call YYABORT after deleting current renaming
+
+	* renaming.hh (struct OpMapping): changed comment to reflect
+	gcToTerm
+
+	* parameterization.cc (ImportModule::addOpMappingsFromView):
+	removed FIXME be from addOpTargetTerm(fromTerm, toTerm, true)
+	because we are passing gcToTerm as true
+
+	* renaming.hh (struct OpMapping): use nullptr
+
+2026-12-09  Rubén Rubio  <rubenrub@ucm.es>
+
+	* renaming.cc (renameOp,renamePolymorph,renameStrat): change find to
+	equal_range for multimaps (find may not give the lower bound of the
+	range)
+
+	* view.cc (getOpToTermMapping,getStratToExprMapping): change find to
+	equal_range for multimaps
+
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* mixfixModule.hh (class MixfixModule): reverted to map<> from
+	unordered_map<> for IntMap, SortMap, SymMap; these maps are small,
+	often empty. Also SortMap sortNames and IntMap iterSymbols are
+	iterated over when making the grammar so using an unordered_map<>
+	will insert productions in a different order and extra parses in a
+	different order in case of ambiguity
+
+	* mixfixParser.hh (class MixfixParser): convert IntMap, OtfDefMap
+	to map<> rather than unordered_map<>; convert NameSet to set<>
+	from unordered_set<>; these maps and sets will be very small so
+	there is no point risking the unstable ordering of hash based
+	structures
+
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* smtSearch.cc (Interpreter::doSmtSearch): check showStats flag
+	before calling printStats()
+
+	* search.cc (Interpreter::checkSearchRestrictions): added code to
+	check that we only have equational conditions in SMT rewriting
+
+	* cvc5_Bindings.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* cvc4_Bindings.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* search.cc (Interpreter::findLargestVariableNumber): added
+	(Interpreter::search): compute avoidVariableNumber and pass it to
+	SMT_RewriteSequenceSearch()
+
+	* interpreter.hh (class Interpreter): added decl for
+	findLargestVariableNumber()
+
+	* variableGenerator.cc
+	(VariableGenerator::looksLikeFreshVariable): added
+
+	* variableGenerator.hh (class VariableGenerator): added decl for
+	looksLikeFreshVariable()
+
+	* search.cc (Interpreter::search): pass initialTerms to
+	checkSearchRestrictions()
+	(Interpreter::checkSearchRestrictions): moved test for
+	nrInitialTerms here
+
+	* interpreter.hh (class Interpreter): updated decl for
+	checkSearchRestrictions()
+
+	* search.cc (Interpreter::search): inital -> initialContext to
+	avoid occuding initial Vector
+	(Interpreter::search): updated comment - delete state deletes the
+	initil context NarrowingSequenceSearch3() was passed
+	(Interpreter::checkSearchRestrictions): added argument initialTerms
+	(Interpreter::search): initial -> initalTerms for initial Vector
+
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* extendedParse.cc (MixfixParser::extendedParse): fix
+	otf-extended-scope-view-mapping by comparing absolute position to
+	d.location, because locations are absolute indices into
+	currentSentence
+
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* maudeLatexBuffer.cc
+	(MaudeLatexBuffer::generateCompoundSubstitution): use
+	narrowingVariableInfo.getBaseSlot() in place of
+	m->getMinimumSubstitutionSize()
+
+	* userLevelRewritingContext.cc
+	(UserLevelRewritingContext::traceNarrowingStep): use
+	variableInfo->getBaseSlot() in place of
+	rule->getModule()->getMinimumSubstitutionSize()
+	(UserLevelRewritingContext::traceVariantNarrowingStep): use
+	variableInfo.getBaseSlot() in place of
+	equation->getModule()->getMinimumSubstitutionSize();
+	(UserLevelRewritingContext::printCompoundSubstitution): use
+	narrowingVariableInfo.getBaseSlot() in place of
+	m->getMinimumSubstitutionSize()
+
+2026-12-01  Rubén Rubio  <rubenrub@ucm.es>
+
+	* makeGrammar.cc (MixfixModule::makePolymorphProductions): avoid
+	making instance for strategy internal kind
+
+2026-12-01  Saruman the White  <eker@eker10>
+
+	* entry.cc (MixfixModule::addOpDeclaration): check components
+	rather than names to decide if a constant is indistinguishable
+	from a variable
+	(MixfixModule::addOpDeclaration): added comment that we don't deal
+	with pseudo variables of kind type
+
+2026-11-29  Saruman the White  <eker@eker10>
+
+	* fixUp.cc (SyntacticPreModule::fixUpSymbol): call
+	BinarySymbol::sanityCheckIdentity() before calling setIdentity()
+	(SyntacticPreModule::fixUpPolymorph): symmetric fix
+
+	* modules.yy (viewFromAttrSpec): added
+	(viewDeclaration): use viewFromAttrSpec rather than fromAttrSpec
+	so that attribute type gets added to current view rather than
+	current renaming
+
+	* renaming.cc (Renaming::setLatexMacro): don't special case empty
+	string - just as in a module, a the empty string is considered a
+	valid latex representation of an operator
+
+	* token.cc (Token::ropeToCode): recover gracefully from attempt to
+	tokenize a rope containing nul characters by returning NONE
+
+	* mixfixModule.cc (MixfixModule::findSymbol): removed support for
+	lazy sort tests; fix sort-test-any-kind-at-metalevel bug where we
+	were not checking the required domain component against the sort's
+	kind sort test
+
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* latexToken.cc (Token::latexName): added Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
+	* token.cc (Token::ropeToCode): added Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
+2026-11-27  Saruman the White  <eker@eker10>
+
+	* mixfixModule.hh (class MixfixModule): updated decl for
+	newFancySymbol()
+
+	* fancySymbols.cc (MixfixModule::newFancySymbol): check nrArgs for
+	MODULE_RESULT_SYMBOL and VIEW_RESULT_SYMBOL
+	(MixfixModule::newFancySymbol): set SymbolType::ITER for
+	SUCC_SYMBOL
+	(MixfixModule::newFancySymbol): pass symbolType by reference
+
+	* view.cc (View::checkSorts): just give up if the user tries to
+	rename a sort declared in a module; trying to recover leads to
+	further problems
+	(View::checkSorts): use mapSort() for inner loop
+
+	* syntacticView.cc (SyntacticView::showProcessedView): use
+	nullptr; fix Assert() message
+
+	* importModule.hh (ImportModule::moduleDeclared): (Sort* version):
+	made argument const
+	(ImportModule::moduleDeclared): ditto for Symbol* version
+	(ImportModule::moduleDeclared): ditto for RewriteStrategy* version
+
+	* view.cc (View::checkSorts): formatting; use nullptr
+	(View::mapComponent): use mapSort()
+	(View::mapSort): don't map sorts that are moduleDeclared()
+	(View::checkPolymorphicOps): use mapSort() rather than
+	renameSort()
+	(View::checkPolymorphicOps): formatting; use nullptr
+
+2026-11-27  Rubén Rubio  <rubenrub@ucm.es>
+
+	* bufferPrint.cc (MixfixModule::prettyPrint): adjust precedences with
+	respect to the grammar
+
+	* command.cc (SyntacticPreModule::printAttributes): add space after
+	attribute block
+
+	* global.cc (operator<<): print label of strategy definitions when
+	PRINT_LABEL_ATTRIBUTE is on
+	(operator<<): print space after strategy declaration attribute block
+
+	* interact.cc (UserLevelRewritingContext::printStatusReport): consider
+	strategy definition case
+
+	* makeGrammar.cc (MixfixModule::makeStrategyLanguageProductions): add
+	production for strategy definition with label after the keyword
+
+	* renaming.cc (Renaming::cannonicalizeStrategyMappings): use empty
+	subjectType to mean generic mapping, copy name and subject type
+	(Renaming::renameStrat): use empty subjectType to mean generic mapping
+	(Renaming::addStratMappingPartialCopy): use nullptr instead of 0
+	(Renaming::addStratTarget): save subject type in a new attribute 
+	(Renaming::addStratTarget): use nullptr instead of 0
+	(Renaming::printRenaming): print subject type
+
+	* renaming.hh (struct Renaming::StratMapping): add attribute for the
+	subject type
+
+	* strategyPrint.cc (MixfixModule::prettyPrint): adjust precedences
+	with respect to the grammar
+
+	* synacticView.cc (SyntacticView::handleTermAndExprMappings): use
+	dynamic cast instead of static cast
+	(SyntacticView::showView,SyntacticView::showProcessedView): put final
+	dot if there are strategy mappings
+
+2026-11-23  Saruman the White  <eker@eker10>
+
+	* mixfixModule.cc (MixfixModule::instantiatePolymorph): fix
+	polymorph-frozen-ignored bug
+
+2026-11-22  Saruman the White  <eker@eker10>
+
+	* fixUp.cc (SyntacticPreModule::fixUpPolymorph): fix typo
+
+	* validateAttributes.cc (MixfixModule::validateAttributes): fix
+	typo
+	(MixfixModule::validateAttributes): fix typos
+
+	* extendedParse.cc (MixfixParser::extendedParse): fix bug where
+	firstBad wasn't being updated if we got further with exact parsing
+
+	* importModule.cc (ImportModule::importStatements): if we're a
+	renamed copy, ask our base module for its local statements and
+	treat them as our local statements
+
+	* renameModule.cc (ImportModule::finishCopy): reverse previous
+	change - we don't want to pull in statements until the module is
+	flattened
+
+	* importModule.cc (ImportModule::donateStatements2): added
+	DebugEnter()
+
+	* renameModule.cc (ImportModule::finishCopy): donate our local
+	statements to copy
+
+2026-11-21  Saruman the White  <eker@eker10>
+
+	* importModule.cc (ImportModule::finishFlattening): added
+	DebugInfo()s
+	(ImportModule::importSorts): formatting
+	(ImportModule::importStatements): if we are a canonicalRenaming of
+	a baseModule (i.e. a renaming, an instantiation, or a parameter
+	theory copy) ask our baseModule to donate it's original statements
+
+2026-11-20  Rubén Rubio  <rubenrub@ucm.es>
+
+	* fancySimbols.cc: remove STRATEGY_MODEL_CHECKER_SYMBOL
+
+	* specialSymbolTypes.cc: remove StrategyModelCheckerSymbol
+
+	* symbolType.hh (SymbolType::BasicTypes): remove
+	STRATEGY_MODEL_CHECKER_SYMBOL
+
+2026-11-20  Saruman the White  <eker@eker10>
+
+	* makeGrammar.cc (MixfixModule::makeComponentProductions): skip
+	last component in a strategy module/theory because it will be the
+	component for internal sort strategyRangeSort
+
+2026-11-19  Saruman the White  <eker@eker10>
+
+	* makeParse.cc (MixfixParser::makeStatementPart): warn about
+	variant and extension attributes in strategy definition; assert
+	that DNT flag can't be set for a strategy definition since its
+	not part of an OO module
+	(MixfixParser::makeStatementPart): don't allow variant attribute
+	for owise equations
+
+	* mixfixParser.hh (enum Flags): added comments to explain what all
+	the flags are for
+
+	* syntacticPreModule.cc (SyntacticPreModule::addStatement): don't
+	allow rules to be added to functional theories/modules nor
+	strategy definitions to be added to non-strategic theories/modules
+	(SyntacticPreModule::addStatement): fix bug where we were
+	accessing 5th token of a 4 token statement
+
+	* latexModulePrint.cc (VisibleModule::latexPrintMembershipAxiom):
+	pass false rather than mb->isExtension() because we don't have any
+	kind of narrowing for mbs and therefore don't allow extension mbs
+
+2026-11-18  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::classicParse): dump terminal
+	numbers and meaning in PARSER_DEBUG mode
+	(MixfixParser::insertProduction): dump prodution rule in
+	PARSER_DEBUG mode
+
+	* makeGrammar.cc (MixfixModule::makeStrategyLanguageProductions):
+	moved stategy definitions, conditional strategy definitions and
+	strategy pairs here from makeStatementProductions() to fix a
+	subtle bug where strategy productions were ending up in simple
+	parsers and double-using nonterminals causing the error location
+	to be wrong in syntax errors and potentially causing ambiguities
+	(MixfixModule::makeComponentProductions): added DebugInfo() to
+	dump nonterminals for each component
+
+2026-11-17  Saruman the White  <eker@eker10>
+
+	* extendedParse.cc (MixfixParser::extendedParse): added
+	DebugInfo()
+
+	* mixfixParser.cc (MixfixParser::classicParse): added DebugInfo()
+
+	* mixfixModule.hh (class MixfixModule): updated decl for
+	handleVariable(), buffer version
+
+	* bufferPrint.cc (MixfixModule::prettyPrint): pass rangeKnown to
+	handleVariable()
+	(MixfixModule::handleQuotedIdentifier): reformatted
+	(MixfixModule::handleVariable): take rangeKnown
+	(MixfixModule::handleVariable): compute needDisambig, call
+	prefix(), suffix()
+
+2026-11-13  Saruman the White  <eker@eker10>
+
+	* search.cc (Interpreter::search): fix bug where normalization in
+	Pattern() left target pointer stale
+
+	* commutativeDecomposeEqualitySymbol.cc
+	(CommutativeDecomposeEqualitySymbol::acProvablyUnequal): fix bug
+	where we were erasing all copies of a lhs dagnode that was paired
+	with a rhs dagnode
+	(CommutativeDecomposeEqualitySymbol::associativeDecompose): fix
+	bug where we were iterating to the max(leftEnd, rightEnd) rather
+	than min(leftEnd, rightEnd); don't try acProvablyUnequal() if
+	we've exhausted leftSide (rightSide must also be exhausted by
+	previous test)
+
+	* interpreter.cc (Interpreter::setCurrentModule): check for
+	nrTokens == 0 and don't access moduleExpr[start] in this case
+
+2026-11-12  Saruman the White  <eker@eker10>
+
+	* interpreter.cc (Interpreter::handleArgument): break out of
+	switch after reporting an instantiation with both a theory-view
+	and a view with bound parameters from enclosing object; remove
+	Nonfinal from the warning for symmetry with the previous warning -
+	we don't know if there is a further instantiation
+	(Interpreter::makeModule): remove Nonfinal from the warning for
+	the same reason
+
+2026-11-04  Saruman the White  <eker@eker10>
+
+	* interact.cc
+	(UserLevelRewritingContext::printStatusReportCommon): fix bug
+	where vnTotal and nrTotal were switched in print statement
+
+2026-11-03  Rubén Rubio  <rubenrub@ucm.es>
+
+	* doParse.cc (MixfixModule::parseSearchCommand): add strategy and
+	opaque as arguments
+
+	* fancySymbols.cc (MixfixModule::newFancySymbol): add
+	STRATEGY_MODEL_CHECKER_SYMBOL
+
+	* importTranslation.cc (ImportModule::deepCopyCondition): allow null
+	translation
+
+	* importTranslation.hh (class ImportTranslation): make
+	deepCopyCondition public
+
+	* interpreter.hh (class Interpreter): add methods
+	showStrategySearchPath, showStrategySearchPathLabels,
+	showStrategySearchGraph, strategySearchCont, doStrategySearching, and
+	pass strategy to checkSearchRestrictions
+
+	* latexCommand.cc (MaudeLatexBuffer::generateSearch): add strategy and
+	opaque set as arguments and handle them
+
+	* latexModulePrint.cc (VisibleModule::latexPrintStrategyDecl): make
+	constant method and allow indent to be null (for show path)
+	(VisibleModule::latexPrintStrategyDefinition): make constant method
+
+	* latexResult.cc (MaudeLatexBuffer::generateSearchNonResult): add
+	overload for StrategySequenceSearch
+	(MaudeLatexBuffer::generateSearchResult): add overload for
+	StrategySequenceSearch
+	(MaudeLatexBuffer::generateStrategySearchPath): added
+	(MaudeLatexBuffer::generateStrategySearchPathLabels): added
+	(MaudeLatexBuffer::generateStrategySearchGraph): added
+
+	* makeGrammar.cc (MixfixModule::makeComplexProductions): add
+	productions for search using strategy and strategy name lists
+
+	* makeParse.cc (MixfixParser::makeSearchCommand): deal with search
+	using a strategy
+	(MixfixParser::makeUsingSearchSuffix): added
+
+	* maudeLatexBuffer.cc: include strategySequenceSearch.h
+
+	* maudeLatexBuffer.hh (class MaudeLatexBuffer): added overloads
+	generateSearchNonResult and generateSearchResult for
+	StrategySequenceSearch, and generateStrategySearchPath,
+	generateNarrowingSearchPath, generateStrategySearchPathLabels, and
+	generateStrategySearchGraph
+	(MaudeLatexBuffer::generateSearch): add strategy and opaque set
+	as arguments
+
+	* maudemlBuffer.cc: include strategySequenceSearch.hh
+	(MaudemlBuffer::generateSearch): add strategy as argument
+	(MaudemlBuffer::generateSearchResult): add overload for
+	StrategySequenceSearch
+
+	* maudemlBuffer.hh (class MaudemlBuffer): add overload of
+	generateSearchResult for StrategySequenceSearch
+	(MaudemlBuffer::generateSearch): add strategy as argument
+
+	* mixfixModule.cc: include strategyModelCheckerSymbol.hh
+
+	* mixfixModule.hh (MixfixModule::parseSearchCommand): add strategy and
+	opaque set as arguments
+	(enum MixfixModule::NonTerminal): add STRATEGY_NAME,
+	STRATEGY_NAME_LIST, and USING_SEARCH_SUFFIX
+
+	* mixfixParser.hh (class MixfixParser): add makeUsingSearchSuffix
+	method
+	(MixfixParser::makeSearchCommand): add strategy and opaque set as
+	arguments
+
+	* search.cc: include strategySequenceSearch.hh
+	(Interpreter::checkSearchRestrictions): add strategy as argument and
+	(Interpreter::search): consider strategy-controlled search
+	(Interpreter::doStrategySearching): added
+	(Interpreter::strategySearchCont): added
+	(Interpreter::strategySearchPath): consider strategy-controlled search
+	(Interpreter::strategySearchPathLabels): consider strategy-controlled
+	search
+	(Interpreter::strategySearchGraph): consider strategy-controlled search
+	(Interpreter::showStrategySearchPath): added
+	(Interpreter::showStrategySearchPathLabels): added
+	(Interpreter::showStrategySearchGraph): added
+
+	* specialSymbolTypes.cc: added StrategyModelCheckerSymbol
+
+	* specialTokens.cc: added opaque
+
+	* strategyTranslation.cc (ImportModule::deepCopyStrategyExpression):
+	allow importTranslation to be null
+
+	* symbolType.hh (enum SymbolType::BasicTypes): added
+	STRATEGY_MODEL_CHECKER_SYMBOL
+
+	* visibleModule.hh (class VisibleModule): make latexPrintStrategyDecl
+	public
+
+2026-11-02  Saruman the White  <eker@eker10>
+
+	* cvc5_Bindings.cc (VariableGenerator::makeBooleanExpr): fix typo
+	in WarningCheck()
+	(VariableGenerator::assertDag): fix double space in IssueWarning()
+	(VariableGenerator::checkDag): ditto
+	(VariableGenerator::assertDag): CVC5 is stylized cvc5
+
+	* cvc4_Bindings.cc (VariableGenerator::makeBooleanExpr): fix typo
+	in WarningCheck()
+	(VariableGenerator::assertDag): fix double space in IssueWarning()
+	(VariableGenerator::checkDag): ditto
+
+	* yices2_Bindings.cc (VariableGenerator::makeBooleanExpr): fix
+	typo in WarningCheck()
+	(VariableGenerator::assertDag): fix double space in IssueWarning()
+	(VariableGenerator::checkDag): ditto
+
+	* ooView.cc (View::getClassSortAndSymbol): fix missing space in
+	warning
+	(View::getClassSortAndSymbol): formatting
+
+2026-11-01  Saruman the White  <eker@eker10>
+
+	* loopSymbol.cc (LoopSymbol::createQidList): call
+	Token::backQuoteSpecials() in the singleton list case - it was a
+	bug not to
+
+	* validateAttributes.cc (MixfixModule::validateAttributes): fix
+	bug where we were testing the left domain sort twice and the right
+	domain sort not at all for assoc symbols
+	(MixfixModule::validateAttributes): fix symmetric bug in idem case
+
+	* renaming.cc (Renaming::setRpo): don't allow negative rpo values
+
+	* ops.cc (SyntacticPreModule::setRpo): don't allow negative rpo
+	values
+
+	* token.cc (Token::ropeToStringTokenCode): need to handle control
+	character conversions; <newline> must become \n and \ must become
+	\\
+
+2026-10-31  Saruman the White  <eker@eker10>
+
+	* token.hh (class Token): added decl for ropeToPrefixNameCode()
+
+	* token.cc (Token::ropeToStringTokenCode): added
+
+2026-10-20  Saruman the White  <eker@eker10>
+
+	* userLevelRewritingContext.hh (class UserLevelRewritingContext):
+	decl for uninstallAndReinstallHandlers() replaced with
+	installLibsigsegvHandlers()
+
+	* interact.cc (UserLevelRewritingContext::stackOverflowHandler):
+	use fsync() and _exit() rather than exit()
+	(UserLevelRewritingContext::internalErrorHandler): use fsync() and
+	_exit() rather than exit()
+	(UserLevelRewritingContext::uninstallAndReinstallHandlers): use
+	use fsync() and _exit() rather than stderr and exit()
+	(UserLevelRewritingContext::setHandlers): use same approach
+	(UserLevelRewritingContext::installLibsigsegvHandlers): replaces
+	uninstallAndReinstallHandlers
+	(UserLevelRewritingContext::setHandlers): call
+	installLibsigsegvHandlers()
+
+	* userLevelRewritingContext.hh (class UserLevelRewritingContext):
+	added decl for uninstallAndReinstallHandlers()
+
+	* interact.cc
+	(UserLevelRewritingContext::uninstallAndReinstallHandlers): added
+
+2026-10-19  Saruman the White  <eker@eker10>
+
+	* deserializer.ll: append() -> push_back()
+
+	* deserializerAux.cc (makeDagNode): check polymorph index and
+	kind; use safeCastNonNull<>()
+	(makeVariableDagNode): check for bad sort index; use
+	safeCastNonNull<>()
+	(makeQuotedIdentifierDagNode): check for bad symbol; use
+	dynamic_cast<>()
+	(makeStringDagNode): check for bad symbol; use dynamic_cast<>()
+	(makeFloatDagNode): check for bad symbol; use dynamic_cast<>();
+	check for bad 64 bit int
+	(makeSMT_NumberDagNode): check for bad symbol; use
+	dynamic_cast<>()
+
+	* deserializer.ll: check for nullptr returned from makeDagNode()
+	in arg list case
+
+	* deserializerAux.cc (makeDagNode): return nullptr if savedIndex
+	is out of range for sort or symbol
+
+	* deserializer.ll: return nullptr in the case of unexpected
+	character; treat nullptr returned from makeDagNode() as corrupt
+
+	* userLevelRewritingContext.hh (enum ExitCodes): added
+	CORRUPT_MESSAGE_RECEIVED
+
+2026-10-18  Saruman the White  <eker@eker10>
+
+	* mixfixModule.hh (class MixfixModule): switch IntMap and SortMap
+	from map<> to unordered_map<>
+	(class MixfixModule): ditto for SymMap
+
+	* mixfixModule.cc (MixfixModule::findQuotedIdentifierSymbol)
+	(MixfixModule::findStringSymbol, MixfixModule::findFloatSymbol)
+	(MixfixModule::findSMT_NumberSymbol): use SymMap, nullptr,
+	safeCastNonNull<>()
+
+	* mixfixModule.hh (class MixfixModule): add and use typedef
+	SymMap
+
+2026-10-05  Saruman the White  <eker@eker10>
+
+	* extendedParse.cc (MixfixParser::makeOtfTranslations): use
+	handleContainsColon() and handleEndsInColon()
+	(MixfixParser::extendedParse): don't call makeOtfTranslations();
+	call handleContainsColon(), handleEndsInColon()
+	(MixfixParser::makeOtfTranslations): deleted
+	(MixfixParser::extendedParse): code cleaning
+
+	* mixfixParser.hh (class MixfixParser): updated decl for
+	checkSortNames(); added decls for handleContainsColon(),
+	handleEndsInColon()
+
+	* extendedParse.cc: extended parse code moved here
+	(MixfixParser::handleContainsColon): added
+	(MixfixParser::handleEndsInColon): added
+	(MixfixParser::checkSortNames): made const
+
+	* mixfixParser.cc (MixfixParser::extendedParse): reuse initial
+	translation if we're < firstBad
+	(MixfixParser::extendedParse): fail early if we hit firstBad
+	without usined extended translation
+
+2026-09-29  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslation): don't add
+	translations that duplicate variable aliases
+	(MixfixParser::classicParse): added comments
+	(MixfixParser::extendedParse): added comments
+	(MixfixParser::extendedParse): don't run parser again if we didn't
+	get a different token->terminal translation; Verbose() warning if
+	we're not certain we found the earliest syntax error
+
+	* makeParse.cc (MixfixParser::makeTerm): added comment for
+	MAKE_BARE_OTF_VARIABLE and MAKE_VARIABLE_FROM_ALIAS cases; delete
+	inner def on pos in MAKE_OBJECT_WITH_EMPTY_ATTRIBUTE_SET case
+
+2026-09-22  Saruman the White  <eker@eker10>
+
+	* sharedTokens.cc (SharedTokens::skipKindName): handle single
+	token structured sort names within kind
+
+	* sharedTokens.hh: deleted decl for skip()
+
+	* sharedTokens.cc (SharedTokens::skipBracePair): use
+	Token::isValidSortComponent()
+	(SharedTokens::skipKindName): use skipBracePair() to handle . and
+	: in sort components
+	(SharedTokens::skip): deleted
+
+	* token.hh (class Token): added decl for isValidSortComponent()
+
+	* token.cc (Token::isValidViewName): require that view names only
+	contain printable characters
+	(Token::isValidSortComponent): added
+
+	* token.hh (enum ProblemSituations): reformatted comments
+
+2026-09-18  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslations): added
+	comment to explain why we don't flag the first of multiple
+	potential otf variables as uncertain, even though they now have
+	different locations
+	(MixfixParser::extendedParse): don't break out of the loop when we
+	see a translation ahead of current location, because translations
+	are no longer guaranteed to be in order
+	(MixfixParser::extendedParse): cleaner Verbose() message
+	(MixfixParser::makeOtfTranslations): kind otf variables have their
+	translation located at their last token
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* sharedTokens.cc (SharedTokens::skipBracePair): added
+
+	* sharedTokens.hh (class SharedTokens): added decl for
+	skipBracePair()
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslations): simplify
+	the code for checking for Bar{...}...{...} using skipBracePair()
+
+2026-09-16  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::extendedParse): added Verbose for
+	inexact parsing
+
+2026-09-15  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::checkParse): handle firstBad
+	(MixfixParser::checkSubparse): handle firstBad
+	(MixfixParser::extendedParse): set firstBad in inexact case
+
+	* makeParse.cc (MixfixParser::makeStrategyExprs)
+	(MixfixParser::makeTerms): use swapParse() to get saved consistent
+	parse
+
+	* mixfixParser.cc (MixfixParser::extendedParse): check for
+	ambiguous parses in inexact case
+
+	* mixfixParser.hh (class MixfixParser): added data member inexact
+
+	* mixfixParser.cc (MixfixParser::parseSentence): clear inexact
+
+	* mixfixParser.hh (class MixfixParser): added decls for
+	checkParse(), checkSubparse()
+
+	* mixfixParser.cc (MixfixParser::checkSubparse): added
+	(MixfixParser::checkParse): added
+
+	* mixfixParser.hh (class MixfixParser): added typedef VarDeclSet
+	and data member seenSet;
+
+	* makeParse.cc: moved all the parse tree making functionality here
+
+	* mixfixParser.cc (MixfixParser::extendedParse): track uncertain
+
+	* mixfixParser.hh (class MixfixParser): updated decl for
+	makeOtfTranslation()
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslation): handle
+	uncertain argument
+	(MixfixParser::makeOtfTranslations): handle chains of prefixed
+	sorts
+
+	* mixfixParser.hh (class MixfixParser): updated decl for
+	makeOtfTranslation()
+	(struct OtfDef): added uncertain field to struct OtfDef
+
+	* mixfixParser.cc  (MixfixParser::makeOtfTranslations): greatly
+	simplified now that we add all suspected otf variables to
+	otfTranslations
+	(MixfixParser::makeOtfTranslation): greatly simiplified; don't
+	take code arg
+
+	* mixfixParser.hh (class MixfixParser): OtfDefMap now holds
+	Vector<>s of OtfDef structs
+
+	* mixfixParser.cc (MixfixParser::MixfixParser): init
+	bareOtfVariableTerminals()
+	(MixfixParser::makeTerm): add action for MAKE_BARE_OTF_VARIABLE
+	(MixfixParser::extendedParse): use bareOtfVariableTerminals
+	(MixfixParser::makeTerm): simplified MAKE_OTF_VARIABLE case
+	(MixfixParser::makePrintListVariable): handle
+	MAKE_BARE_OTF_VARIABLE
+	(MixfixParser::makePrintListVariable): simplified
+	MAKE_OTF_VARIABLE case
+
+	* mixfixParser.hh (enum SemanticActions): added
+	MAKE_BARE_OTF_VARIABLE
+
+	* makeGrammar.cc (MixfixModule::makeComponentProductions): make
+	and insert terminals for bare otf variables
+
+	* mixfixParser.hh (class MixfixParser): added
+	bareOtfVariableTerminals data member
+	(MixfixParser::insertBareOtfVariableTerminal): added
+
+2026-09-14  Saruman the White  <eker@eker10>
+
+	* mixfixParser.hh (class MixfixParser): updated decl for
+	makeOtfTranslation()
+
+	* mixfixParser.cc (MixfixParser::extendedParse): use new
+	otfTranslations convention
+	(MixfixParser::makeTerm): use new otfTranslations convention
+	(MixfixParser::makeOtfTranslations): use new otfTranslations
+	convention
+	(MixfixParser::makeOtfTranslation): use new otfTranslations
+	convention
+	(MixfixParser::makeOtfTranslations): pass location to
+	makeOtfTranslation() (many places)
+	(MixfixParser::makeOtfTranslation): take location argument and
+	store it in successful mapping
+
+	* mixfixParser.hh (struct OtfDef): added struct OtfDef, typedef
+	OtfDefMap, use OtfDefMap for otfTranslations
+
+2026-09-11  Saruman the White  <eker@eker10>
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslations): clear
+	otfTranslations here
+	(MixfixParser::extendedParse): don't clear otfTranslations here
+
+	* mixfixParser.hh (class MixfixParser): deleted data member
+	otfTranslationsMade
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslations): don't check
+	bubblesAllowed or otfTranslationsMade; don't set
+	otfTranslationsMade
+
+	* mixfixParser.hh (class MixfixParser): added data member
+	terminalLists
+
+	* mixfixParser.cc (MixfixParser::translateSpecialToken): don't
+	handle otf variable extended scope or wildcards here
+
+	* mixfixParser.hh (class MixfixParser): added decls for
+	classicParse() and extendedParse()
+
+	* mixfixParser.cc (MixfixParser::makeOtfTranslations): quick hack
+	to allow overloading with existing translations
+	(MixfixParser::parseSentence): quick hack to try alternative
+	translation after parse failure
+	(MixfixParser::classicParse): added
+	(MixfixParser::extendedParse): added
+	(MixfixParser::parseSentence): use classicParse() and
+	extendedParse()
+
+2026-08-21  Saruman the White  <eker@eker10>
+
+	* makeGrammar.cc (MixfixModule::makeComponentProductions): use
+	emptyGather for wildcard productions
+
+	* mixfixParser.cc (MixfixParser::makeTerms): clear usedNames
+	before making a second term
+	(MixfixParser::makeStrategyExprs): clear usedNames before making a
+	second strategy expression
+	(MixfixParser::translateSpecialToken): only allow wildcards that
+	are valid view names
+
+	* mixfixParser.hh (class MixfixParser): added decls for
+	makeFreshVariableName() and guaranteedFresh()
+
+	* mixfixParser.cc (MixfixParser::makeTerm): use makeFreshVariableName()
+	for wildcard variables
+	(MixfixParser::guaranteedFresh): added
+	(MixfixParser::makeFreshVariableName): added
+	(MixfixParser::parseSentence): clear usedNames
+
+	* mixfixParser.hh (class MixfixParser): added data member usedNames
+
+	* mixfixParser.cc (MixfixParser::makeTerm): partly implemented
+	MAKE_WILDCARD_VARIABLE case
+
+	* makeGrammar.cc (MixfixModule::makeSpecialProductions): call
+	setWildcard()
+
+	* mixfixParser.hh (MixfixParser::setWildcard): added
+	(class MixfixParser): added data member wildcardTerminal
+
+	* mixfixParser.cc (MixfixParser::translateSpecialToken): translate
+	wildcards
+
+	* mixfixParser.hh (enum SemanticActions): added
+	MAKE_WILDCARD_VARIABLE
+
+	* makeGrammar.cc (MixfixModule::makeComponentProductions): added
+	syntax for <FooTerm> ::= wildcard
+
+	* specialTokens.cc: added wildcard
+
 2026-08-17  Saruman the White  <eker@eker10>
 
 	* mixfixParser.hh (class MixfixParser): use unordered_map rather
@@ -387,7 +1262,7 @@
 	up kind variable code
 
 	* mixfixParser.cc (MixfixParser::translateSpecialToken): use
-	kindTerminals for otf variables whose srot is not a lead token
+	kindTerminals for otf variables whose sort is not a lead token
 
 	* mixfixParser.hh (enum SemanticActions): added MAKE_OTF_VARIABLE
 	to enum SemanticActions

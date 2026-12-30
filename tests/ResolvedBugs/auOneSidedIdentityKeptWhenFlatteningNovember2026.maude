@@ -1,0 +1,49 @@
+*** Claude discovered bug: au-one-sided-identity-kept-when-flattening
+
+set show timing off .
+set show advisories off .
+
+*** With a one-sided identity, the arguments of a nested list are flattened in as they are,
+*** so an identity that could only stay at the end of the inner list ends up in the middle.
+*** With a right identity, b ; (e ; a) is (b ; e) ; a, that is b ; a, but it stays b ; e ; a,
+*** and the == with b ; a is false. The parser builds b ; e ; a as b ; (e ; a), so it stays too.
+
+fmod NR is
+  sort L .
+  ops a b e : -> L .
+  op _;_ : L L -> L [assoc right id: e] .
+endfm
+
+red b ; (e ; a) .
+red (b ; (e ; a)) == (b ; a) .
+red b ; e ; a .
+
+red e ; (e ; a) .  *** extra check
+
+*** The same with a left identity: (a ; e) ; b is a ; (e ; b), that is a ; b.
+
+fmod NL is
+  sort L .
+  ops a b e : -> L .
+  op _;_ : L L -> L [assoc left id: e] .
+endfm
+
+red (a ; e) ; b .
+red ((a ; e) ; b) == (a ; b) .
+
+red (a ; e) ; e .  *** extra check
+
+*** The wrong form is then missed by matching. f(k(e ; a) ; e ; a) is f(k(e ; a) ; a), the
+*** instance of f(k(X) ; X) with X := e ; a, but only the second form rewrites.
+
+mod NRM is
+  sort L .
+  ops a b e : -> L .
+  op _;_ : L L -> L [assoc right id: e] .
+  ops f g k : L -> L .
+  var X : L .
+  rl f(k(X) ; X) => g(X) .
+endm
+
+search [, 1] f(k(e ; a) ; e ; a) =>1 R:L .
+search [, 1] f(k(e ; a) ; a) =>1 R:L .

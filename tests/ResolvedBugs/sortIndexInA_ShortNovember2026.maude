@@ -1,0 +1,25 @@
+*** Claude discovered bug: sort-index-in-a-short
+
+set show timing off .
+set show advisories off .
+
+*** In a kind of more than 32,767 sorts a node of a late sort gets another sort.
+
+fmod MANY-SORTS is
+  pr META-LEVEL .
+  pr CONVERSION .
+  vars Lo Hi : Nat .
+  op names : Nat Nat -> SortSet .
+  op below : Nat Nat -> SubsortDeclSet .
+  op x : Nat -> Sort .
+  eq x(Lo) = qid("X" + string(Lo, 10)) .
+  eq names(Lo, Hi) = if Lo == Hi then x(Lo) else (names(Lo, (Lo + Hi) quo 2) ; names(s((Lo + Hi) quo 2), Hi)) fi .
+  eq below(Lo, Hi) = if Lo == Hi then (subsort 'A < x(Lo) . subsort x(Lo) < 'T .)
+    else (below(Lo, (Lo + Hi) quo 2) below(s((Lo + Hi) quo 2), Hi)) fi .
+  op m : Nat -> FModule .
+  eq m(Hi) = (fmod 'Q is nil sorts ('A ; 'T ; names(1, Hi)) . (below(1, Hi))
+    (op 'c : nil -> 'A [none] .) none none endfm) .
+endfm
+
+red metaReduce(m(32765), 'c.A) .
+red metaReduce(m(32766), 'c.A) .

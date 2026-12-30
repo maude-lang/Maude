@@ -1,3 +1,41 @@
+2026-12-14  Saruman the White  <eker@eker10>
+
+	* AU_LhsCompiler.cc (AU_Term::addFixedLengthBlock): compute shift
+	dependent variables in patterns to the right of each pattern and
+	require a subsuming pattern be disjoint from such to rule out a
+	shift based on the pattern matching
+	(AU_Term::addFixedLengthBlock): only compute and store the
+	blockLength - 1 entries of shiftDependentVariables[] that we will
+	access
+
+2026-12-06  Saruman the White  <eker@eker10>
+
+	* AU_Layer.cc (AU_Layer::bindVariables): read the value of the
+	last variable rather than the first variable in the rightExtend
+	case when deciding if the matched portion contains an identity not
+	present in the subject and which doesn't go away because we have a
+	one-sided identity
+
+2026-12-01  Saruman the White  <eker@eker10>
+
+	* AU_Normalize.cc (AU_DagNode::normalizeAtTop): calculate
+	nrIdentities taking one-sided identities in arguments into
+	account; skip of those identities when flattening; use
+	safeCastNonNull<>(), nullptr
+
+2026-10-14  Saruman the White  <eker@eker10>
+
+	* AU_LhsCompiler.cc (AU_Term::compileLhs2): check
+	allMatchesRequired() before allowing greedy automaton
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* AU_RhsAutomaton.cc (AU_RhsAutomaton::buildArguments):
+	local_inline -> FORCE_INLINE
+
+	* AU_LhsCompiler.cc (AU_Term::unitVariable): local_inline ->
+	FORCE_INLINE
+
 2026-04-06  Saruman the White  <eker@eker10>
 
 	* AU_Symbol.cc (AU_Symbol::eqRewriteStandardStrategy): simplified

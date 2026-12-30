@@ -1,0 +1,14 @@
+*** Claude discovered bug: renaming-eof-hang
+
+set show advisories off .
+
+*** A syntax error inside a renaming whose ) never comes. Run it with the end of the
+*** input right after the file:
+***   maude renaming-eof-hang.maude < /dev/null     or     maude < renaming-eof-hang.maude
+*** Expected: "unexpected end-of-input while parsing module B." and module B discarded.
+*** Maude prints the syntax error warning and then spins at 100% CPU with no prompt.
+fmod A is
+  sort S .
+endfm
+fmod B is
+  protecting A * (sort S to T op .

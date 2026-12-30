@@ -81,7 +81,7 @@ moduleExpr4	:	parenExpr
 renameExpr	:	moduleExpr2 '*' renaming
 			{
 			  $$ = new ModuleExpression($1, currentRenaming);
-			  currentRenaming = 0;
+			  currentRenaming = nullptr;
 			}
 		;
 
@@ -227,6 +227,24 @@ renaming	:	'('
 		;
 
 renaming2	:	mappingList
+		|	error END_OF_INPUT
+			{
+			  currentSyntaxContainer = oldSyntaxContainer;
+			  IssueWarning(LineNumber(lineNumber) <<
+			               ": unexpected end-of-input while parsing renaming.");
+			  delete currentRenaming;
+			  currentRenaming = nullptr;
+			  YYABORT;
+			}
+		|	error CHANGE_FILE
+			{
+			  currentSyntaxContainer = oldSyntaxContainer;
+			  IssueWarning(LineNumber(lineNumber) <<
+			               ": unexpected end-of-input while parsing renaming.");
+			  delete currentRenaming;
+			  currentRenaming = nullptr;
+			  YYABORT;
+			}
 		|	error
 		;
 
@@ -287,6 +305,13 @@ fromAttrSpec	:	':' typeName1
 			  currentRenaming->addAttrType($2 ? tokenSequence : singleton);
 			}
 		|	
+		;
+
+viewFromAttrSpec :	':' typeName1
+			{
+			  CV->addAttrType($2 ? tokenSequence : singleton);
+			}
+		|
 		;
 
 fromStratSpec	:	stratSignature
@@ -385,7 +410,7 @@ viewDeclaration	:	KW_SORT sortName KW_TO sortDot
 			{
 			  CV->addAttrMapping($2);
 			}
-			fromAttrSpec KW_TO token expectedDot
+			viewFromAttrSpec KW_TO token expectedDot
 			{
 			  CV->addAttrTarget($6);
 			}

@@ -1,3 +1,59 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* macros.hh: #include <type_traits>, #include <limits>
+
+2026-12-10  Saruman the White  <eker@eker10>
+
+	* macros.hh: added type HalfWord
+
+2026-12-05  Saruman the White  <eker@eker10>
+
+	* macros.hh (Assume): added; code provided by Gemini
+
+2026-11-27  Saruman the White  <eker@eker10>
+
+	* rope.hh (class Rope): added comment for new
+	makeZeroTerminatedString() semantics
+
+	* rope.cc (Rope::makeZeroTerminatedString): refuse to convert
+	ropes that contain a null character
+
+2026-10-18  Saruman the White  <eker@eker10>
+
+	* pointerMap.cc (PointerMap::hash): replaced with Google AI Search
+	suggestion
+	(PointerMap::hash2): ditto
+
+	* intSet.cc (IntSet::hash): replaced with Google AI Search
+	suggestion as std::hash<int> is the identity function with gcc and
+	Clang
+	(IntSet::hash2): ditto
+
+	* vector.hh (Vector<T>::operator=): make move version noexcept so
+	that STL containers will use it
+	(Vector<T>::Vector): make move version noexcept so that STL
+	containers will use it
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* timer.cc (Timer::calculateMicroseconds): local_inline ->
+	FORCE_INLINE
+
+	* natSet.cc: local_inline -> FORCE_INLINE
+
+	* diophantineSystem.cc: local_inline -> FORCE_INLINE
+
+	* pointerSet.cc (PointerSet::isEqual): local_inline ->
+	FORCE_INLINE
+
+	* macros.hh (FORCE_INLINE): added; renamed NOINLINE_PORTABLE to
+	NO_INLINE; deleted local_inline
+
+2026-09-16  Saruman the White  <eker@eker10>
+
+	* macros.hh: deleted commented out #ifdef NO_IMPLEMENT_INLINES
+	macro; added NOINLINE_PORTABLE suggested by Google search AI mode
+
 2026-08-17  Saruman the White  <eker@eker10>
 
 	* graph.hh (class Graph): use unordered_set<> in place of set

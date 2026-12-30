@@ -265,6 +265,61 @@ MixfixModule::makeComplexProductions()
   rhs[2] = TERM_LIST;
   rhs[3] = irreducible;
   parser->insertProduction(VARIANT_MATCH_COMMAND, rhs, 0, gatherAnyAnyAny, MixfixParser::MAKE_TERM_LIST);
+
+  //
+  // <strategy name> is the name of a strategy
+  // <strategy name list> ::= <strategy name> (, <strategy name> ) *
+  //
+  rhs.resize(1);
+  {
+    set<int> seen;
+    for (RewriteStrategy* strat : getStrategies())
+      {
+	int id = strat->id();
+	if (seen.find(id) == seen.end())
+	  {
+	    rhs[0] = id;
+	    parser->insertProduction(STRATEGY_NAME, rhs, 0, emptyGather, MixfixParser::NOP, id);
+	    seen.insert(id);
+	  }
+      }
+  }
+
+  rhs[0] = STRATEGY_NAME;
+  parser->insertProduction(STRATEGY_NAME_LIST, rhs, 0, gatherAny);
+
+  rhs.resize(3);
+  rhs[1] = comma;
+  rhs[2] = STRATEGY_NAME_LIST;
+  parser->insertProduction(STRATEGY_NAME_LIST, rhs, 0, gatherPrefixPrefix);
+  //
+  // <using search suffix> ::= using <strategy expression> [such that <identifier list> opaque]
+  //
+  rhs.resize(2);
+  rhs[0] = usingToken;
+  rhs[1] = STRATEGY_EXPRESSION;
+  parser->insertProduction(USING_SEARCH_SUFFIX, rhs, 0, gatherAny);
+
+  rhs.resize(5);
+  rhs[2] = SUCH_THAT;
+  rhs[3] = STRATEGY_NAME_LIST;
+  rhs[4] = opaque;
+  parser->insertProduction(USING_SEARCH_SUFFIX, rhs, 0, gatherAnyAnyAny);
+  //
+  // <search command> ::= <search pair> [<such that> <rule condition>] <using search suffix>
+  //
+  rhs.resize(2);
+  rhs[0] = SEARCH_PAIR;
+  rhs[1] = USING_SEARCH_SUFFIX;
+  parser->insertProduction(SEARCH_COMMAND, rhs, 0, gatherAnyAny);
+
+  rhs.resize(4);
+  rhs[1] = SUCH_THAT;
+  rhs[2] = RULE_CONDITION;
+  rhs[3] = USING_SEARCH_SUFFIX;
+  parser->insertProduction(SEARCH_COMMAND, rhs, 0, gatherAny4,
+			   MixfixParser::CONDITIONAL_COMMAND);
+
   //
   //	Hetrogeneous term lists.
   //	<term list> ::= <term>
@@ -300,7 +355,48 @@ MixfixModule::makeStrategyLanguageProductions()
   cout << "<Strategy Language productions>\n";
 #endif
 
-  static Vector<int> rhs(3);
+  Vector<int> rhs(4);
+  //
+  //	Strategy definitions.
+  //
+  rhs.resize(2);
+  rhs[0] = sd;
+  rhs[1] = SD_BODY;
+  parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAny, MixfixParser::MAKE_SD);
+  //
+  //	Conditional definitions.
+  //
+  rhs.resize(4);
+  rhs[0] = csd;
+  rhs[1] = SD_BODY;
+  rhs[2] = ifToken;
+  rhs[3] = CONDITION;
+  parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAnyAny, MixfixParser::MAKE_CSD);
+  //
+  //	Strategy definition bodies without labels.
+  //
+  rhs.resize(1);
+  rhs[0] = STRATEGY_PAIR;
+  parser->insertProduction(SD_BODY, rhs, 0, gatherAny);
+  //
+  //	Strategy definition bodies with labels.
+  //
+  rhs.expandTo(5);
+  rhs[0] = leftBracket;
+  rhs[1] = LABEL;
+  rhs[2] = rightBracket;
+  rhs[3] = colon;
+  rhs[4] = STRATEGY_PAIR;
+  parser->insertProduction(SD_BODY, rhs, 0, gatherAnyAny, MixfixParser::MAKE_LABEL);
+  //
+  //	Strategy pair
+  //	<strategy pair> ::= <strategy call expr> := <strategy expression>
+  //
+  rhs.resize(3);
+  rhs[0] = STRATEGY_CALL_EXPRESSION;
+  rhs[1] = assign;
+  rhs[2] = STRATEGY_EXPRESSION;
+  parser->insertProduction(STRATEGY_PAIR, rhs, 0, gatherAnyAny);
   //
   //	We assume that rules have been flattened in. For each label occuring in a rule,
   //	we add a production.
@@ -327,7 +423,7 @@ MixfixModule::makeStrategyLanguageProductions()
     const Vector<RewriteStrategy*> &strategies = getStrategies();
     for (size_t i = 0; i < strategies.size(); i++)
       {
-	Symbol * symbol = strategies[i]->getSymbol();
+	Symbol* symbol = strategies[i]->getSymbol();
 	int nrArgs = symbol->arity();
 
 	rhs.resize(1);
@@ -728,10 +824,6 @@ MixfixModule::makeStatementProductions()
   rhs[0] = rl;
   rhs[1] = RL_BODY;
   parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAny, MixfixParser::MAKE_RL);
-
-  rhs[0] = sd;
-  rhs[1] = SD_BODY;
-  parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAny, MixfixParser::MAKE_SD);
   //
   //	Conditional statement parts.
   //
@@ -755,11 +847,6 @@ MixfixModule::makeStatementProductions()
   rhs[1] = RL_BODY;
   rhs[3] = RULE_CONDITION;
   parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAnyAny, MixfixParser::MAKE_CRL);
-
-  rhs[0] = csd;
-  rhs[1] = SD_BODY;
-  rhs[3] = CONDITION;
-  parser->insertProduction(STATEMENT_PART, rhs, 0, gatherAnyAny, MixfixParser::MAKE_CSD);
   //
   //	Statement bodies without labels.
   //
@@ -772,19 +859,6 @@ MixfixModule::makeStatementProductions()
 
   rhs[0] = ARROW_PAIR;
   parser->insertProduction(RL_BODY, rhs, 0, gatherAny);
-
-  rhs[0] = STRATEGY_PAIR;
-  parser->insertProduction(SD_BODY, rhs, 0, gatherAny);
-
-  //
-  //	Strategy pair (can be SD_BODY directly, with some changes)
-  //	<strategy pair> ::= <strategy call expr> := <strategy expression>
-  //
-  rhs.resize(3);
-  rhs[0] = STRATEGY_CALL_EXPRESSION;
-  rhs[1] = assign;
-  rhs[2] = STRATEGY_EXPRESSION;
-  parser->insertProduction(STRATEGY_PAIR, rhs, 0, gatherAnyAny);
   //
   //	Statement bodies with labels.
   //
@@ -884,6 +958,16 @@ MixfixModule::makeComponentProductions()
 
   const Vector<ConnectedComponent*>& components = getConnectedComponents();
   Index nrComponents = components.size();
+  if (isStrategic())
+    {
+      //
+      //	Strategy language adds an internal sort and component which
+      //	must be skipped - we will never want to parse it.
+      //
+      --nrComponents;
+      Assert(strategyRangeSort->component()->getIndexWithinModule() == nrComponents,
+	     "strategy language internal sort component not where expected");
+    }
   for (Index i = 0; i < nrComponents; ++i)
     {
       int termNt = nonTerminal(i, TERM_TYPE);
@@ -899,6 +983,14 @@ MixfixModule::makeComponentProductions()
 	//	if they doesn't have a more specific mapping.
 	//
 	Sort* kind = component->sort(Sort::KIND);
+
+	DebugInfo("for " << kind <<
+		  "\n  termNt = " << termNt <<
+		  "\n  sortNt = " << sortNt <<
+		  "\n  dotSortNt = " << dotSortNt <<
+		  "\n  assocListNt = " << assocListNt <<
+		  "\n  sortListNt = " << sortListNt);
+		    
 	string kindName(Token::name(kind->id()));
 	int t = Token::encode((kindName + " kind terminal").c_str());
 	parser->insertComponentTerminal(i, t);
@@ -918,11 +1010,21 @@ MixfixModule::makeComponentProductions()
 				 MixfixParser::MAKE_OTF_VARIABLE_KNOWN_SORT, kindIndex);
       }
       int nrSorts = component->nrSorts();
-      for (int j = 1; j < nrSorts; ++j)  // skip error sort
+      for (Index j = 0; j < nrSorts; ++j)
 	{
 	  const Sort* sort = component->sort(j);
-	  int sortNameCode = sort->id();
 	  int sortIndex = sort->getIndexWithinModule();
+	  string sortNum(to_string(sortIndex));  // name might clash with kind
+	  int t = Token::encode((sortNum + " bare otf terminal").c_str());
+	  parser->insertBareOtfVariableTerminal(sortIndex, t);
+	  rhsOne[0] = t;
+	  parser->insertProduction(termNt, rhsOne, 0, emptyGather,
+				   MixfixParser::MAKE_BARE_OTF_VARIABLE, sortIndex);
+	  parser->insertProduction(VARIABLE, rhsOne, 0, emptyGather,
+				   MixfixParser::MAKE_BARE_OTF_VARIABLE, sortIndex);
+	  if (j == 0)
+	    continue;  // skip error sort
+	  int sortNameCode = sort->id();
 	  //
 	  //	Terminals for sorts and dotted sorts.
 	  //
@@ -942,7 +1044,7 @@ MixfixModule::makeComponentProductions()
 	      parts[0] = Token::dotNameCode(lead);
 	      parser->insertProduction(dotSortNt, parts, 0, emptyGather);
 	      //
-	      //	Syntax for on-the-fly  variable of structured sort.
+	      //	Syntax for on-the-fly variable of structured sort.
 	      //
 	      parts[0] = leadTokens[lead];  // nonterminal
 	      parser->insertProduction(termNt, parts, 0, gatherAny,
@@ -963,7 +1065,7 @@ MixfixModule::makeComponentProductions()
 	      //	with
 	      //	  <nonterminal> ::= terminal
 	      //	We use the nonterminal for on-the-fly variables
-	      //	  <FooTerm> ::= nonterminal
+	      //	  <FooTerm> ::= <nonterminal>
 	      //	so we can handle X:Foo where X:Foo is part of the user's
 	      //	syntax by adding a production
 	      //	  <nonterminal> ::= X:Foo
@@ -990,6 +1092,17 @@ MixfixModule::makeComponentProductions()
 	{
 	  rhsOne[0] = termNt;
 	  parser->insertProduction(TERM, rhsOne, 0, gatherAny, MixfixParser::PASS_THRU);
+	}
+      //
+      //	Syntax for wildcard:
+      //	<FooTerm> ::= wildcard
+      //	We don't support this if there are any bubbles in the grammar.
+      //
+      if (bubbleSpecs.empty())
+	{
+	  rhsOne[0] = wildcard;
+	  parser->insertProduction(termNt, rhsOne, 0, emptyGather,
+				   MixfixParser::MAKE_WILDCARD_VARIABLE, i);
 	}
       //
       //	Syntax for equality, assign and arrow pairs:
@@ -1555,6 +1668,8 @@ MixfixModule::makeSpecialProductions()
       rhs[0] = t;
       parser->insertProduction(i.second, rhs, 0, emptyGather);
     }
+  if (bubbleSpecs.empty())
+    parser->setWildcard(wildcard);
 }
 
 void
@@ -1572,6 +1687,17 @@ MixfixModule::makePolymorphProductions()
 
   const Vector<ConnectedComponent*>& components = getConnectedComponents();
   int nrComponents = components.length();
+  if (isStrategic())
+    {
+      //
+      //	Like in makeComponentProductions, strategy language adds an
+      //	internal sort and component which must be skipped -
+      //	we will never want to parse it.
+      //
+      --nrComponents;
+      Assert(strategyRangeSort->component()->getIndexWithinModule() == nrComponents,
+	     "strategy language internal sort component not where expected");
+    }
   int nrPolymorphs = polymorphs.length();
   for (int i = 0; i < nrPolymorphs; i++)
     {

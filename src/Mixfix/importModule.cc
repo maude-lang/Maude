@@ -423,6 +423,7 @@ ImportModule::importSorts()
   //
   //	We first go through our parameter theories and ask them
   //	to donate their sorts.
+  //
   for (ImportModule* i : parameterTheories)
     i->donateSorts(this);
   //
@@ -574,7 +575,7 @@ void
 ImportModule::importStrategies()
 {
   //
-  //	We first fo through our parameter theories and ask them
+  //	We first go through our parameter theories and ask them
   //	to donate their strategies.
   //
   for (ImportModule* m : parameterTheories)
@@ -594,13 +595,39 @@ ImportModule::importStrategies()
   //	Keep track of which strategies were imported from parameter
   //	theories or regular imports.
   //
-  nrImportedStrategies = getStrategies().length();
+  nrImportedStrategies = getStrategies().size();
 }
 
 void
 ImportModule::importStatements()
 {
   DebugEnter("for module " << this);
+  if (canonicalRenaming != nullptr)
+    {
+      //
+      //	We are a renaming of baseModule. This can arise
+      //	in three ways:
+      //	(1) A normal renaming of a module, M * R
+      //	(2) An instantation of a module, M{V1,..., Vn}
+      //	(3) An parameter copy of a theory, X :: T
+      //
+      //	We should not have any statements at the moment but
+      //	if we're going to be examined we will need them all,
+      //	including the renamed ones from our base module.
+      //
+      ImportTranslation importTranslation(this, canonicalRenaming);    
+      baseModule->donateStatements2(this, importTranslation);
+      //
+      //	Because they came from our base module, rather than
+      //	from imports, we will treat them as original statements,
+      //	because otherwise they would be missing from the
+      //	nonflat version.
+      //
+      nrOriginalMembershipAxioms = getSortConstraints().size();
+      nrOriginalEquations = getEquations().size();
+      nrOriginalRules = getRules().size();
+      nrOriginalStrategyDefinitions = getStrategyDefinitions().size();
+    }
   //
   //	We first go through our parameter theories and ask them
   //	to donate their statements.
@@ -674,7 +701,8 @@ ImportModule::deepCopyCondition(ImportTranslation* importTranslation,
       else if (SortTestConditionFragment* s = dynamic_cast<SortTestConditionFragment*>(c))
 	{
 	  n = new SortTestConditionFragment(s->getLhs()->deepCopy(importTranslation),
-					    importTranslation->translate(s->getSort()));
+					    importTranslation != nullptr ? importTranslation->translate(s->getSort())
+								   : s->getSort());
 	}
       else if (AssignmentConditionFragment* a = dynamic_cast<AssignmentConditionFragment*>(c))
 	{
@@ -796,6 +824,7 @@ ImportModule::donateStrategies2(ImportModule* importer, Renaming* renaming)
 void
 ImportModule::donateStatements2(ImportModule* importer, ImportTranslation& importTranslation)
 {
+  DebugEnter("donating from " << this << " to " << importer);
   if (canonicalRenaming != 0)
     {
       importTranslation.push(canonicalRenaming, this);
@@ -966,6 +995,8 @@ ImportModule::resetImportPhase()
 void
 ImportModule::finishFlattening()
 {
+  DebugInfo("-------- flattening " << this << " --------");
+  DebugInfo("nrEquations = " << getEquations().size());
   //
   //	This is intended to be called on modules which have had their
   //	signatures flattened, but have not had their statements flattened
@@ -994,6 +1025,7 @@ ImportModule::finishFlattening()
       //	have been compiled since it relied on VariableInfo being filled out.
       //
       checkFreshVariableNames();
+      DebugInfo("after flattening: nrEquations = " << getEquations().size());
     }
 }
 

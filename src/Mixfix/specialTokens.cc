@@ -132,6 +132,7 @@
   MACRO(irreducible, "irreducible")
   MACRO(ellipsis, "...")
   MACRO(vee, "\\/")
+  MACRO(opaque, "opaque")
     //
     //	Special hook identifier tokens.
     //
@@ -151,3 +152,4 @@
   MACRO(quotedIdentifier, "[ QUOTED_IDENTIFIER ]")
   MACRO(stringToken, "[ STRING ]")
   MACRO(endsInColon, "[ ENDS_IN_COLON ]")
+  MACRO(wildcard, "[ WILDCARD ]")

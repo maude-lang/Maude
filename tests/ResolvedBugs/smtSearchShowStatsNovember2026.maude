@@ -1,0 +1,27 @@
+*** Claude discovered bug: smt-search-show-stats
+
+set show timing off .
+set show advisories off .
+
+*** smt-search prints the statistics of each solution with set show stats off.
+*** Each "Solution n" of the smt-searches is followed by a "rewrites: ..." line. Expected none,
+*** as for search (the plain search below prints none). The "No solution." of the last command
+*** and the "No more solutions." of the second do honor the setting.
+
+load smt .
+
+mod F is
+  protecting INTEGER .
+  sort St .
+  op st : Integer -> St [ctor] .
+  vars N K : Integer .
+  crl [jump] : st(N) => st(K) if K > N = true [nonexec] .
+  rl [inc] : st(N) => st(N + 1) .
+endm
+
+set show stats off .
+
+smt-search [1] in F : st(0) =>* st(N:Integer) such that N:Integer > 5 = true .
+smt-search [, 1] in F : st(0) =>* st(N:Integer) such that N:Integer > 5 = true .
+search [1] in F : st(0) =>+ st(N:Integer) .
+smt-search [, 2] in F : st(0) =>* st(N:Integer) such that N:Integer < 0 = true .

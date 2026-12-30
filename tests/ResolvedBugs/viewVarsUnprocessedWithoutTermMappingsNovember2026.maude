@@ -1,0 +1,66 @@
+*** Claude discovered bug: view-vars-unprocessed-without-term-mappings
+
+set show advisories off .
+
+fth T is
+  sorts Elt .
+  op f : Elt -> Elt .
+endfth
+
+fmod N is
+  sort S .
+  op g : S -> S .
+endfm
+
+view V1 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Foo .  *** needs to be reported as bad despite no op->term mappings
+endv
+
+show processed view V1 .
+
+view V2 from T to N is
+  sort Elt to S .
+  var X : Foo .
+  op f(Y:Elt) to term g(Y:S) .
+endv
+
+show processed view V2 .
+
+view V3 from T to N is
+  sort Elt to S .
+  op f to g .
+  var X : Elt .  *** should appear in processed view despite no op->term mappings
+endv
+
+show view V3 .
+show processed view V3 .
+
+view V4 from T to N is
+  sort Elt to S .
+  op f(Y:Elt) to term g(Y:S) .
+  var X : Elt .
+endv
+
+show view V4 .
+show processed view V4 .
+
+view V5 from T to N is
+  sort Elt to S .
+  op f(X) to term g(X) .
+  var X : Elt .
+endv
+
+show view V5 .
+show processed view V5 .
+
+view V6 from T to N is
+  sort Elt to S .
+  op f(X) to term g(X) .
+  var X : Elt .
+  op f to g .
+endv
+
+show view V6 .
+show processed view V6 .

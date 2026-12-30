@@ -276,9 +276,11 @@ MetaLevel::downRenamingAttribute(DagNode* metaRenamingAttribute, Renaming* renam
       DagNode* latexStr = safeCastNonNull<FreeDagNode*>(metaRenamingAttribute)->getArgument(0);
       if (latexStr->symbol() == stringSymbol)
 	{
-	  string str;
-	  Token::ropeToString(safeCastNonNull<StringDagNode*>(latexStr)->getValue(), str);
-	  renaming->setLatexMacro(str);
+	  char* s = safeCastNonNull<StringDagNode*>(latexStr)->getValue().makeZeroTerminatedString();
+	  if (s == nullptr)
+	    return false;  // don't allow latex strings with nul characters
+	  renaming->setLatexMacro(s);
+	  delete [] s;
 	  return true;
 	}
     }

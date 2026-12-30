@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2017-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2017-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -94,10 +94,8 @@ FileManagerSymbol::getMode(DagNode* modeDag, char*& modeStr, bool& okToRead, boo
   //	  w wb w+ wb+ w+b
   //	  a ab a+ ab+ a+b
   //
-  if (modeDag->symbol() == stringSymbol)
+  if ((modeStr = stringSymbol->getNonemptyNulFreeString(modeDag)))
     {
-      const Rope& mode = safeCast(StringDagNode*, modeDag)->getValue();
-      modeStr = mode.makeZeroTerminatedString();
       char c = modeStr[0];
       if (c == 'r')
 	{
@@ -121,18 +119,16 @@ FileManagerSymbol::removeFile(FreeDagNode* message, ObjectSystemRewritingContext
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
 	  if (unlink(pathStr) == 0)
 	    trivialReply(removedFileMsg, message, context);
 	  else
 	    errorReply(strerror(errno), message, context);
 	  delete [] pathStr;
+	  return;
 	}
-      else
-	errorReply("Bad file name.", message, context);
+      errorReply("Bad file name.", message, context);
     }
   else
     {
@@ -158,25 +154,22 @@ FileManagerSymbol::makeLink(FreeDagNode* message, ObjectSystemRewritingContext& 
 	}
 
       DagNode* targetArg = message->getArgument(2);
-      if (targetArg->symbol() == stringSymbol)
+      if (char* targetStr = stringSymbol->getNonemptyNulFreeString(targetArg))
 	{
 	  DagNode* linkNameArg = message->getArgument(3);
-	  if (linkNameArg->symbol() == stringSymbol)
+	  if (char* linkNameStr = stringSymbol->getNonemptyNulFreeString(linkNameArg))
 	    {
-	      const Rope& target = safeCast(StringDagNode*, targetArg)->getValue();
-	      char* targetStr = target.makeZeroTerminatedString();
-	      const Rope& linkName = safeCast(StringDagNode*, linkNameArg)->getValue();
-	      char* linkNameStr = linkName.makeZeroTerminatedString();
-
-	      int result = symbolic ? link(targetStr, linkNameStr) :
-		symlink(targetStr, linkNameStr);
+	      int result = symbolic ? symlink(targetStr, linkNameStr) :
+		link(targetStr, linkNameStr);
 	      if (result == 0)
 		trivialReply(madeLinkMsg, message, context);
 	      else
 		errorReply(strerror(errno), message, context);
+	      delete [] linkNameStr;
 	    }
 	  else
 	    errorReply("Bad link name.", message, context);
+	  delete [] targetStr;
 	}
       else
 	errorReply("Bad target file name.", message, context);
@@ -195,7 +188,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
   if (allowFiles)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
 	  DagNode* modeArg = message->getArgument(3);
 	  char* modeStr;
@@ -203,12 +196,8 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 	  bool okToWrite;
 	  if (getMode(modeArg, modeStr, okToRead, okToWrite))
 	    {
-	      const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	      char* pathStr = path.makeZeroTerminatedString();
-
 	      FILE* fp = fopen(pathStr, modeStr);
 	      delete [] modeStr;
-	      delete [] pathStr;
 
 	      if (fp)
 		{
@@ -219,6 +208,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 		  of.okToRead = okToRead;
 		  of.okToWrite = okToWrite;
 		  of.lastOpWasWrite = false;
+		  of.lastOpWasRead = false;
 		}
 	      else
 		{
@@ -229,6 +219,7 @@ FileManagerSymbol::openFile(FreeDagNode* message, ObjectSystemRewritingContext& 
 	    }
 	  else
 	    errorReply("Bad mode.", message, context);
+	  delete [] pathStr;
 	}
       else
 	errorReply("Bad file name.", message, context);
@@ -256,10 +247,20 @@ FileManagerSymbol::write(FreeDagNode* message, ObjectSystemRewritingContext& con
     {
       if (getText(message->getArgument(2), text) && !(text.empty()))
 	{
-	  char* textArray = text.makeZeroTerminatedString();
-	  size_t charsToWrite = text.length();
-	  size_t charsWritten = fwrite(textArray, 1, text.length(), ofp->fp);
+	  if (ofp->lastOpWasRead)
+	    {
+	      fseek(ofp->fp, 0, SEEK_CUR);  // required by ANSI C for read followed by write
+	      ofp->lastOpWasRead = false;
+	    }
+	  //
+	  //	text may contain nul characters so we can't use makeZeroTerminatedString()
+	  //
+	  Rope::size_type charsToWrite = text.length();
+	  char* textArray = new char[charsToWrite];
+	  text.copy(textArray);
+	  
 	  ofp->lastOpWasWrite = true;
+	  size_t charsWritten = fwrite(textArray, 1, text.length(), ofp->fp);
 	  delete [] textArray;
 
 	  if (charsWritten == charsToWrite)
@@ -309,15 +310,17 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
 	  fseek(ofp->fp, 0, SEEK_CUR);  // required by ANSI C for write followed by read
 	  ofp->lastOpWasWrite = false;
 	}
-      char* line = 0;
+      char* line = nullptr;
       size_t n = 0;
       errno = 0;
+      ofp->lastOpWasRead = true;
       ssize_t nrRead = getline(&line, &n, ofp->fp);  // might included embedded null chars
       if (nrRead == -1)
 	{
-	  if (errno != 0)
+	  if (ferror(ofp->fp))
 	    {
 	      const char* errText = strerror(errno);
+	      clearerr(ofp->fp);
 	      DebugAdvisory("unexpected getline() error : " << errText);
 	      errorReply(errText, message, context);
 	    }
@@ -327,7 +330,7 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
 	      //	Must be end-of-file; handle it by returning an empty line.
 	      //
 	      Rope empty;
-	      gotLineReply(empty, message,context);
+	      gotLineReply(empty, message, context);
 	    }
 	}
       else
@@ -338,7 +341,7 @@ FileManagerSymbol::getLine(FreeDagNode* message, ObjectSystemRewritingContext& c
       //
       //	Even in the EOF/error case, getline() may have realloc()'d memory.
       //
-      if (line != 0)
+      if (line != nullptr)
 	free(line);
     }
   else
@@ -366,6 +369,7 @@ FileManagerSymbol::getChars(FreeDagNode* message, ObjectSystemRewritingContext& 
 	    }
 	  Rope text;
 	  FILE* fp = ofp->fp;
+	  ofp->lastOpWasRead = true;
 	  do
 	    {
 	      char buffer[BUFFER_SIZE];
@@ -377,7 +381,19 @@ FileManagerSymbol::getChars(FreeDagNode* message, ObjectSystemRewritingContext& 
 		  text += t;
 		}
 	      if (nrCharsRead != nrWanted)
-		break;  // maybe check feof() to see if was EOF or an error?
+		{
+		  //
+		  //	Could be an EOF or an error.
+		  //
+		  if (ferror(fp))
+		    {
+		      const char* errText = strerror(errno);
+		      clearerr(fp);
+		      errorReply(errText, message, context);
+		      return;
+		    }
+		  break;  // maybe check feof() to see if was EOF or an error?
+		}
 	      nrCharsToRead -= nrCharsRead;
 	    }
 	  while (nrCharsToRead > 0);
@@ -437,6 +453,7 @@ FileManagerSymbol::setPosition(FreeDagNode* message, ObjectSystemRewritingContex
       if (minusSymbol->getSignedInt64(message->getArgument(2), offset))
 	{
 	  ofp->lastOpWasWrite = false;
+	  ofp->lastOpWasRead = false;
 	  int ok = fseek(ofp->fp, offset, base);
 	  if (ok == 0)
 	    trivialReply(positionSetMsg, message, context);

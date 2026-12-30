@@ -1,0 +1,32 @@
+*** Claude discovered bug: upmodule-class-only-renaming-crash
+
+set show timing off .
+set show advisories off .
+
+*** This bug shows that upModule()/upImports() must use desugared module
+*** rather than premodule since meta represention of OO syntactic sugar
+*** does not exist.
+
+omod OC{X :: TRIV} is
+  class Foo{X} | a : X$Elt .
+endom
+
+mod R3 is
+  pr OC{Nat} * (class Foo{Nat} to Bar, sort Nat to N) .
+endm
+
+--- The class mapping is left out of the meta-renaming.
+red in META-LEVEL : upImports('R3) .
+--- So the module brought down is not R3. Bar is a class of R3 but not of it, Foo{Nat} the reverse.
+red in META-LEVEL : sortLeq(upModule('R3, true), 'Bar, 'Cid) .
+red in META-LEVEL : sortLeq(upModule('R3, false), 'Bar, 'Cid) .
+red in META-LEVEL : sortLeq(upModule('R3, false), 'Foo`{Nat`}, 'Cid) .
+
+mod R1 is
+  pr OC{Nat} * (class Foo{Nat} to Bar) .
+endm
+
+--- With a class mapping only, the flat module is fine.
+red in META-LEVEL : upModule('R1, true) == upModule('R1, true) .
+--- The non-flat one is a Maude internal error.
+red in META-LEVEL : upModule('R1, false) .

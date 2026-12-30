@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 2021-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 2021-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -50,29 +50,30 @@ DirectoryManagerSymbol::openDirectory(FreeDagNode* message, ObjectSystemRewritin
       if (pathArg->symbol() == stringSymbol)
 	{
 	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
-
-	  DIR* dp = opendir(pathStr);
-	  delete [] pathStr;
-	  if (dp)
+	  if (char* pathStr = path.makeZeroTerminatedString())
 	    {
-	      int fd = dirfd(dp);
-	      openedDirectoryReply(fd, message, context);
-	      OpenDirectory& od = openDirectories[fd];
-	      od.path = path;
-	      if (path[path.length() - 1] != '/')
-		od.path += '/';
-	      od.dir = dp;
-	    }
-	  else
-	    {
-	      const char* errText = strerror(errno);
-	      DebugAdvisory("unexpected opendir() error: " << errText);
-	      errorReply(errText, message, context);
+	      DIR* dp = opendir(pathStr);
+	      delete [] pathStr;
+	      if (dp)
+		{
+		  int fd = dirfd(dp);
+		  openedDirectoryReply(fd, message, context);
+		  OpenDirectory& od = openDirectories[fd];
+		  od.path = path;
+		  if (path[path.length() - 1] != '/')
+		    od.path += '/';
+		  od.dir = dp;
+		}
+	      else
+		{
+		  const char* errText = strerror(errno);
+		  DebugAdvisory("unexpected opendir() error: " << errText);
+		  errorReply(errText, message, context);
+		}
+	      return;
 	    }
 	}
-      else
-	errorReply("Bad directory name.", message, context);
+      errorReply("Bad directory name.", message, context);
     }
   else
     {
@@ -88,10 +89,8 @@ DirectoryManagerSymbol::makeDirectory(FreeDagNode* message, ObjectSystemRewritin
   if (allowDir)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
 	  int result = mkdir(pathStr, 0777);
 	  delete [] pathStr;
 	  if (result == 0)
@@ -116,10 +115,8 @@ DirectoryManagerSymbol::removeDirectory(FreeDagNode* message, ObjectSystemRewrit
   if (allowDir)
     {
       DagNode* pathArg = message->getArgument(2);
-      if (pathArg->symbol() == stringSymbol)
+      if (char* pathStr = stringSymbol->getNonemptyNulFreeString(pathArg))
 	{
-	  const Rope& path = safeCast(StringDagNode*, pathArg)->getValue();
-	  char* pathStr = path.makeZeroTerminatedString();
 	  int result = rmdir(pathStr);
 	  delete [] pathStr;
 	  if (result == 0)
@@ -144,6 +141,7 @@ DirectoryManagerSymbol::handleSymbolicLink(Rope path,
 					   ObjectSystemRewritingContext& context)
 {
   char* pathStr = path.makeZeroTerminatedString();
+  Assert(pathStr != nullptr, "nul character in path");
   char buffer[PATH_MAX + 1];
   ssize_t nrBytes = readlink(pathStr, buffer, PATH_MAX);
   delete [] pathStr;
@@ -213,10 +211,11 @@ DirectoryManagerSymbol::getDirectoryEntry(FreeDagNode* message, ObjectSystemRewr
 	  }
 	case DT_SOCK:
 	  {
-	    typeSymbol = directoryEntrySymbol;
+	    typeSymbol = socketEntrySymbol;
 	    break;
 	  }
 	case DT_UNKNOWN:
+	default:  // treat any platform specific value as unknown
 	  {
 	    //
 	    //	readdir() does not guarantee the file type will be obtained; it depends on the file system.
@@ -226,6 +225,7 @@ DirectoryManagerSymbol::getDirectoryEntry(FreeDagNode* message, ObjectSystemRewr
 	    //
 	    Rope path(odp->path + entry->d_name);
 	    char* pathStr = path.makeZeroTerminatedString();
+	    Assert(pathStr != nullptr, "nul character in path");
 	    struct stat statBuffer;
 	    int result = lstat(pathStr, &statBuffer);
 	    delete [] pathStr;

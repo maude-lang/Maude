@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2025 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -934,9 +934,29 @@ Token::ropeToCode(const Rope& r)
   //	Might want to do the code computation directly at some point.
   //
   char* s = r.makeZeroTerminatedString();
+  if (s == nullptr)
+    {
+      //
+      //	Graceful recovery because the user can put any characters in a rope.
+      //
+      DebugAdvisory("attempt to tokenize a rope containing nul characters");
+      return NONE;
+    }
   int code = encode(s);
   delete [] s;
   return code;
+}
+
+int
+Token::ropeToStringTokenCode(const Rope& r)
+{
+  //
+  //	Turn a rope a<newline>c into a token code for "a\nc", escaping control
+  //	characters and \ itself.
+  //
+  string str;
+  Token::ropeToString(r, str);
+  return encode(str.c_str());
 }
 
 int
@@ -1148,7 +1168,21 @@ Token::isValidViewName(int code)
 {
   for (const char* p = stringTable.name(code); *p; ++p)
     {
-      if (specialChar(*p))
+      if (!isprint(*p) || specialChar(*p))
+	return false;
+    }
+  return true;
+}
+
+bool
+Token::isValidSortComponent(int code)
+{
+  if (auxProperty(code) == AUX_SORT)
+    return true;
+  for (const char* p = stringTable.name(code); *p; ++p)
+    {
+      char c = *p;
+      if (!isprint(c) || c == '[' || c == ']' || c == '{' || c == '}' || c  == ',')
 	return false;
     }
   return true;

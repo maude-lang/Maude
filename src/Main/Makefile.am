@@ -77,7 +77,8 @@ data_DATA = \
 	smt.maude \
 	file.maude \
 	time.maude \
-	prng.maude
+	prng.maude \
+	ax-coh-complete.maude
 
 EXTRA_DIST = \
 	prelude.maude \
@@ -92,4 +93,5 @@ EXTRA_DIST = \
 	process.maude \
 	time.maude \
 	prng.maude \
+	ax-coh-complete.maude \
 	maude.sty

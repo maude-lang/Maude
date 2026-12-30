@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -107,6 +107,11 @@ public:
   //
   static int eventLoop(bool block = true, sigset_t* normalSet = 0);
   //
+  //	We currently only support a limited number of file descriptors
+  //	because of pselect() limitation (ppoll() is linux specific).
+  //
+  static bool supported(int fd);
+  //
   //	Clear any requests for callbacks on a given fd.
   //
   static void clearFlags(int fd);
@@ -131,14 +136,46 @@ public:
   void requestChildExitCallback(pid_t childPid);
   void cancelChildExitCallback(pid_t childPid);
   //
+  //	This resets the PseudoThreads object to initial state with no
+  //	requests pending. Any CallbackHandle previously returned will
+  //	become stale and should not be passed cancelCallback().
+  //	Useful in a child that didn't exec() a new binary and may
+  //	call eventLoop().
+  //
+  void purgeAllCallbackRequests();
+  //
+  //	Closes all file descriptors, for stdin/stdout/stderr and preserve
+  //	(if other than NONE). Useful in a child that didn't exec() a new binary.	
+  //
+  void closeFdsExcept(int preserve = NONE);
+  //
   //	Call back functions.
   //
-  virtual void doRead(int fd);  // a read is possible (or the other end of a socket was closed for some OS)
-  virtual void doWrite(int fd);  // a write is possible
-  virtual void doError(int fd);   // a error happened
-  virtual void doHungUp(int fd);  // the other end of a socket was closed when wanting to do a write (for some OS, when wanting to do a read)
-  virtual void doCallback(long clientData);  // notBefore time reached for a requested call back
-  virtual void doChildExit(pid_t childPid);
+  //	A read() may be possible, but not guaranteed, or for some OSes, the other end
+  //	of a socket was closed.
+  //
+  virtual void doRead(int fd);
+  //
+  //	A write() may be possible  but not guaranteed.
+  //
+  virtual void doWrite(int fd);
+  //
+  //	An error happened.
+  //
+  virtual void doError(int fd);
+  //
+  //	The other end of a socket was closed when wanting to write(), or for some OSes
+  //	when wantinf to read().
+  //
+  virtual void doHungUp(int fd);
+  //
+  //	Called at some point after notBefore time reached for requested callback.
+  //
+  virtual void doCallback(long clientData);
+  //
+  //	Child exited and has been waited for.
+  //
+  virtual void doChildExit(pid_t childPid, int status);
 
 private:
   enum Values
@@ -154,7 +191,6 @@ private:
     short prevActive;
   };
 
-
   struct ChildRequest
   {
     ChildRequest() {} // need for Vector template
@@ -162,7 +198,6 @@ private:
     
     PseudoThread* client;
     pid_t pid;
-    bool exited;
   };
 
   static bool processCallbacks(int& returnValue, timespec& wait);
@@ -170,7 +205,7 @@ private:
   static void link(int fd);
   static void unlink(int fd);
 
-  static void sigchldHandler(int signalNr, siginfo_t* info, void* context);
+  static void sigchldHandler(int signalNr);
   static bool dispatchChildRequests();
   //
   //	All data is shared between PseudoThread objects since it refers to
@@ -200,7 +235,12 @@ PseudoThread::ChildRequest::ChildRequest(PseudoThread* client, pid_t pid)
   : client(client),
     pid(pid)
 {
-  exited = false;
+}
+
+inline bool
+PseudoThread::supported(int fd)
+{
+  return fd < MAX_NR_FDS;
 }
 
 #endif

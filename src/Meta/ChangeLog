@@ -1,3 +1,351 @@
+2026-12-11  Saruman the White  <eker@eker10>
+
+	* descentFunctions.cc (MetaLevelOpSymbol::metaPrintToString):
+	decide whether to set PrintSettings::PRINT_WITH_ALIASES before
+	swapping aliasMap
+	(MetaLevelOpSymbol::metaPrintToString): call clearIndent() before
+	prettyPrint() and call clearColor(s) after
+
+2026-12-07  Saruman the White  <eker@eker10>
+
+	* metaDownRenamings.cc (MetaLevel::downRenamingAttribute): delete
+	value returned from makeZeroTerminatedString() in latexSymbol
+	branch to fix memory leak
+
+2026-12-04  Saruman the White  <eker@eker10>
+
+	* metaUp.cc (MetaLevel::upPartialSubstitution): use getBaseIndex()
+	rather getMinimumSubstitutionSize()
+	(MetaLevel::upPartialSubstitution): getBaseIndex() ->
+	getBaseSlot()
+	(MetaLevel::upCompoundSubstitution): ditto
+
+2026-11-30  Saruman the White  <eker@eker10>
+
+	* metaLevel.hh (class MetaLevel): deleted decls for all the
+	functions below
+
+	* metaUpModule.cc (MetaLevel::upModule, MetaLevel::upHeader)
+	(MetaLevel::upParameterDecls, MetaLevel::upParameterDecl)
+	(MetaLevel::upImports, MetaLevel::upModuleExpression)
+	(MetaLevel::upModuleExpressionList, MetaLevel::upArguments)
+	(MetaLevel::upArgument): deleted
+	PreModule*/ModuleExpression*/ViewExpression* versions now that
+	everything works with the ImportModule* desugared versions since
+	the metalevel knowns nothing about OO syntactic sugar
+
+	* metaLevel.hh (class MetaLevel): make new version of upImports()
+	public
+
+	* ascentFunctions.cc (MetaLevelOpSymbol::metaUpModule): use new
+	upModule() to returned canonical parameters and imports. This is
+	important since there is no meta version of OO renaming so we need
+	the desugared module expression
+	(MetaLevelOpSymbol::metaUpImports): use new upImports() for the
+	same reason
+
+	* miModule.cc (InterpreterManagerSymbol::getMetaModule): use
+	safeCastNonNull<>() and nullptr
+	(InterpreterManagerSymbol::showModule): check that flat module
+	exists
+	(InterpreterManagerSymbol::showModule): reimplmented using
+	getMetaModule() and ImportModule* version of upModule()
+
+2026-11-29  Saruman the White  <eker@eker10>
+
+	* metaDownFixUps.cc (MetaLevel::handleIdentity): (both versions):
+	call BinarySymbol::sanityCheckIdentity(id)
+
+	* metaDownRenamings.cc (MetaLevel::downRenamingAttribute): use
+	makeZeroTerminatedString() to get the actual contents of the rope;
+	don't allow latex strings with nul characters
+
+	* metaDownOps.cc (MetaLevel::downAttr): don't allow latex macros
+	containing nul characters
+
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter2.cc (InterpreterManagerSymbol::sendMessage):
+	Assert() that makeZeroTerminatedString() didn't return nullptr
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::nonblockingSendMessage): Assert() that
+	makeZeroTerminatedString() didn't return nullptr
+
+2026-11-27  Rubén Rubio  <rubenrub@ucm.es>
+
+	* metaDownView.cc (MetaLevel::downStratMapping): change safeCast by
+	dynamic_cast
+
+2026-11-24  Saruman the White  <eker@eker10>
+
+	* metaDownStrats.cc (MetaLevel::downStratDef): advise about
+	extension attribute
+
+	* metaUpModule.cc (MetaLevel::upStatementAttributes): handle
+	extension attribute
+
+	* metaLevel.hh (enum Flags): added EXTENSION to flags
+
+	* metaDown.cc (MetaLevel::downStatementAttr): handle extension
+	attribute
+	(MetaLevel::downMembAx): advise about extension attribute
+	(MetaLevel::downEquation): handle extension attribute
+	(MetaLevel::downRule): handle extension attribute
+
+	* metaLevelSignature.cc: added extensionSymbol
+
+2026-11-19  Saruman the White  <eker@eker10>
+
+	* metaDown.cc (MetaLevel::downEquation): don't allow variable
+	attribute for owise equation
+
+2026-11-13  Saruman the White  <eker@eker10>
+
+	* metaUpModule.cc (MetaLevel::upArguments):
+	(Vector<ModuleExpression*> version): handle empty Vector of
+	arguments (needed for TRANSFORMATION case); use Index rather than
+	int
+
+2026-11-12  Rubén Rubio  <rubenrub@ucm.es>
+
+	* miSearch.cc (InterpreterManagerSymbol::makeStrategySequenceSearch):
+	added
+	(InterpreterManagerSymbol::getStrategySearchResult): added
+
+	* interpreterManagerSymbol.cc: include strategySequenceSearch.hh
+
+	* interpreterManagerSymbol.hh (class InterpreterManagerSymbol): add
+	makeStrategySequenceSearch and getStrategySearchResult methods
+
+	* interpreterSignature.cc: added StrategySearch messages
+
+2026-11-08  Saruman the White  <eker@eker10>
+
+	* interpreterManagerSymbol.cc
+	(InterpreterManagerSymbol::handleMessage): check that a message
+	has a return address and that it is the same kind as the target
+	address before we try to process it
+
+	* miNarrowSearch.cc
+	(InterpreterManagerSymbol::getNarrowingSearchResult):
+	transferCountFrom() from stateContext to current context in both
+	returnPath and non returnPath cases
+
+2026-11-06  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::remoteHandleMessage): do
+	nonblockingSendMessage() after ensuring our child exit callback
+	request is active
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::nonblockingSendMessage): changed
+	CantHappen() to DebugAlways()
+	(InterpreterManagerSymbol::doWrite): ditto
+	(InterpreterManagerSymbol::doRead): added comments to explain the
+	behavior
+	(InterpreterManagerSymbol::doWrite): added comment to explain why
+	we do nothing in response to an EPIPE
+	(InterpreterManagerSymbol::nonblockingSendMessage): handle EPIPE
+	by checking child status, and calling doChildExit() if needed;
+	this is the biggest part of the mi-bug2 fix
+
+2026-11-05  Saruman the White  <eker@eker10>
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::doRead): added comment to explain why
+	we don't deal with EOF or error caused by an interpreter exit here
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::createRemoteInterpreter): added
+	detailed comment explaining why we should not do
+	requestChildExitCallback(pid) here
+	(InterpreterManagerSymbol::remoteHandleReply): added explanation
+	of why we need to cancelChildExitCallback(r->processId) here
+	(InterpreterManagerSymbol::remoteHandleMessage): added explanation
+	of why we need to requestChildExitCallback(r->processId) here
+
+2026-11-04  Saruman the White  <eker@eker10>
+
+	* metaUp.cc (MetaLevel::upSmtSubstitution): fix bug where we were
+	always accessing variable 0 rather than variable i
+
+	* metaSearch.cc
+	(MetaLevelOpSymbol::makeSMT_RewriteSequenceSearch): exclude
+	SequenceSearch::BRANCH
+
+2026-11-03  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter.cc (InterpreterManagerSymbol::doChildExit):
+	don't delete charArray here now it is deleted in
+	~RemoteInterpreter()
+	(InterpreterManagerSymbol::createRemoteInterpreter): clear
+	remoteInterpreters
+	(InterpreterManagerSymbol::createRemoteInterpreter):
+	PseudoThread::closeFds() -> PseudoThread::closeFdsExcept()
+	(InterpreterManagerSymbol::createRemoteInterpreter): check for too
+	large file descriptors
+
+	* interpreterManagerSymbol.hh (struct RemoteInterpreter): added
+	decl for ~RemoteInterpreter()
+
+	* interpreterManagerSymbol.cc
+	(InterpreterManagerSymbol::RemoteInterpreter::~RemoteInterpreter):
+	added
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::doWrite): use nullptr
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::createRemoteInterpreter): call
+	PseudoThread::purgeAllCallbackRequests() and
+	PseudoThread::closeFds() in the child process to fix mi-bug6
+	(InterpreterManagerSymbol::createRemoteInterpreter): use nullptr
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::doWrite): don't Assert() that
+	EAGAIN/EWOULDBLOCK can't happen; handle them
+	(InterpreterManagerSymbol::doRead): change commens to indicate
+	that EAGAIN/EWOULDBLOCK can happen on the first read()
+
+2026-11-02  Saruman the White  <eker@eker10>
+
+	* descentFunctions.cc (MetaLevelOpSymbol::metaCheck): determined
+	-> determine in IssueAdvisory()
+
+	* miNarrowSearch.cc
+	(InterpreterManagerSymbol::getNarrowingSearchResult): symmetric
+	bug fix to below
+
+	* miNarrow.cc (InterpreterManagerSymbol::getOneStepNarrowing):
+	only call protect() if we didn't call makeNarrowingSearchState2()
+	which call protect() - fixes another mi-bug4 bug
+
+	* miSearch.cc (InterpreterManagerSymbol::getSearchResult): fix
+	mi-bug4 by calling mm->unprotect() in the noSuchResultMsg path
+
+2026-11-01  Saruman the White  <eker@eker10>
+
+	* metaDown.cc (MetaLevel::downPatternSubjectPair): fixed missing
+	space in IssueAdvisory()
+	(MetaLevel::downUnificandPair): ditto
+
+2026-10-31  Saruman the White  <eker@eker10>
+
+	* metaDown.cc (MetaLevel::downStatementAttr): use Token::ropeToStringTokenCode()
+
+	* metaDownOps.cc (MetaLevel::downAttr): fix bug where we were not
+	adding back quotes from metadata string argument
+	(MetaLevel::downAttr): use Token::ropeToStringTokenCode()
+
+	* metaDown.cc (MetaLevel::downStatementAttr): remove duplicate
+	NONEXEC case; use safeCastNonNull<>; fix bug where we were not
+	adding back quotes from metadata string argument
+
+2026-11-03  Rubén Rubio  <rubenrub@ucm.es>
+
+	* descentSignature.cc: added metaStrategySearch and
+	metaStrategySearchPath
+
+	* metaLevel.cc: include strategySequenceSearch.hh
+
+	* metaLevel.hh (class MetaLevel): added overloads for upTrace and
+	upTraceState with a strategy search
+
+	* metaLevelOpSymbol.hh (class MetaLevelOpSymbol): added decl for
+	makeStrategySequenceSearch
+
+	* metaLevelSignature.cc: added traceStrategyStepSymbol
+
+	* metaSearch.cc (MetaLevelOpSymbol::makeStrategySequenceSearch): added
+	(MetaLevelOpSymbol::metaStrategySearch): added
+	(MetaLevelOpSymbol::metaStrategySearchPath): added
+
+	* metaUp.cc (MetaLevel::upTrace): added
+	(MetaLevel::upTraceStep): added
+
+2026-10-20  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::createRemoteInterpreter): flush C/C++
+	streams before fork() so child doesn't get our buffered data
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::doRead): turn IssueAdvisory()s into
+	DebugAdvisory()s; added comment to explain why we handle error
+	socket when we get a callback on io socket
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::createRemoteInterpreter): call
+	UserLevelRewritingContext::uninstallAndReinstallHandlers() in the
+	child process so that stack overflow is handled in the child
+
+2026-10-19  Saruman the White  <eker@eker10>
+
+	* remoteInterpreter.cc (InterpreterManagerSymbol::doChildExit):
+	fix bug where we were using delete rather than delete [] for
+	charArray
+	(InterpreterManagerSymbol::doChildExit): don't walk off end of the
+	map if the childPid is missing
+
+	* interpreterManagerSymbol.cc
+	(InterpreterManagerSymbol::deleteInterpreter): fix bug where we
+	were using delete rather than delete [] for charArray
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::remoteHandleReply): added comment to
+	explain why we can let doChildExit() do the clean up
+	(InterpreterManagerSymbol::doChildExit): removed commented out code
+
+	* remoteInterpreter2.cc (InterpreterManagerSymbol::sendMessage):
+	check for <= 0 return from write()
+	(InterpreterManagerSymbol::receiveMessage): treat -1 return from
+	read() as a closed socket, even though it should never happen
+
+	* interpreterManagerSymbol.cc
+	(InterpreterManagerSymbol::deleteInterpreter): changed two
+	IssueAdvisory()s into DebugInfo()s
+
+	* remoteInterpreter.cc
+	(InterpreterManagerSymbol::createRemoteInterpreter): set
+	globalAdvisoryFlag, globalVerboseFlag, globalDebugFlag to false if
+	we're the child to limit the flood of extraneous information
+
+	* remoteInterpreterNonblocking.cc
+	(InterpreterManagerSymbol::outputWholeErrorLines): fix bug where
+	we were using incomingMessage rather than incomingErrorLine
+
+	* remoteInterpreter.cc (InterpreterManagerSymbol::doChildExit):
+	don't do waitpid here
+
+	* interpreterManagerSymbol.hh (class InterpreterManagerSymbol):
+	updated decl for doChildExit(); marked PseudoThread overrides with
+	override
+
+	* remoteInterpreter.cc (InterpreterManagerSymbol::doChildExit):
+	check corruptReplyReceived flag
+	(InterpreterManagerSymbol::remoteHandleReply): hanlde nullptr
+	returd by deserialize()
+	(InterpreterManagerSymbol::doChildExit): take wstatus argument
+
+	* interpreterManagerSymbol.hh (struct RemoteInterpreter): added
+	corruptReplyReceived data member
+
+	* remoteInterpreter2.cc
+	(InterpreterManagerSymbol::becomeRemoteInterpreter): handle
+	nullptr returned from deserialize(); use safeCaseNonNull<>();
+	deleted commented out print
+
+	* remoteInterpreter.cc (InterpreterManagerSymbol::doChildExit):
+	handle CORRUPT_MESSAGE_RECEIVED exit code
+
+2026-09-17  Saruman the White  <eker@eker10>
+
+	* metaMatch.cc: local_inline -> FORCE_INLINE
+
+	* metaUp.cc (MetaLevel::upConstant): local_inline -> FORCE_INLINE
+
 2026-08-19  Saruman the White  <eker@eker10>
 
 	* metaUpView.cc (MetaLevel::upParameterDecl): use

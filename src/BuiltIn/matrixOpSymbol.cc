@@ -232,17 +232,21 @@ MatrixOpSymbol::downAlgorithm(DagNode* dagNode, Algorithm& algorithm)
        algorithm = SYSTEMS_CHOICE;
      else
        {
-	 char *algStr = alg.makeZeroTerminatedString();
-	 if (strcmp(algStr, "cd") == 0)
-	   algorithm = CD;
-	 else if (strcmp(algStr, "gcd") == 0)
-	   algorithm = GCD;
-	 else
+	 if (char *algStr = alg.makeZeroTerminatedString())
 	   {
+	     if (strcmp(algStr, "cd") == 0)
+	       algorithm = CD;
+	     else if (strcmp(algStr, "gcd") == 0)
+	       algorithm = GCD;
+	     else
+	       {
+		 delete [] algStr;
+		 return false;
+	       }
 	     delete [] algStr;
-	     return false;
 	   }
-	 delete [] algStr;
+	 else
+	   return false;
        }
      return true;
    }

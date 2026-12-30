@@ -43,7 +43,7 @@ Parser::buildTerminalDecisionTrees()
       //
       //	Sort them by rhs start symbol, then prec, smallest first.
       //
-      sort(ruleTable.begin(), ruleTable.end(), ruleLt);
+      stable_sort(ruleTable.begin(), ruleTable.end(), ruleLt);
       //
       //	Make a list of the index in ruleTable of the first production
       //	for each rhs start symbol.
@@ -96,7 +96,7 @@ Parser::buildNonTerminalDecisionTrees()
       //
       //	Sort them by rhs start symbol, then prec, smallest first.
       //
-      sort(ruleTable.begin(), ruleTable.end(), ruleLt);
+      stable_sort(ruleTable.begin(), ruleTable.end(), ruleLt);
       //
       //	Make a list of the index in ruleTable of the first production
       //	for each rhs start symbol.

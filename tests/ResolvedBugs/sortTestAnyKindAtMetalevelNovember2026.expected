@@ -1,0 +1,98 @@
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`B['true.Bool]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`B['true.Bool])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_:::`B['true.Bool]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_:::`B['true.Bool])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`B['false.Bool]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`B['false.Bool])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`Bool['a.A]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`Bool['a.A])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`Bool['b.B]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`Bool['b.B])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`A['true.Bool]) .
+rewrites: 1
+result [ResultPair?]: metaReduce(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`A['true.Bool])
+==========================================
+reduce in META-LEVEL : wellFormed(upModule('L, false), '_::`B['true.Bool]) .
+rewrites: 2
+result Bool: false
+==========================================
+reduce in META-LEVEL : leastSort(upModule('L, false), '_::`B['true.Bool]) .
+rewrites: 1
+result [ModuleExpression,ParameterList,GTermList,QidSet,QidList,TypeListSet,
+    Type?,Header]: leastSort(fmod 'L is
+  including 'BOOL .
+  sorts 'A ; 'B .
+  subsort 'A < 'B .
+  op 'a : nil -> 'A [none] .
+  op 'b : nil -> 'B [none] .
+  none
+  none
+endfm, '_::`B['true.Bool])
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`B['a.A]) .
+rewrites: 3
+result ResultPair: {'true.Bool, 'Bool}
+==========================================
+reduce in META-LEVEL : metaReduce(upModule('L, false), '_::`A['b.B]) .
+rewrites: 3
+result ResultPair: {'false.Bool, 'Bool}
+Bye.

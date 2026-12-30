@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2020 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -77,7 +77,9 @@ NarrowingSearchState2::NarrowingSearchState2(RewritingContext* context,
     freshVariableGenerator(freshVariableGenerator),
     incomingVariableFamily(incomingVariableFamily),
     variantFlags(variantFlags),
-    module(context->root()->symbol()->getModule())
+    module(context->root()->symbol()->getModule()),
+    variableInfo(module->getMinimumSubstitutionSize()),
+    freshVariableInfo(module->getMinimumSubstitutionSize())
 {
   DebugInfo("variantFlags = " << variantFlags);
   ruleIndex = -1;  // not yet started
@@ -100,7 +102,7 @@ NarrowingSearchState2::NarrowingSearchState2(RewritingContext* context,
   //	Indexing the variables will convert any persistent representations into
   //	regular representations suitable for unification and instantiation.
   //
-  int firstTargetSlot = module->getMinimumSubstitutionSize();
+  int firstTargetSlot = variableInfo.getBaseSlot();
   DebugInfo("firstTargetSlot = " << firstTargetSlot);
   dagToNarrow->indexVariables(variableInfo, firstTargetSlot);
   int nrVariablesInDagToNarrow = variableInfo.getNrVariables();
@@ -352,23 +354,23 @@ NarrowingSearchState2::getNarrowedDag(DagNode*& replacement, DagNode*& replaceme
   //	Need to clear unused entries in solution that we may have touched during rhs build
   //	to avoid confusing unification algorithm.
   //
-  int nrSlots = module->getMinimumSubstitutionSize();
-  for (int i = r->getNrProtectedVariables(); i < nrSlots; ++i)
-    s.bind(i,0);
+  int firstTargetSlot = variableInfo.getBaseSlot();
+  for (int i = r->getNrProtectedVariables(); i < firstTargetSlot; ++i)
+    s.bind(i, nullptr);
   //
   //	In order to return the context at when the narrowing happened we need to
   //	make a copy of the original dag, with the replacement clone at the location of the
   //	narrowing.
   //
-  //	One complexity is we may have renamed the variables in the dag we actually traversed
+  //	One complication is we may have renamed the variables in the dag we actually traversed
   //	in order to avoid variable clashes. If that happened, we use the reverseMapping
   //	to renaming them back when we rebuild the context.
   //
   replacementContext = reverseMapping ?
     positionState->rebuildAndInstantiateDag(replacement,
 					    *reverseMapping,
-					    nrSlots,
-					    nrSlots + variableInfo.getNrVariables() - 1) :
+					    firstTargetSlot,
+					    firstTargetSlot + variableInfo.getNrVariables() - 1) :
     positionState->rebuildDag(replacement).first;
   //
   //	Finally we compute the actual dag created by the narrowing step by rebuilding
@@ -376,6 +378,6 @@ NarrowingSearchState2::getNarrowedDag(DagNode*& replacement, DagNode*& replaceme
   //
   return positionState->rebuildAndInstantiateDag(replacement,
 						 s,
-						 nrSlots,
-						 nrSlots + variableInfo.getNrVariables() - 1);
+						 firstTargetSlot,
+						 firstTargetSlot + variableInfo.getNrVariables() - 1);
 }

@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2021 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,6 +25,7 @@
 //
 #include <unistd.h>
 #include <errno.h>
+#include <sys/wait.h>
 
 //      utility stuff
 #include "macros.hh"
@@ -92,6 +93,7 @@ PseudoThread::processCallbacks(int& returnValue, timespec& wait)
 int
 PseudoThread::eventLoop(bool block, sigset_t* normalSet)
 {
+  DebugEnter("block = " << block);
   //
   //	If block is true we make use of normalSet and
   //	return for one or more of 3 reasons:
@@ -192,6 +194,7 @@ PseudoThread::eventLoop(bool block, sigset_t* normalSet)
 void
 PseudoThread::clearFlags(int fd)
 {
+  Assert(fd < MAX_NR_FDS, "unsupported fd = " << fd);
   //
   //	Forget about this file descriptor.
   //
@@ -200,11 +203,13 @@ PseudoThread::clearFlags(int fd)
       fdInfo[fd].flags = 0;
       unlink(fd);
     }
+  return ;
 }
 
 void
 PseudoThread::wantTo(int flags, int fd)
 {
+  Assert(fd < MAX_NR_FDS, "unsupported fd = " << fd);
   Assert(flags != 0, "empty flags for " << fd);
   int t = fdInfo[fd].flags;
   if (t == 0)
@@ -220,30 +225,45 @@ PseudoThread::wantTo(int flags, int fd)
 void
 PseudoThread::doRead(int fd)
 {
+  //
+  //	We expect client to handle this if they asked for it.
+  //
   CantHappen("failed to do read on " << fd);
 }
 
 void
 PseudoThread::doWrite(int fd)
 {
+  //
+  //	We expect client to handle this if they asked for it.
+  //
   CantHappen("failed to do write on " << fd);
 }
 
 void
 PseudoThread::doError(int fd)
 {
-  CantHappen("failed to do error on " << fd);
+  //
+  //	We don't expect a client to necessarily handle this.
+  //
+  DebugInfo("failed to handle error on " << fd);
 }
 
 void
 PseudoThread::doHungUp(int fd)
 {
-  CantHappen("failed to do hung up on " << fd);
+  //
+  //	We don't expect a client to necessarily handle this.
+  //
+  DebugInfo("failed to handle hung up on " << fd);
 }
 
 void
 PseudoThread::doCallback(long /* clientData */)
 {
+  //
+  //	We expect client to handle this if they asked for it.
+  //
   CantHappen("failed to do call back");
 }
 
@@ -268,4 +288,36 @@ PseudoThread::unlink(int fd)
     fdInfo[prev].nextActive = next;
   else
     firstActive = next;
+}
+
+void
+PseudoThread::purgeAllCallbackRequests()
+{
+  //
+  //	Purge fd callback requests.
+  //
+  for (int i = firstActive; i != NONE; i = fdInfo[i].nextActive)
+    fdInfo[i].flags = 0;
+  firstActive = NONE;
+  //
+  //	Purge timed callback requests; this makes all CallbackHandle values stale.
+  //
+  callbackMap.clear();
+  //
+  //	Purge child exit callback requests.
+  //
+  childRequests.clear();
+}
+
+void
+PseudoThread::closeFdsExcept(int preserve)
+{
+  //
+  //	We never closed stdin/stdout/stderr.
+  //
+  for (int fd = STDERR_FILENO + 1; fd < MAX_NR_FDS; ++fd)
+    {
+      if (fd != preserve)
+	(void) close(fd);
+    }
 }

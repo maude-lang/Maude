@@ -390,7 +390,7 @@ ImportModule::addOpMappingsFromView(Renaming* underConstruction,
 	    if (targetTheoryParameterCopy)
 	      {
 		//
-		//	Out view maps to a theory so the instantiation we're going to build
+		//	Our view maps to a theory so the instantiation we're going to build
 		//	will import a parameter copy of the target theory and thus the
 		//	names of the sorts and (pconst) symbols referred to in our toTerm
 		//	may have different names in the instantiations signature.
@@ -400,7 +400,7 @@ ImportModule::addOpMappingsFromView(Renaming* underConstruction,
 		ImportTranslation toTheoryToParameterCopy(targetTheoryParameterCopy,
 							  targetTheoryParameterCopy->canonicalRenaming,
 							  true);
-		toTerm = toTerm->deepCopy(&toTheoryToParameterCopy);  // FIXME: need to garbage collect toTerm
+		toTerm = toTerm->deepCopy(&toTheoryToParameterCopy);
 		underConstruction->addOpTargetTerm(fromTerm, toTerm, true);
 	      }
 	    else

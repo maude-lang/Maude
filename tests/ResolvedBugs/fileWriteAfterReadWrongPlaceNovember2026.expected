@@ -1,0 +1,16 @@
+==========================================
+erewrite in WAR : run(0) .
+rewrites: 22
+result Configuration: <> contents("abc\nXef\n") < me : myClass | stage : 11,
+    variant : 0, handle : file(3) >
+==========================================
+erewrite in WAR : run(1) .
+rewrites: 21
+result Configuration: <> contents("abc\nXef\n") < me : myClass | stage : 11,
+    variant : 1, handle : file(3) >
+==========================================
+erewrite in WAR : run(3) .
+rewrites: 18
+result Configuration: <> contents("abc\nXef\n") < me : myClass | stage : 11,
+    variant : 3, handle : file(3) >
+Bye.

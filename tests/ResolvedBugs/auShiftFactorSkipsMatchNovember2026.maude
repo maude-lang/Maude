@@ -1,0 +1,53 @@
+*** Claude discovered bug: au-shift-factor-skips-match
+
+set show timing off .
+set show advisories off .
+
+mod R is
+  sort S .
+  ops a b d : -> S .
+  op f : S -> S .
+  op _+_ : S S -> S [assoc] .
+  var X : S .
+  rl f(X) + f(X) + f(f(X)) => d .
+endm
+
+*** The part f(f(b)) + f(f(b)) + f(f(f(b))) is an instance of the pattern with X --> f(b).
+*** All four commands miss it.
+rew in R : a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+search in R : a + f(f(b)) + f(f(b)) + f(f(f(b))) =>1 Y:S .
+xmatch in R : f(X) + f(X) + f(f(X)) <=? a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+red in META-LEVEL : metaXmatch(upModule('R, false), '_+_['f['X:S], 'f['X:S], 'f['f['X:S]]],
+  '_+_['a.S, 'f['f['b.S]], 'f['f['b.S]], 'f['f['f['b.S]]]], nil, 0, unbounded, 0) .
+
+*** With no item before the part, or with two, it is found.
+xmatch in R : f(X) + f(X) + f(f(X)) <=? f(f(b)) + f(f(b)) + f(f(f(b))) .
+xmatch in R : f(X) + f(X) + f(f(X)) <=? a + a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+
+*** With a fourth f(X) in the pattern, two items before the part are missed too.
+xmatch in R : f(X) + f(X) + f(X) + f(f(X)) <=? a + a + f(f(b)) + f(f(b)) + f(f(b)) + f(f(f(b))) .
+
+mod RC is
+  sort S .
+  ops a b d : -> S .
+  op f : S -> S .
+  op _+_ : S S -> S [assoc] .
+  var X : S .
+  crl f(X) + f(X) + f(f(X)) => d if X = X .
+endm
+
+*** With X in a condition the same rule rewrites the term.
+rew in RC : a + f(f(b)) + f(f(b)) + f(f(f(b))) .
+
+mod E is
+  sort S .
+  ops a b d : -> S .
+  op f : S -> S .
+  op _+_ : S S -> S [assoc] .
+  var X : S .
+  eq f(X) + f(X) + f(f(X)) = d .
+endm
+
+*** Equations miss it too, so the normal form depends on how the subject is parenthesized.
+red in E : a + (f(f(b)) + (f(f(b)) + f(f(f(b))))) .
+red in E : ((a + f(f(b))) + f(f(b))) + f(f(f(b))) .

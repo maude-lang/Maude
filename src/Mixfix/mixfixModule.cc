@@ -570,36 +570,33 @@ MixfixModule::findSymbol(int name,
       nrArgs == 1)
     {
       const char* nameText = Token::name(name);
-      if (*nameText++ == '_' && *nameText++ == ':' && *nameText++ == ':')
+      if (*nameText++ == '_' && *nameText++ == ':' && *nameText++ == ':' && *nameText++ == '`')
 	{
-	  bool eager = true;
-	  switch (*nameText++)
+	  //
+	  //	We only support eager sort tests of the form _::`<sortname>
+	  //
+	  //	While we still have semantic support for lazy sort tests
+	  //	they were removed from the parser years ago due to soundness
+	  //	concerns.
+	  //
+	  if (Sort* sort = findSort(Token::encode(nameText)))
 	    {
-	    case ':':
-	      {
-		if (*nameText++ != '`')
-		  break;
-		eager = false;
-		//  fall thru
-	      }
-	    case '`':
-	      {
-		if (Sort* sort = findSort(Token::encode(nameText)))
-		  return instantiateSortTest(sort, eager);
-	      }
+	      if (domainComponents[0] == sort->component())
+		return instantiateSortTest(sort, true);
 	    }
 	}
     }
-
-  /*
-  cerr << "Couldn't find operator " << Token::name(name) << '\n';;
-  for (int i = 0; i < nrArgs; i++)
+  DebugAdvisory("Couldn't find operator " << Token::name(name) << " with arity " <<
+		domainComponents.size());
+  
+  /* Useful debugging code
+  for (int i = 0; i < nrArgs; ++i)
     cerr << domainComponents[i]->sort(0) << '\n';
   if (rangeComponent != 0)
     cerr << "\nrange = " << rangeComponent->sort(0) << '\n';
   abort();
-  AdvisoryCheck(false, cerr << "Couldn't find operator " << Token::name(name));
   */
+
   return 0;
 }
 
@@ -906,6 +903,8 @@ MixfixModule::instantiatePolymorph(int polymorphIndex, int kindIndex)
 					     symbolType.hasFlag(SymbolType::MEMO));
 	  symbolType.clearFlags(SymbolType::AXIOMS | SymbolType::ITER);
 	}
+      if (symbolType.hasFlag(SymbolType::FROZEN))
+	symbol->setFrozen(p.frozen);
       symbol->setLineNumber(p.name.lineNumber());
       symbol->addOpDeclaration(domainAndRange, symbolType.hasFlag(SymbolType::CTOR));
       //
@@ -965,37 +964,31 @@ MixfixModule::instantiatePolymorph(int polymorphIndex, int kindIndex)
 QuotedIdentifierSymbol*
 MixfixModule::findQuotedIdentifierSymbol(const ConnectedComponent* component) const
 {
-  map<int, Symbol*>::const_iterator i =
-    quotedIdentifierSymbols.find(component->getIndexWithinModule());
-  return (i == quotedIdentifierSymbols.end()) ? 0 :
-    static_cast<QuotedIdentifierSymbol*>((*i).second);
+  SymMap::const_iterator i = quotedIdentifierSymbols.find(component->getIndexWithinModule());
+  return (i == quotedIdentifierSymbols.end()) ? nullptr :
+    safeCastNonNull<QuotedIdentifierSymbol*>((*i).second);
 }
 
 StringSymbol*
 MixfixModule::findStringSymbol(const ConnectedComponent* component) const
 {
-  map<int, Symbol*>::const_iterator i =
-    stringSymbols.find(component->getIndexWithinModule());
-  return (i == stringSymbols.end()) ? 0 :
-    static_cast<StringSymbol*>((*i).second);
+  SymMap::const_iterator i = stringSymbols.find(component->getIndexWithinModule());
+  return (i == stringSymbols.end()) ? nullptr : safeCastNonNull<StringSymbol*>((*i).second);
 }
 
 FloatSymbol*
 MixfixModule::findFloatSymbol(const ConnectedComponent* component) const
 {
-  map<int, Symbol*>::const_iterator i =
-    floatSymbols.find(component->getIndexWithinModule());
-  return (i == floatSymbols.end()) ? 0 :
-    static_cast<FloatSymbol*>((*i).second);
+  SymMap::const_iterator i = floatSymbols.find(component->getIndexWithinModule());
+  return (i == floatSymbols.end()) ? nullptr : safeCastNonNull<FloatSymbol*>((*i).second);
 }
 
 SMT_NumberSymbol*
 MixfixModule::findSMT_NumberSymbol(const ConnectedComponent* component, SMT_Info::SMT_Type type)
 {
-  map<int, Symbol*>::const_iterator i =
-    SMT_NumberSymbols.find(component->getIndexWithinModule());
+  SymMap::const_iterator i = SMT_NumberSymbols.find(component->getIndexWithinModule());
   if ((i == SMT_NumberSymbols.end()))
-    return 0;
+    return nullptr;
   //
   //	Found an SMT_NumberSymbol but need to check if it is the right type
   //
@@ -1003,7 +996,7 @@ MixfixModule::findSMT_NumberSymbol(const ConnectedComponent* component, SMT_Info
   Sort* sort = symbol->getRangeSort();
   SMT_Info::SMT_Type t = getSMT_Info().getType(sort);
   Assert(t != SMT_Info::NOT_SMT, "bad SMT sort " << sort);
-  return (t == type) ? safeCast(SMT_NumberSymbol*, symbol) : 0;
+  return (t == type) ? safeCastNonNull<SMT_NumberSymbol*>(symbol) : nullptr;
 }
 
 void

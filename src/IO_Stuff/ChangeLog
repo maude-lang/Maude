@@ -1,3 +1,9 @@
+2026-11-28  Saruman the White  <eker@eker10>
+
+	* IO_Manager.cc (IO_Manager::getLineFromStdin): Assert() that
+	makeZeroTerminatedString() did return nullptr because we never put
+	nul characters in the prompt
+
 2024-01-22  Steven Eker  <eker@pup>
 
 	* IO_Manager.hh (class IO_Manager): increase MAX_LINE_LENGTH from

@@ -1,0 +1,20 @@
+mod PRINTING is
+  including BOOL .
+  sort S .
+  op a : -> S .
+  op b : -> S .
+  op c : -> S .
+  op d : -> S .
+  op e : -> S .
+  op f : S -> S .
+  eq f(a) = b [extension] .
+  eq [l1] : f(b) = c [extension] .
+  eq f(c) = d [variant extension] .
+  ceq f(e) = a if a = a [extension] .
+  rl f(a) => b [extension] .
+  rl [l2] : f(b) => c [extension] .
+  rl f(c) => d [narrowing extension] .
+  rl f(d) => e [nonexec extension] .
+  crl f(d) => e if e = e [extension] .
+endm
+Bye.

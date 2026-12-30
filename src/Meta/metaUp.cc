@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2024 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -74,7 +74,7 @@ MetaLevel::upJoin(int id, Sort* sort, char sep, PointerMap& qidMap)
   return upQid(Token::encode(fullName.c_str()), qidMap);
 }
 
-local_inline DagNode*
+FORCE_INLINE DagNode*
 MetaLevel::upConstant(int id, Sort* sort, PointerMap& qidMap)
 {
   return upJoin(id, sort, '.', qidMap);
@@ -550,8 +550,8 @@ MetaLevel::upSmtSubstitution(const Substitution& substitution,
       //
       if (!smtVariables.contains(i))
 	{
-	  args.append(upAssignment(variableInfo.index2Variable(0),
-				   substitution.value(0),
+	  args.append(upAssignment(variableInfo.index2Variable(i),
+				   substitution.value(i),
 				   m,
 				   qidMap,
 				   dagNodeMap));
@@ -689,6 +689,53 @@ MetaLevel::upTraceStep(const RewriteSequenceSearch& state,
   args[1] = upType(dagNode->getSort(), qidMap);
   args[2] = upRl(state.getStateRule(stateNr), m, qidMap);
   return traceStepSymbol->makeDagNode(args);
+}
+
+DagNode*
+MetaLevel::upTrace(const StrategySequenceSearch& state, MixfixModule* m)
+{
+  Vector<int> steps;
+  for (int i = state.getStateNr(); i != 0; i = state.getStateParent(i))
+    steps.append(i);
+
+  int nrSteps = steps.size();
+  if (nrSteps == 0)
+    return nilTraceSymbol->makeDagNode();
+
+  Vector<DagNode*> args(nrSteps);
+  PointerMap qidMap;
+  PointerMap dagNodeMap;
+  int j = 0;
+  for (int i = nrSteps - 1; i >= 0; --i, ++j)
+    args[j] = upTraceStep(state, steps[i], m, qidMap, dagNodeMap);
+  return (nrSteps == 1) ? args[0] : traceSymbol->makeDagNode(args);
+}
+
+DagNode*
+MetaLevel::upTraceStep(const StrategySequenceSearch& state,
+		       int stateNr,
+		       MixfixModule* m,
+		       PointerMap& qidMap,
+		       PointerMap& dagNodeMap)
+{
+  static Vector<DagNode*> args(3);
+  int parentNr = state.getStateParent(stateNr);
+  DagNode* dagNode = state.getStateDag(parentNr);
+  args[0] = upDagNode(dagNode, m, qidMap, dagNodeMap);
+  args[1] = upType(dagNode->getSort(), qidMap);
+  const StrategyTransitionGraph::Transition& trans = state.getStateTransition(stateNr);
+  Symbol* stepSymbol;
+  if (trans.getType() == StrategyTransitionGraph::RULE_APPLICATION)
+    {
+      args[2] = upRl(trans.getRule(), m, qidMap);
+      stepSymbol = traceStepSymbol;
+    }
+  else
+    {
+      args[2] = upStratDecl(trans.getStrategy(), m, qidMap);
+      stepSymbol = traceStrategyStepSymbol;
+    }
+  return stepSymbol->makeDagNode(args);
 }
 
 DagNode*
@@ -974,7 +1021,7 @@ MetaLevel::upPartialSubstitution(const Substitution& substitution,
   if (nrVariables == 0)
     return emptySubstitutionSymbol->makeDagNode();
 
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   if (nrVariables == 1)
     {
       return upAssignment(narrowingVariableInfo.index2Variable(0),
@@ -1122,7 +1169,7 @@ MetaLevel::upCompoundSubstitution(const Substitution& substitution,
 			     qidMap,
 			     dagNodeMap);
     }
-  int firstTargetSlot = m->getMinimumSubstitutionSize();
+  int firstTargetSlot = narrowingVariableInfo.getBaseSlot();
   for (int i = 0; i < nrVariables2; ++i)
     {
       args[nrVariables1 + i] = upAssignment(narrowingVariableInfo.index2Variable(i),

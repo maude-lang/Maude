@@ -1,0 +1,26 @@
+*** Claude discovered bug: sreduce-nonexec-equation-crash
+
+set show timing off .
+set show advisories off .
+
+*** sreduce in a module with a nonexec equation is a Maude internal error.
+*** sreduce in N1, which has no equation, gives a. reduce in N3 gives a.
+*** sreduce in N3, which has a nonexec equation besides an ordinary one, ends Maude with
+*** "Maude internal error". Expected a, as reduce gives.
+
+fmod N1 is
+  sort S .
+  op a : -> S .
+endfm
+
+sreduce in N1 : a .
+
+fmod N3 is
+  sort S .
+  ops a b : -> S .
+  eq b = a .
+  eq a = a [nonexec] .
+endfm
+
+reduce in N3 : b .
+sreduce in N3 : b .

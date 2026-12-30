@@ -822,12 +822,11 @@ MetaLevel::downStatementAttr(DagNode* metaAttr, MixfixModule* m, StatementAttrib
     }
   else if (ma == metadataSymbol)
     {
-      DagNode* metaStr = safeCast(FreeDagNode*, metaAttr)->getArgument(0);
+      DagNode* metaStr = safeCastNonNull<FreeDagNode*>(metaAttr)->getArgument(0);
       if (metaStr->symbol() != stringSymbol)
 	return false;
-      string str;
-      Token::ropeToString(safeCast(StringDagNode*, metaStr)->getValue(), str);
-      ai.metadata = Token::encode(str.c_str());
+      ai.metadata =
+	Token::ropeToStringTokenCode(safeCastNonNull<StringDagNode*>(metaStr)->getValue());
     }
   else if (ma == owiseSymbol)
     ai.flags.setFlags(OWISE);
@@ -835,8 +834,8 @@ MetaLevel::downStatementAttr(DagNode* metaAttr, MixfixModule* m, StatementAttrib
     ai.flags.setFlags(VARIANT);
   else if (ma == nonexecSymbol)
     ai.flags.setFlags(NONEXEC);
-  else if (ma == nonexecSymbol)
-    ai.flags.setFlags(NONEXEC);
+  else if (ma == extensionSymbol)
+    ai.flags.setFlags(EXTENSION);
   else if (ma == narrowingSymbol)
     ai.flags.setFlags(NARROWING);
   else if (ma == printSymbol && !ai.flags.getFlag(PRINT))
@@ -939,6 +938,11 @@ MetaLevel::downMembAx(DagNode* metaMembAx, MixfixModule* m)
 		  SortConstraint* mb = new SortConstraint(ai.label, l, sort, condition);
 		  if (ai.flags.getFlag(NONEXEC))
 		    mb->setNonexec();
+		  if (ai.flags.getFlag(EXTENSION))
+		    {
+		      IssueAdvisory("extension attribute not allowed for membership axiom in meta-module " <<
+				    QUOTE(m) << '.');
+		    }
 		  m->insertSortConstraint(mb);
 		  m->checkSortConstraint(mb);
 		  if (ai.metadata != NONE)
@@ -992,12 +996,22 @@ MetaLevel::downEquation(DagNode* metaEquation, MixfixModule* m)
 					      ai.flags.getFlag(OWISE), condition);
 		  if (ai.flags.getFlag(NONEXEC))
 		    eq->setNonexec();
+		  if (ai.flags.getFlag(EXTENSION))
+		    eq->setExtension();
 		  if (ai.flags.getFlag(VARIANT))
 		    {
-		      if (condition.empty())
-			eq->setVariant();
+		      if (!condition.empty())
+			{
+			  IssueAdvisory("variant attribute not allowed for conditional equation in meta-module " <<
+					QUOTE(m) << '.');
+			}
+		      else if (ai.flags.getFlag(OWISE))
+			{
+			  IssueAdvisory("variant attribute not allowed for owise equation in meta-module " <<
+					QUOTE(m) << '.');
+			}
 		      else
-			IssueAdvisory("variant attribute not allowed for conditional equation in meta-module " << QUOTE(m) << '.');
+			eq->setVariant();
 		    }
 		  m->insertEquation(eq);
 		  m->checkEquation(eq);
@@ -1052,6 +1066,8 @@ MetaLevel::downRule(DagNode* metaRule, MixfixModule* m)
 		  Rule* rl = new Rule(ai.label, l, r, condition);
 		  if (ai.flags.getFlag(NONEXEC))
 		    rl->setNonexec();
+		  if (ai.flags.getFlag(EXTENSION))
+		    rl->setExtension();
 		  if (ai.flags.getFlag(NARROWING))
 		    {
 		      if (condition.empty())
@@ -1158,7 +1174,7 @@ MetaLevel::downUnificandPair(DagNode* metaUnificandPair,
 	      if (lhs->symbol()->rangeComponent() ==
 		  rhs->symbol()->rangeComponent())
 		return true;
-	      IssueAdvisory("kind clash for unificand pair" << QUOTE(metaUnificandPair) <<
+	      IssueAdvisory("kind clash for unificand pair " << QUOTE(metaUnificandPair) <<
 			    " in meta-module " << QUOTE(m) << '.');
 	      rhs->deepSelfDestruct();
 	    }
@@ -1225,7 +1241,7 @@ MetaLevel::downPatternSubjectPair(DagNode* metaPatternSubjectPair,
 	      if (pattern->symbol()->rangeComponent() ==
 		  subject->symbol()->rangeComponent())
 		return true;
-	      IssueAdvisory("kind clash for term subject pair" << QUOTE(metaPatternSubjectPair) <<
+	      IssueAdvisory("kind clash for term subject pair " << QUOTE(metaPatternSubjectPair) <<
 			    " in meta-module " << QUOTE(m) << '.');
 	      subject->deepSelfDestruct();
 	    }

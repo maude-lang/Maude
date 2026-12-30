@@ -1,0 +1,13 @@
+*** metaParse failed for strategy modules with polymorphic operators due to
+*** their instances for the the skipped internal sort used by strategy calls
+
+set show timing off .
+set show advisories off .
+
+red in META-LEVEL :
+  metaParse(smod 'T is nil sorts '@@@ ; 'S . none
+              op 'a : nil -> 'S [none] .
+              op 'b : nil -> 'S [none] .
+              op '_=_ : 'Universal 'Universal -> '@@@ [poly(1 2)] .
+              none none none none none endsm,
+            none, 'a '= 'b, '@@@) .

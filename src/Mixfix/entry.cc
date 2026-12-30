@@ -2,7 +2,7 @@
 
     This file is part of the Maude 3 interpreter.
 
-    Copyright 1997-2023 SRI International, Menlo Park, CA 94025, USA.
+    Copyright 1997-2026 SRI International, Menlo Park, CA 94025, USA.
 
     This program is free software; you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -454,9 +454,15 @@ MixfixModule::addOpDeclaration(Token prefixName,
 	{
 	  pair<int, int> p;
 	  Token::split(prefixName.code(), p.first, p.second);
-	  if (findSort(p.second))  // not perfect since we don't handle kinds
+	  if (Sort* vs = findSort(p.second))
 	    {
-	      WarningCheck(domainAndRange[0]->id() != p.second,
+	      //
+	      //	Currently we don't warn about a constant like
+	      //	  X:`[Foo`,Bar`]
+	      //	which could be indistinguishable from a kind variable,
+	      //	if Foo and Bar are sorts the same kind.
+	      //
+	      WarningCheck(domainAndRange[0]->component() != vs->component(),
 			   LineNumber(prefixName.lineNumber()) <<
 			   ": operator " << QUOTE(prefixName) <<
 			   " is indistinguishable from a variable.");

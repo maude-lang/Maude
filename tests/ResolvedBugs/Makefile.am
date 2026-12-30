@@ -27,8 +27,8 @@ TESTS = \
 	sortCollapseMay2020 \
 	ACU_MissingUnifiersMay2020 \
 	variantUnifyJune2020 \
-        identityUnificationSeptember2020 \
-        CUI_OccursCheckSeptember2020 \
+	identityUnificationSeptember2020 \
+	CUI_OccursCheckSeptember2020 \
 	attributeBugsNovember2020 \
 	polymorphicParsingBugsNovember2020 \
 	irredUnifyFeb2021 \
@@ -78,7 +78,71 @@ TESTS = \
 	viewInstantiationByTheoryViewStrategyMay2025 \
 	fragmentBufferJune2025 \
 	viewNameApril2025 \
-	freeParametersInAutoImportApril2026
+	freeParametersInAutoImportApril2026 \
+	modexp-zeroSeptember2026 \
+	stoptimer-no-replySeptember2026 \
+	AU_WronglyUsedGreedyMatchingSeptember2026 \
+	mi-bug1October2026 \
+	downMetadataOctober2026 \
+	downMetadataEscapeOctober2026 \
+	rpoNegativeValueNovember2026 \
+	assocIdemRightDomainUncheckedNovember2026 \
+	loopInputSingleTokenUnquotedNovember2026 \
+	commComplexStrat2ndArgSortNovember2026 \
+	metaSmtSearchBranchNovember2026 \
+	metaSmtSearchSubstitutionNovember2026 \
+	miNarrowingSeachCountNotTransferredNovember2026 \
+	miMessageOfArityOneCrashNovember2026 \
+	nonfinalViewInstantiationBoundParametersCrashNovember2026 \
+	counterTraceReplacementTwiceNovember2026 \
+	inColonReadsPastBubbleNovember2026 \
+	upTransformationWithoutInputViewsNovember2026 \
+	decomposeAC_PairingNovember2026 \
+	decomposeAssocLengthNovember2026 \
+	searchPatternCollapseDanglingNovember2026 \
+	metaPrettyPrintPseudoVariableBareNovember2026 \
+	variantOwiseAcceptedNovember2026 \
+	assocCheckTripleCountOverflowNovember2026 \
+	wildcardAtStrategyInternalKindNovember2026 \
+	flattenInstantiationNovember2026 \
+	extendedParseModeWrongErrorLocationNovember2026 \
+	ruleAcceptedIntoFmodNovember2026 \
+	strategyDefAttributesNovember2026 \
+	polymorphFrozenIgnoredNovember2026 \
+	viewModuleSortMappingNovember2026 \
+	resultSymbolFixedArityNovember2026 \
+	succWithoutIterNovember2026 \
+	sortTestAnyKindAtMetalevelNovember2026 \
+	renamingLatexFromMetalevelQuotedNovember2026 \
+	viewAttrMappingTypeCrashNovember2026 \
+	identityWithVariablesKeptNovember2026 \
+	strategySyntaxNovember2026 \
+	miShowmoduleUnreparsableCrashNovember2026 \
+	upmoduleClassOnlyRenamingCrashNovember2026 \
+	pseudoVariableWarningBySortNovember2026 \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026 \
+	narrowingStateCrashSeptember2026 \
+	metaParseSmodPolyDecember2026 \
+	otfExtendedScopeMappingDecember2026 \
+	smtFreshVariableClashSeptember2026 \
+	smtSearchShowStatsNovember2026 \
+	auExtraIdentityFirstVariableNovember2026 \
+	missedRenamingWithMultimapDecember2026 \
+	renamingEofHangNovember2026 \
+	showViewUnfinishedCrashNovember2026 \
+	sortIndexInA_ShortNovember2026 \
+	sortTestRerunsFailedMembershipsNovember2026 \
+	metaPrintToStringIgnoresVariableAliasesNovember2026 \
+	metaPrintToStringLeaksIndentAndColorNovember2026 \
+	printColorDropsFormatOfPrefixNamesNovember2026 \
+	printColorReducedAboveLeaksToSiblingsNovember2026 \
+	auShiftFactorSkipsMatchNovember2026 \
+	compoundCycleNoRestoreBetweenTriesNovember2026 \
+	getcharsReadErrorSilentNovember2026 \
+	fileWriteAfterReadWrongPlaceNovember2026 \
+	sreduceNonexecEquationCrashNovember2026 \
+	extensionAttributePrintDecember2026 \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026
 
 MAUDE_FILES = \
 	CUIbug12-22-09.maude \
@@ -109,8 +173,8 @@ MAUDE_FILES = \
 	sortCollapseMay2020.maude \
 	ACU_MissingUnifiersMay2020.maude \
 	variantUnifyJune2020.maude \
-        identityUnificationSeptember2020.maude \
-        CUI_OccursCheckSeptember2020.maude \
+	identityUnificationSeptember2020.maude \
+	CUI_OccursCheckSeptember2020.maude \
 	attributeBugsNovember2020.maude \
 	polymorphicParsingBugsNovember2020.maude \
 	irredUnifyFeb2021.maude \
@@ -160,7 +224,71 @@ MAUDE_FILES = \
 	viewInstantiationByTheoryViewStrategyMay2025.maude \
 	fragmentBufferJune2025.maude \
 	viewNameApril2025.maude \
-	freeParametersInAutoImportApril2026.maude
+	freeParametersInAutoImportApril2026.maude \
+	modexp-zeroSeptember2026.maude \
+	stoptimer-no-replySeptember2026.maude \
+	AU_WronglyUsedGreedyMatchingSeptember2026.maude \
+	mi-bug1October2026.maude \
+	downMetadataOctober2026.maude \
+	downMetadataEscapeOctober2026.maude \
+	rpoNegativeValueNovember2026.maude \
+	assocIdemRightDomainUncheckedNovember2026.maude \
+	loopInputSingleTokenUnquotedNovember2026.maude \
+	commComplexStrat2ndArgSortNovember2026.maude \
+	metaSmtSearchBranchNovember2026.maude \
+	metaSmtSearchSubstitutionNovember2026.maude \
+	miNarrowingSeachCountNotTransferredNovember2026.maude \
+	miMessageOfArityOneCrashNovember2026.maude \
+	nonfinalViewInstantiationBoundParametersCrashNovember2026.maude \
+	counterTraceReplacementTwiceNovember2026.maude \
+	inColonReadsPastBubbleNovember2026.maude \
+	upTransformationWithoutInputViewsNovember2026.maude \
+	decomposeAC_PairingNovember2026.maude \
+	decomposeAssocLengthNovember2026.maude \
+	searchPatternCollapseDanglingNovember2026.maude \
+	metaPrettyPrintPseudoVariableBareNovember2026.maude \
+	variantOwiseAcceptedNovember2026.maude \
+	assocCheckTripleCountOverflowNovember2026.maude \
+	wildcardAtStrategyInternalKindNovember2026.maude \
+	flattenInstantiationNovember2026.maude \
+	extendedParseModeWrongErrorLocationNovember2026.maude \
+	ruleAcceptedIntoFmodNovember2026.maude \
+	strategyDefAttributesNovember2026.maude \
+	polymorphFrozenIgnoredNovember2026.maude \
+	viewModuleSortMappingNovember2026.maude \
+	resultSymbolFixedArityNovember2026.maude \
+	succWithoutIterNovember2026.maude \
+	sortTestAnyKindAtMetalevelNovember2026.maude \
+	renamingLatexFromMetalevelQuotedNovember2026.maude \
+	viewAttrMappingTypeCrashNovember2026.maude \
+	identityWithVariablesKeptNovember2026.maude \
+	strategySyntaxNovember2026.maude \
+	miShowmoduleUnreparsableCrashNovember2026.maude \
+	upmoduleClassOnlyRenamingCrashNovember2026.maude \
+	pseudoVariableWarningBySortNovember2026.maude \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026.maude \
+	narrowingStateCrashSeptember2026.maude \
+	metaParseSmodPolyDecember2026.maude \
+	otfExtendedScopeMappingDecember2026.maude \
+	smtFreshVariableClashSeptember2026.maude \
+	smtSearchShowStatsNovember2026.maude \
+	auExtraIdentityFirstVariableNovember2026.maude \
+	missedRenamingWithMultimapDecember2026.maude \
+	renamingEofHangNovember2026.maude \
+	showViewUnfinishedCrashNovember2026.maude \
+	sortIndexInA_ShortNovember2026.maude  \
+	sortTestRerunsFailedMembershipsNovember2026.maude \
+	metaPrintToStringIgnoresVariableAliasesNovember2026.maude \
+	metaPrintToStringLeaksIndentAndColorNovember2026.maude \
+	printColorDropsFormatOfPrefixNamesNovember2026.maude \
+	printColorReducedAboveLeaksToSiblingsNovember2026.maude \
+	auShiftFactorSkipsMatchNovember2026.maude \
+	compoundCycleNoRestoreBetweenTriesNovember2026.maude \
+	getcharsReadErrorSilentNovember2026.maude \
+	fileWriteAfterReadWrongPlaceNovember2026.maude \
+	sreduceNonexecEquationCrashNovember2026.maude \
+	extensionAttributePrintDecember2026.maude \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026.maude
 
 RESULT_FILES = \
 	CUIbug12-22-09.expected \
@@ -191,8 +319,8 @@ RESULT_FILES = \
 	sortCollapseMay2020.expected \
 	ACU_MissingUnifiersMay2020.expected \
 	variantUnifyJune2020.expected \
-        identityUnificationSeptember2020.expected \
-        CUI_OccursCheckSeptember2020.expected \
+	identityUnificationSeptember2020.expected \
+	CUI_OccursCheckSeptember2020.expected \
 	attributeBugsNovember2020.expected \
 	polymorphicParsingBugsNovember2020.expected \
 	irredUnifyFeb2021.expected \
@@ -242,6 +370,70 @@ RESULT_FILES = \
 	viewInstantiationByTheoryViewStrategyMay2025.expected \
 	fragmentBufferJune2025.expected \
 	viewNameApril2025.expected \
-	freeParametersInAutoImportApril2026.expected
+	freeParametersInAutoImportApril2026.expected \
+	modexp-zeroSeptember2026.expected \
+	stoptimer-no-replySeptember2026.expected \
+	AU_WronglyUsedGreedyMatchingSeptember2026.expected \
+	mi-bug1October2026.expected \
+	downMetadataOctober2026.expected \
+	downMetadataEscapeOctober2026.expected \
+	rpoNegativeValueNovember2026.expected \
+	assocIdemRightDomainUncheckedNovember2026.expected \
+	loopInputSingleTokenUnquotedNovember2026.expected \
+	commComplexStrat2ndArgSortNovember2026.expected \
+	metaSmtSearchBranchNovember2026.expected \
+	metaSmtSearchSubstitutionNovember2026.expected \
+	miNarrowingSeachCountNotTransferredNovember2026.expected \
+	miMessageOfArityOneCrashNovember2026.expected \
+	nonfinalViewInstantiationBoundParametersCrashNovember2026.expected \
+	counterTraceReplacementTwiceNovember2026.expected \
+	inColonReadsPastBubbleNovember2026.expected \
+	upTransformationWithoutInputViewsNovember2026.expected \
+	decomposeAC_PairingNovember2026.expected \
+	decomposeAssocLengthNovember2026.expected \
+	searchPatternCollapseDanglingNovember2026.expected \
+	metaPrettyPrintPseudoVariableBareNovember2026.expected \
+	variantOwiseAcceptedNovember2026.expected \
+	assocCheckTripleCountOverflowNovember2026.expected \
+	wildcardAtStrategyInternalKindNovember2026.expected \
+	flattenInstantiationNovember2026.expected \
+	extendedParseModeWrongErrorLocationNovember2026.expected \
+	ruleAcceptedIntoFmodNovember2026.expected \
+	strategyDefAttributesNovember2026.expected \
+	polymorphFrozenIgnoredNovember2026.expected \
+	viewModuleSortMappingNovember2026.expected \
+	resultSymbolFixedArityNovember2026.expected \
+	succWithoutIterNovember2026.expected \
+	sortTestAnyKindAtMetalevelNovember2026.expected \
+	renamingLatexFromMetalevelQuotedNovember2026.expected \
+	viewAttrMappingTypeCrashNovember2026.expected \
+	identityWithVariablesKeptNovember2026.expected \
+	strategySyntaxNovember2026.expected \
+	miShowmoduleUnreparsableCrashNovember2026.expected \
+	upmoduleClassOnlyRenamingCrashNovember2026.expected \
+	pseudoVariableWarningBySortNovember2026.expected \
+	auOneSidedIdentityKeptWhenFlatteningNovember2026.expected \
+	narrowingStateCrashSeptember2026.expected \
+	metaParseSmodPolyDecember2026.expected \
+	otfExtendedScopeMappingDecember2026.expected \
+	smtFreshVariableClashSeptember2026.expected \
+	smtSearchShowStatsNovember2026.expected \
+	auExtraIdentityFirstVariableNovember2026.expected \
+	missedRenamingWithMultimapDecember2026.expected \
+	renamingEofHangNovember2026.expected \
+	showViewUnfinishedCrashNovember2026.expected \
+	sortIndexInA_ShortNovember2026.expected \
+	sortTestRerunsFailedMembershipsNovember2026.expected \
+	metaPrintToStringIgnoresVariableAliasesNovember2026.expected \
+	metaPrintToStringLeaksIndentAndColorNovember2026.expected \
+	printColorDropsFormatOfPrefixNamesNovember2026.expected \
+	printColorReducedAboveLeaksToSiblingsNovember2026.expected \
+	auShiftFactorSkipsMatchNovember2026.expected \
+	compoundCycleNoRestoreBetweenTriesNovember2026.expected \
+	getcharsReadErrorSilentNovember2026.expected \
+	fileWriteAfterReadWrongPlaceNovember2026.expected \
+	sreduceNonexecEquationCrashNovember2026.expected \
+	extensionAttributePrintDecember2026.expected \
+	viewVarsUnprocessedWithoutTermMappingsNovember2026.expected
 
 EXTRA_DIST = $(TESTS) $(MAUDE_FILES) $(RESULT_FILES)
